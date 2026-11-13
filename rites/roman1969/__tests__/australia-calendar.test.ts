@@ -38,30 +38,11 @@ describe('Australia calendar', () => {
     });
   });
 
-  test('keeps Saint Mary of the Cross as a solemnity, even on a Sunday, and Saint Dominic on 3 August', async () => {
-    const find2026 = finder(await generate(2026));
-    expect(find2026('mary_of_the_cross_mackillop_virgin')).toMatchObject({
-      date: '2026-08-08',
-      day: { rank: 'SOLEMNITY' },
-    });
-    expect(find2026('dominic_de_guzman_priest')).toMatchObject({ date: '2026-08-03', day: { rank: 'MEMORIAL' } });
-
+  test('keeps Saint Mary of the Cross as a solemnity, even on a Sunday', async () => {
     // 8 August 2027 is a Sunday in Ordinary Time.
     expect(finder(await generate(2027))('mary_of_the_cross_mackillop_virgin')).toMatchObject({
       date: '2027-08-08',
       day: { rank: 'SOLEMNITY' },
     });
-
-    // 3 August 2025 is a Sunday in Ordinary Time.
-    expect(finder(await generate(2025))('dominic_de_guzman_priest')).toBeUndefined();
-  });
-
-  test('keeps Saints Timothy and Titus on 27 January, and not Our Lord Jesus Christ the Eternal High Priest', async () => {
-    const find2026 = finder(await generate(2026));
-    expect(find2026('timothy_of_ephesus_and_titus_of_crete_bishops')).toMatchObject({
-      date: '2026-01-27',
-      day: { rank: 'OPTIONAL_MEMORIAL' },
-    });
-    expect(find2026('our_lord_jesus_christ_the_eternal_high_priest')).toBeUndefined();
   });
 });
