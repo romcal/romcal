@@ -146,8 +146,7 @@ describe('createLogger', () => {
       expect(() =>
         log.group('bundles', () => {
           throw new Error('boom');
-        })
-      ).toThrow('boom');
+        })).toThrow('boom');
 
       expect(out.lines()).toEqual(['::group::bundles', '::endgroup::']);
     });
