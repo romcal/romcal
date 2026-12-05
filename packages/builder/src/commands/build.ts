@@ -196,7 +196,7 @@ export const runBuild = async (options: ResolvedOptions, log: Logger): Promise<v
             inlineDeclareExternals: false,
             noBanner: true,
             respectPreserveConstEnum: false,
-            exportReferencedTypes: true,
+            exportReferencedTypes: false,
           },
         },
       ],
