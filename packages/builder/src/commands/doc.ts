@@ -15,8 +15,7 @@ import { getDuration } from '../utils/time';
  */
 const renderTable = (headers: string[], rows: string[][]): string => {
   const widths = headers.map((header, column) =>
-    Math.max(header.length, ...rows.map((row) => row[column].length), 3)
-  );
+    Math.max(header.length, ...rows.map((row) => row[column].length), 3));
   const renderRow = (cells: string[]): string =>
     `| ${cells.map((cell, column) => cell.padEnd(widths[column])).join(' | ')} |`;
 
