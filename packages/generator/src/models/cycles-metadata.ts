@@ -85,9 +85,10 @@ export class CyclesMetadata<V extends Vocabulary = Vocabulary> implements BaseCy
     const useChristmasPsalterWeek = Boolean(
       calendar?.seasons.includes(Season.ChristmasTime) ? new Date(`${year}-12-25T00:00:00.000Z`).getUTCDay() : 0
     );
-    const psalterWeek = calendar?.seasons.includes(Season.PaschalTriduum) && !calendar.seasons.includes(Season.EasterTime)
-      ? PSALTER_WEEKS[1]
-      : PSALTER_WEEKS[useChristmasPsalterWeek ? (2 + calendar.weekOfSeason) % 4 : (weekIndex + 4) % 4];
+    const rotatedPsalterIdx = useChristmasPsalterWeek ? (2 + calendar.weekOfSeason) % 4 : (weekIndex + 4) % 4;
+    const isTriduumNotEaster =
+      calendar?.seasons.includes(Season.PaschalTriduum) && !calendar.seasons.includes(Season.EasterTime);
+    const psalterWeek = isTriduumNotEaster ? PSALTER_WEEKS[1] : PSALTER_WEEKS[rotatedPsalterIdx];
 
     this.properCycle = properCycle;
     this.sundayCycle = this.#config.cyclesCache[year].sundayCycle;

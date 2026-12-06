@@ -1,7 +1,7 @@
 import { Romcal } from '@src/rite-roman1969';
 
 // GILH §133: the four-week psalter cycle restarts on Easter Sunday.
-// The Paschal Triduum therefore keeps the psalter week of Holy Week (week 2).
+// The Paschal Triduum therefore keeps the psalter week of Holy Week (week 2 in 2026).
 describe('Psalter week during the Paschal Triduum', () => {
   test('Holy Week and the Triduum use week 2, Easter Sunday restarts with week 1', async () => {
     const calendar = await new Romcal({ scope: 'liturgical' }).generateCalendar(2026);
