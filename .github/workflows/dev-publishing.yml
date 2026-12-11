@@ -32,6 +32,12 @@ jobs:
   dev_branch_publishing:
     runs-on: ubuntu-latest
 
+    # One publish at a time. Canceling mid-publish leaves the version staged on npm.
+    # A newer push waits; GitHub drops any older run still waiting.
+    concurrency:
+      group: npm-publish
+      cancel-in-progress: false
+
     environment: npm-publish
 
     if: github.repository == 'romcal/romcal' && !startsWith(github.event.head_commit.message, 'ci:')
