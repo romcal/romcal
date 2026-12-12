@@ -131,7 +131,7 @@ export const locale: Locale = {
     anthony_mary_claret_bishop: 'Saint Antoine-Marie Claret, évêque († 1870)',
     anthony_of_egypt_abbot: 'Saint Antoine le Grand, ermite en Égypte († 356)',
     anthony_of_lialores_hermit: 'Saint Antoine de Lialores, ermite et martyr († 540)',
-    anthony_of_padua_priest: 'Saint Antoine, prêtre et docteur de l’Église († 1231)',
+    anthony_of_padua_priest: 'Saint Antoine de Padoue, prêtre et docteur de l’Église († 1231)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     anthony_zaccaria_priest: 'Saint Antoine-Marie Zaccaria, prêtre († 1539)',
     antoine_auriel_constant_priest: 'Bienheureux Antoine Auriel-Constant, prêtre et martyr († 1794)',
     antoine_auriel_constant_priest_and_companions_martyrs:
@@ -184,7 +184,7 @@ export const locale: Locale = {
     barnabas_apostle: 'Saint Barnabé, apôtre',
     bartholomew_apostle: 'Saint Barthélemy, apôtre',
     basil_the_great_and_gregory_nazianzen_bishops:
-      'Saints Basile le Grand († 379) et Grégoire de Naziance († 390), évêques et docteurs de l’Église',
+      'Saints Basile le Grand († 379) et Grégoire de Nazianze († 390), évêques et docteurs de l’Église', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     basilissa_of_antioch_virgin: 'Sainte Basilisse d’Antioche, vierge',
     baudilus_of_nimes_martyr: 'Saint Baudile, martyr', // src: mr_fr_1984_ed1_nimes
     bede_the_venerable_priest: 'Saint Bède le Vénérable, prêtre et docteur de l’Église († 735)',
@@ -260,11 +260,11 @@ export const locale: Locale = {
     charles_borromeo_bishop: 'Saint Charles Borromée, archevêque de Milan († 1584)',
     charles_carnus_priest: 'Bienheureux Charles Carnus, prêtre et martyr († 1792)',
     charles_collas_du_bignon_priest_martyr: 'Bienheureux Charles Collas du Bignon, prêtre et martyr († 1794)', // src: mr_fr_1998_ed1_laval
-    charles_lwanga_and_companions_martyrs: 'Saints Charles Lwanga et ses douze compagnons, martyrs († 618)',
+    charles_lwanga_and_companions_martyrs: 'Saints Charles Lwanga et ses compagnons, martyrs († 1885-1887)', // src: https://www.vaticannews.va/fr/eglise/news/2024-06/60-ans-de-canonisation-des-martyrs-ouganda-celebres-a-rome.html
     charles_of_blois: 'Bienheureux Charles de Blois († 1364)', // src: mr_fr_1998_ed1_laval
     charles_of_jesus_de_foucauld: 'Saint Charles de Foucauld, prêtre, ermite et missionnaire au Sahara († 1916)',
     christopher_magallanes_priest_and_companions_martyrs:
-      'Saints Cristóbal Magallanes, prêtre, et ses 24 compagnons, martyrs mexicains († 1927)',
+      'Saint Christophe Magallanès, prêtre, et ses compagnons, martyrs († 1927)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     christopher_of_romandiola_priest: 'Bienheureux Christophe de Romandiola, prêtre († 1272)',
     chrysolius_martyr: 'Saint Chrysole, martyr (IIIe s.)',
     cibar_of_saint_ybars_monk: 'Saint Cibar (ou Ybars), moine de Lézat', // src: mr_fr_1974_ed1_region_apostolique_du_midi
@@ -389,7 +389,7 @@ export const locale: Locale = {
     emilie_tavernier_gamelin_religious:
       'Bienheureuse Émilie Tavernier-Gamelin, religieuse, fondatrice des Sœurs de la Providence de Montréal († 1851)',
     enimie_of_gevaudan_virgin: 'Sainte Énimie, vierge', // src: mr_fr_1974_ed1_region_apostolique_du_midi
-    ephrem_the_syrian_deacon: 'Saint Ephrem, diacre et docteur de l’Église, († 373)',
+    ephrem_the_syrian_deacon: 'Saint Éphrem, diacre et docteur de l’Église († 373)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     epiphany_of_the_lord: 'Épiphanie du Seigneur',
     epipodius_of_lyon_and_alexander_of_lyon_martyrs: 'Saints Épipode et Alexandre, martyrs († 178)', // src: mr_fr_2014_ed2_lyon
     erembert_of_toulouse_bishop: 'Saint Érembert, évêque († v. 672)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
@@ -410,7 +410,7 @@ export const locale: Locale = {
     exuperius_of_toulouse_bishop: 'Saint Exupère, évêque († v. 410)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
     fabian_i_pope: 'Saint Fabien, pape et martyr († 250)',
     faith_of_agen_virgin: 'Sainte Foy, vierge et martyre († au IIIe s.)',
-    faustina_kowalska_virgin: 'Sainte Faustina Kowalska († 1938)',
+    faustina_kowalska_virgin: 'Sainte Faustine Kowalska, vierge († 1938)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     ferreolus_of_uzes_bishop: 'Saint Ferréol, évêque', // src: mr_fr_1984_ed1_nimes
     fidelis_of_sigmaringen_priest: 'Saint Fidèle de Sigmaringen, prêtre et martyr († 1622)',
     firmin_of_amiens_bishop: 'Saint Firmin, évêque et martyr († IVème s.)',
@@ -520,7 +520,7 @@ export const locale: Locale = {
     hildegard_of_bingen_abbess: 'Sainte Hildegarde de Bingen, abbesse et docteur de l’Église († 1179)',
     holy_abbots_of_fly: 'Saints abbés de Fly',
     holy_bishops_of_le_mans: 'Les Saints Évêques du Mans', // src: mr_fr_1998_ed1_laval
-    holy_family_of_jesus_mary_and_joseph: 'La Sainte Famille',
+    holy_family_of_jesus_mary_and_joseph: 'La Sainte Famille de Jésus, Marie et Joseph', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     holy_guardian_angels: 'Saints Anges gardiens',
     holy_hermits_and_evangelists: 'Les saints ermites et évangélisateurs', // mr_fr_2022_ed3_angers
     holy_innocents_martyrs: 'Saints Innocents, martyrs († Ier s.)',
@@ -532,7 +532,7 @@ export const locale: Locale = {
     ignatius_of_antioch_bishop: 'Saint Ignace d’Antioche, évêque et martyr, père et docteur de l’Église († 115)',
     ignatius_of_loyola_priest: 'Saint Ignace de Loyola, prêtre, fondateur de la Compagnie de Jésus († 1556)',
     ilpide_of_mende_martyr: 'Saint Ilpide, martyr († IIIe s.)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
-    immaculate_conception_of_the_blessed_virgin_mary: 'Immaculée Conception de la vierge Marie',
+    immaculate_conception_of_the_blessed_virgin_mary: 'Immaculée Conception de la bienheureuse Vierge Marie', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     immaculate_conception_of_the_blessed_virgin_mary_patroness_of_the_apostolic_vicariate_of_benghazi:
       'Immaculée Conception de la Bienheureuse Vierge Marie, patronne du vicariat apostolique de Benghazi',
     immaculate_conception_of_the_blessed_virgin_mary_patroness_of_the_archdiocese_of_tangier:
@@ -549,7 +549,7 @@ export const locale: Locale = {
       'Saint Irénée, évêque et docteur de l’Église, patron principal du diocèse, et ses compagnons, martyrs († v. 201)', // src: mr_fr_2014_ed2_lyon
     irmina_of_oeren_abbess: 'Sainte Irmine, religieuse († v. 710)', // src: mr_fr_2021_ed3
     isabelle_of_france_virgin: 'Bienheureuse Isabelle de France, sœur de saint Louis, vierge († 1270)',
-    isidore_of_seville_bishop: 'Saint Isidore de Séville, docteur de l’Église, évêque et Confesseur († 636)',
+    isidore_of_seville_bishop: 'Saint Isidore de Séville, évêque et docteur de l’Église († 636)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     isidore_the_farmer: 'Saint Isidore le Laboureur',
     ivo_of_auteuil_bishop: 'Saint Yves d’Auteuil, évêque',
     ivo_of_chartres_bishop: 'Saint Yves de Chartres, évêque († 1116)',
@@ -598,9 +598,9 @@ export const locale: Locale = {
     jeanne_jugan_virgin: 'Sainte Jeanne Jugan, vierge († 1879)', // src: https://diocesedelaval.fr/le-propre-du-diocese-de-laval/
     jerome_emiliani: 'Saint Jérôme Émilien, fondateur († 1537)',
     jerome_of_stridon_priest: 'Saint Jérôme, père et docteur de l’Église († 420)',
-    joachim_and_anne_parents_of_mary: 'Saints Anne et Joachim, parents de la vierge Marie († Ier s.)',
+    joachim_and_anne_parents_of_mary: 'Saints Anne et Joachim, parents de la Vierge Marie († Ier s.)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     joachim_and_anne_patroness_of_the_province_of_quebec_parents_of_mary:
-      'Saints Anne, patronne de la province civile de Québec, et Joachim, parents de la vierge Marie († Ier s.)',
+      'Saints Anne, patronne de la province civile de Québec, et Joachim, parents de la Vierge Marie († Ier s.)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     joan_of_arc_virgin_copatroness_of_france: 'Sainte Jeanne d’Arc, vierge, co-patronne de la France († 1431)',
     joan_of_france_foundress: 'Sainte Jeanne de France, fondatrice de l’Ordre de l’Annonciade († 1505)', // src: mr_fr_2009_ed2_paris_creteil_nanterre_saint_denis
     john_apostle: 'Saint Jean, apôtre et évangéliste',
@@ -609,7 +609,7 @@ export const locale: Locale = {
     john_berchmans_religious: 'Saint Jean Berchmans, Jésuite Belge († 1621)',
     john_bosco_priest: 'Saint Jean Bosco, prêtre, fondateur et Éducateur († 1888)',
     john_chrysostom_bishop: 'Saint Jean Chrysostome, évêque de Constantinople et docteur de l’Église († 407)',
-    john_damascene_priest: 'Saint Jean Damascène, prêtre et docteur de l’Église († 749)',
+    john_damascene_priest: 'Saint Jean de Damas, prêtre et docteur de l’Église († 749)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     john_de_brebeuf_isaac_jogues_priests_and_companions_martyrs:
       'Saints Jean de Brébeuf, Isaac Jogues, prêtres Jésuites, et leurs compagnons, martyrs († XVIIème s.)',
     john_de_brebeuf_isaac_jogues_priests_and_companions_martyrs_copatrons_of_canada:
@@ -642,11 +642,11 @@ export const locale: Locale = {
     joseph_louis_marcou_religious: 'Bienheureux Joseph-Louis Marcou, religieux et martyr († 1936)', // src: https://albi.catholique.fr/wp-content/uploads/sites/24/2026/04/calendrier-liturgique-propre-du-diocese-dalbi.pdf
     joseph_marie_cassant_priest: 'Bienheureux Joseph-Marie Cassant, prêtre († 1903)', // src: ordo_fr_2025_province_ecclesiastique_de_toulouse
     joseph_of_calasanz_priest: 'Saint Joseph de Calasanz, prêtre († 1648)',
-    joseph_spouse_of_mary: 'Saint Joseph, Époux de la vierge Marie',
-    joseph_spouse_of_mary_patron_of_canada: 'Saint Joseph, Époux de la Bienheureuse vierge Marie, patron du Canada',
+    joseph_spouse_of_mary: 'Saint Joseph, Époux de la Vierge Marie', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
+    joseph_spouse_of_mary_patron_of_canada: 'Saint Joseph, Époux de la Bienheureuse Vierge Marie, patron du Canada', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     joseph_spouse_of_mary_principal_patron_of_belgium:
       'Saint Joseph, Époux de la Bienheureuse Vierge Marie, patron principal de la Belgique',
-    joseph_the_worker: 'Saint Joseph, Artisan († Ier s.)',
+    joseph_the_worker: 'Saint Joseph travailleur († Ier s.)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     josephine_bakhita_virgin: 'Sainte Joséphine Bakhita, vierge et religieuse († 1947)',
     juan_diego_cuauhtlatoatzin: 'Saint Juan Diego Cuauhtlatoatzin († 1548)',
     julian_of_antioch_and_basilissa_of_antioch_martyrs: 'Saints Julien et Basilisse, martyrs',
@@ -791,7 +791,7 @@ export const locale: Locale = {
     medard_of_noyon_bishop: 'Saint Médard, évêque de Noyon († 560)',
     mederic_of_autun_and_droctoveus_of_autun_abbots: 'Saint Merry et Saint Droctovée, Abbés',
     mellitus_of_canterbury_bishop: 'Saint Mellitus de Cantorbéry, évêque',
-    michael_gabriel_and_raphael_archangels: 'Saints Michel, Gabriel and Raphaël, archanges',
+    michael_gabriel_and_raphael_archangels: 'Saints Michel, Gabriel et Raphaël, archanges', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     michael_gabriel_and_raphael_archangels_michael_principal_patron_of_the_diocese_of_carcassonne_and_narbonne:
       'Saints Michel, Gabriel et Raphaël, archanges ; saint Michel, patron principal du diocèse de Carcassonne et Narbonne',
     michael_garicoits_priest: 'Saint Michel Garicoïts, prêtre († 1863)',
@@ -814,7 +814,7 @@ export const locale: Locale = {
     nativity_of_john_the_baptist: 'Nativité de Saint Jean le Baptiste',
     nativity_of_john_the_baptist_principal_patron_of_the_diocese_of_perpignan_elne:
       'Nativité de Saint Jean-Baptiste, patron principal du diocèse de Perpignan-Elne',
-    nativity_of_the_blessed_virgin_mary: 'Nativité de la vierge Marie',
+    nativity_of_the_blessed_virgin_mary: 'Nativité de la bienheureuse Vierge Marie', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     nativity_of_the_blessed_virgin_mary_principal_patroness_of_the_archdiocese_of_auch:
       'Nativité de la Vierge Marie, patronne principale de l’archidiocèse d’Auch',
     nativity_of_the_blessed_virgin_mary_principal_patroness_of_the_diocese_of_tarbes_and_lourdes:
@@ -855,8 +855,8 @@ export const locale: Locale = {
     our_lady_of_fourviere: 'Notre-Dame de Fourvière', // src: mr_fr_2014_ed2_lyon
     our_lady_of_good_counsel: 'Notre-Dame du Bon Conseil',
     our_lady_of_good_deliverance: 'Notre-Dame de Bonne Délivrance', // src: mr_fr_2009_ed2_paris_creteil_nanterre_saint_denis
-    our_lady_of_guadalupe: 'Notre-Dame de Guadalupé',
-    our_lady_of_guadalupe_patroness_of_the_americas: 'Notre-Dame de Guadalupé, patronne des Amériques',
+    our_lady_of_guadalupe: 'Bienheureuse Vierge Marie de Guadalupe', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
+    our_lady_of_guadalupe_patroness_of_the_americas: 'Bienheureuse Vierge Marie de Guadalupe, patronne des Amériques', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     our_lady_of_la_salette: 'Bienheureuse Vierge Marie de La Salette', // src: mr_fr_2021_ed3
     our_lady_of_laus: 'Notre-Dame du Laus', // src: mr_fr_2016_ed1_gap_embrun
     our_lady_of_loreto: 'Notre-Dame de Lorette',
@@ -874,13 +874,13 @@ export const locale: Locale = {
     our_lady_of_the_treille_patroness_of_the_archdiocese_of_lille:
       'Notre-Dame de la Treille, patronne de l’archidiocèse de Lille',
     our_lady_refuge_of_sinners: 'Sainte Marie, refuge des pécheurs',
-    our_lord_jesus_christ_king_of_the_universe: 'Trente-quatrième et dernier dimanche - Le Christ, Roi de l’Univers',
+    our_lord_jesus_christ_king_of_the_universe: 'Notre Seigneur Jésus Christ, Roi de l’univers', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     our_lord_jesus_christ_the_eternal_high_priest: 'Notre Seigneur Jésus Christ, Prêtre éternel et souverain', // src: mr_fr_2021_ed3
     ours_of_cahors_abbot: 'Saint Ours, abbé originaire de Cahors († v. 510)',
     palm_sunday_of_the_passion_of_the_lord: 'Dimanche des Rameaux et de la Passion',
     pancras_of_rome_martyr: 'Saint Pancrace, martyr à Rome († v. 304)',
     papoul_of_lauragais_priest: 'Saint Papoul, prêtre et martyr',
-    passion_of_saint_john_the_baptist: 'martyre de Saint Jean-Baptiste',
+    passion_of_saint_john_the_baptist: 'Martyre de saint Jean-Baptiste', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     pastor_of_alcala_martyr: 'Saint Pasteur d’Alcalá, martyr († v. 304)',
     paternus_of_avranches_bishop_and_scubilion_abbot:
       'Saint Pair, évêque d’Avranches, et saint Scubillion, abbé († v. 565)', // src: mr_fr_1982_ed2_coutances
@@ -892,7 +892,7 @@ export const locale: Locale = {
     paul_of_narbonne_bishop: 'Saint Paul de Narbonne, évêque († IIIème s.)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
     paul_of_the_cross_priest: 'Saint Paul de la Croix, prêtre († 1776)',
     paul_vi_pope: 'Saint Paul VI, pape († 1978)',
-    paulinus_of_nola_bishop: 'Saint Paulin, évêque († 431)',
+    paulinus_of_nola_bishop: 'Saint Paulin de Nole, évêque († 431)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     peladius_of_embrun_bishop: 'Saint Pélade, évêque d’Embrun († probablement en 538)', // src: mr_fr_2016_ed1_gap_embrun
     pentecost_sunday: 'Pentecôte',
     perpetua_of_carthage_and_felicity_of_carthage_and_companions_martyrs:
@@ -939,7 +939,7 @@ export const locale: Locale = {
       'Saint Pothin, évêque, Sainte Blandine, vierge, et leurs compagnons, martyrs († 177)',
     pothinus_of_lyon_bishop_patron_the_city_of_lyon_blandina_of_lyon_virgin_and_companions_martyrs:
       'Saint Pothin, évêque, patron de la ville de Lyon, Sainte Blandine, vierge, et leurs compagnons, martyrs († 177)', // src: mr_fr_2014_ed2_lyon
-    presentation_of_the_blessed_virgin_mary: 'Présentation de la vierge Marie',
+    presentation_of_the_blessed_virgin_mary: 'Présentation de la bienheureuse Vierge Marie', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     presentation_of_the_lord: 'Présentation du Seigneur au Temple',
     privat_of_mende_bishop: 'Saint Privat, évêque et martyr († v. 258)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
     privat_of_mende_bishop_principal_patron_of_the_diocese_of_mende:
@@ -968,7 +968,7 @@ export const locale: Locale = {
     richard_of_chichester_bishop_secondary_patron_of_the_diocese_of_arundel_and_brighton:
       'Saint Richard de Chichester, évêque et patron secondaire du diocèse d’Arundel et Brighton',
     richardis_of_swabia_empress: 'Sainte Richarde, impératrice († 894 ou 896)',
-    rita_of_cascia_religious: 'Sainte Rita da Cascia, veuve puis religieuse († 1456)',
+    rita_of_cascia_religious: 'Sainte Rita de Cascia, religieuse († 1456)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     robert_bellarmine_bishop: 'Saint Robert Bellarmin, Jésuite, évêque et docteur de l’Église († 1621)',
     robert_of_arbrissel_priest: 'Bienheureux Robert d’Arbrissel, prêtre et ermite († 1116)', // src: mr_fr_1998_ed1_laval
     robert_of_turlande_abbot: 'Saint Robert de Turlande, abbé († 1067)',
@@ -990,7 +990,7 @@ export const locale: Locale = {
     scholastica_of_nursia_virgin: 'Sainte Scholastique, Moniale, sœur de Saint Benoît († 543)',
     sebastian_of_milan_martyr: 'Saint Sébastien, martyr († v. 284)',
     senerius_of_normandy_bishop: 'Saint Senier, évêque d’Avranches († v. 574)', // src: mr_fr_1982_ed2_coutances
-    seven_holy_founders_of_the_servite_order: 'Saint Alexis Falconieri et les fondateurs des Servites († 1310)',
+    seven_holy_founders_of_the_servite_order: 'Les sept saints fondateurs de l’Ordre des Servites de Marie', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     sever_of_rustan_priest: 'Saint Sever de Rustan, prêtre († VIe s.)',
     severus_of_avranches_bishop: 'Saint Sever, évêque d’Avranches († 578)', // src: mr_fr_1982_ed2_coutances
     sharbel_makhluf_priest: 'Saint Charbel Makhlouf, moine prêtre Maronite († 1898)',
@@ -1015,9 +1015,9 @@ export const locale: Locale = {
     tarcisse_of_rodez_virgin: 'Sainte Tarcisse, vierge († au VIe s.)',
     taurin_of_eauze_martyr: 'Saint Taurin, martyr',
     teresa_benedicta_of_the_cross_stein_virgin:
-      'Sainte Thérèse-Bénédicte de la Croix (Edith Stein), Carmélite, martyr en Pologne († 1942)',
+      'Sainte Thérèse-Bénédicte de la Croix (Edith Stein), vierge et martyre († 1942)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     teresa_benedicta_of_the_cross_stein_virgin_copatroness_of_europe:
-      'Sainte Thérèse-Bénédicte de la Croix (Edith Stein), Carmélite, martyr en Pologne, co-patronne de l’Europe († 1942)',
+      'Sainte Thérèse-Bénédicte de la Croix (Edith Stein), vierge et martyre, copatronne de l’Europe († 1942)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     teresa_of_calcutta_virgin: 'Sainte Teresa de Calcutta, vierge', // src: https://press.vatican.va/content/salastampa/it/bollettino/pubblico/2025/02/11/0125/00250.html#francese
     teresa_of_jesus_of_avila_virgin: 'Sainte Thérèse de Jésus (d’Avila), vierge et docteur de l’Église († 1582)',
     thanksgiving_day: 'Jour de l’action de grâce', // src: mr_fr_2021_ed3
@@ -1048,7 +1048,7 @@ export const locale: Locale = {
     tugdual_of_treguier_bishop: 'Saint Tugdual, évêque de Tréguier († 558)', // src: mr_fr_1998_ed1_laval
     tugdual_of_treguier_bishop_patron_of_the_city_of_laval:
       'Saint Tugdual, évêque de Tréguier, patron de la ville de Laval', // src: mr_fr_1998_ed1_laval
-    turibius_of_mogrovejo_bishop: 'Saint Alphonse Turibe de Mogrovejo, évêque de Lima († 1606)',
+    turibius_of_mogrovejo_bishop: 'Saint Turibio de Mogrovejo, évêque († 1606)', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     udault_of_ax_priest: 'Saint Udault, prêtre et martyr à Ax († 452)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
     ulrich_of_augsburg_bishop: 'Saint Ulrich, évêque († 973)',
     urban_i_pope: 'Saint Urbain Ier, pape († IIIème s.)',
@@ -1071,7 +1071,7 @@ export const locale: Locale = {
     vincent_of_collioure_martyr: 'Saint Vincent de Collioure, martyr († v. 303)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
     vincent_of_saragossa_deacon: 'Saint Vincent, diacre et martyr († 304)',
     vindemialis_of_capsa_bishop: 'Saint Vindémial, évêque de Capsa',
-    visitation_of_mary: 'Visitation de la vierge Marie',
+    visitation_of_mary: 'Visitation de la bienheureuse Vierge Marie', // src: https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf
     vitalis_of_savigny_abbot: 'Saint Vital, abbé de Savigny († 1122)', // src: mr_fr_1982_ed2_coutances
     volusian_of_tours_bishop: 'Saint Volusien, évêque († au Ve s.)',
     vulmar_of_samer_abbot: 'Saint Vulmar, prêtre, ermite et abbé († v. 700)',
