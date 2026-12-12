@@ -29,7 +29,7 @@
     "@internal/easter": "file:../../packages/easter",
     "@internal/generator": "file:../../packages/generator",
     "@internal/lunar-new-year": "file:../../packages/lunar-new-year",
-    "i18next": "^27.2.10",
+    "i18next": "^27.2.11",
     "ts-deepmerge": "^8.0.0"
   },
   "devDependencies": {
