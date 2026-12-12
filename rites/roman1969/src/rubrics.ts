@@ -5,7 +5,6 @@ import {
   OccurrenceOutcome,
   Period,
   PRECEDENCES,
-  Precedence,
   Precedences,
   PeriodInput,
   Rank,
@@ -102,8 +101,6 @@ const periodsOf = ({ date, dates, id, seasons }: PeriodInput<Roman1969Vocabulary
 
   return [];
 };
-
-const precedenceIndex = (precedence: string): number => PRECEDENCES.indexOf(precedence as Precedence);
 
 /**
  * Keep / drop when several celebrations land on one date (UNLY nn. 14, 16, 19, 28, 59).
@@ -232,21 +229,18 @@ const resolveOccurrences = ({
     if (nextItem) optionalMemorials.push(nextItem);
   }
 
-  // Also keep liturgical days marked as optional,
-  // and that have a similar or higher precedence type than the default liturgical day.
-  // e.g. The dedication of consecrated Churches is an optional solemnity.
+  // Also keep liturgical days marked as optional, whatever their precedence type
+  // compared to the default liturgical day:
+  // - a higher one, e.g. the dedication of consecrated Churches, an optional solemnity,
+  //   when it falls on a Sunday in Ordinary Time (it is always a Sunday in Poland);
+  // - a similar or lower one, e.g. the Sunday after Lunar New Year's Day (Hong Kong),
+  //   an optional memorial that always falls on a Sunday.
+  // Optional days are sorted after the default liturgical day by the calendar engine,
+  // whatever their precedence, so they are never the default liturgical day themselves.
   if (dates.length > 1) {
     const optionalDayIds = optionalMemorials.map((d) => d.id);
-    const defaultPrecedenceIndex = precedenceIndex(defaultLiturgicalDay.precedence);
     optionalMemorials = optionalMemorials.concat(
-      dates
-        .slice(1)
-        .filter(
-          (d) =>
-            d.isOptional &&
-            precedenceIndex(d.precedence) >= defaultPrecedenceIndex &&
-            !optionalDayIds.includes(d.id)
-        )
+      dates.slice(1).filter((d) => d.isOptional && !optionalDayIds.includes(d.id))
     );
   }
 
