@@ -9199,7 +9199,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 1`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_A",
         "weekdayCycle": "YEAR_2",
       },
@@ -9252,7 +9252,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 1`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_A",
         "weekdayCycle": "YEAR_2",
       },
@@ -9303,7 +9303,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 1`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_A",
         "weekdayCycle": "YEAR_2",
       },
@@ -45569,7 +45569,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 2`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_B",
         "weekdayCycle": "YEAR_1",
       },
@@ -45622,7 +45622,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 2`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_B",
         "weekdayCycle": "YEAR_1",
       },
@@ -45673,7 +45673,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 2`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_B",
         "weekdayCycle": "YEAR_1",
       },
@@ -84439,7 +84439,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_C",
         "weekdayCycle": "YEAR_2",
       },
@@ -84492,7 +84492,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_C",
         "weekdayCycle": "YEAR_2",
       },
@@ -84543,7 +84543,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_C",
         "weekdayCycle": "YEAR_2",
       },
@@ -124171,7 +124171,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_A",
         "weekdayCycle": "YEAR_2",
       },
@@ -124224,7 +124224,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_A",
         "weekdayCycle": "YEAR_2",
       },
@@ -124275,7 +124275,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_A",
         "weekdayCycle": "YEAR_2",
       },
@@ -160541,7 +160541,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 2`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_B",
         "weekdayCycle": "YEAR_1",
       },
@@ -160594,7 +160594,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 2`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_B",
         "weekdayCycle": "YEAR_1",
       },
@@ -160645,7 +160645,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 2`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_B",
         "weekdayCycle": "YEAR_1",
       },
@@ -199411,7 +199411,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_C",
         "weekdayCycle": "YEAR_2",
       },
@@ -199464,7 +199464,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_C",
         "weekdayCycle": "YEAR_2",
       },
@@ -199515,7 +199515,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
       "commonsDef": [],
       "cycles": CyclesMetadata {
         "properCycle": "PROPER_OF_TIME",
-        "psalterWeek": "WEEK_1",
+        "psalterWeek": "WEEK_2",
         "sundayCycle": "YEAR_C",
         "weekdayCycle": "YEAR_2",
       },

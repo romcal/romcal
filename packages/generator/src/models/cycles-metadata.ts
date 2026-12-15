@@ -78,11 +78,17 @@ export class CyclesMetadata<V extends Vocabulary = Vocabulary> implements BaseCy
     // 2. According to GILH §133, we should not restart the psalter week cycle
     // for Christmas Time. This is due the fact that the first day of the season
     // (December 25) does not always start on Sunday, unlike other seasons.
+    // 3. According to GILH §133, the cycle restarts on Easter Sunday, not at the
+    // beginning of the Paschal Triduum: the Triduum still uses the psalter week
+    // of Holy Week (week 2), e.g. Psalm 71 at Evening Prayer of Holy Thursday.
     const weekIndex = (calendar.weekOfSeason % 4) - 1;
     const useChristmasPsalterWeek = Boolean(
       calendar?.seasons.includes(Season.ChristmasTime) ? new Date(`${year}-12-25T00:00:00.000Z`).getUTCDay() : 0
     );
-    const psalterWeek = PSALTER_WEEKS[useChristmasPsalterWeek ? (2 + calendar.weekOfSeason) % 4 : (weekIndex + 4) % 4];
+    const rotatedPsalterIdx = useChristmasPsalterWeek ? (2 + calendar.weekOfSeason) % 4 : (weekIndex + 4) % 4;
+    const isTriduumNotEaster =
+      calendar?.seasons.includes(Season.PaschalTriduum) && !calendar.seasons.includes(Season.EasterTime);
+    const psalterWeek = isTriduumNotEaster ? PSALTER_WEEKS[1] : PSALTER_WEEKS[rotatedPsalterIdx];
 
     this.properCycle = properCycle;
     this.sundayCycle = this.#config.cyclesCache[year].sundayCycle;
