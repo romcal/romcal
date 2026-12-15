@@ -28,6 +28,11 @@ export class England extends CalendarDef {
   };
 
   inputs: Inputs = {
+    // src: https://www.liturgyoffice.org.uk/Calendar/Holydays.shtml
+    mary_mother_of_god: { isHolyDayOfObligation: false },
+    joseph_spouse_of_mary: { isHolyDayOfObligation: false },
+    immaculate_conception_of_the_blessed_virgin_mary: { isHolyDayOfObligation: false },
+
     aelred_of_rievaulx_abbot: {
       precedence: Precedences.OptionalMemorial_12,
       dateDef: { month: 1, date: 12 },
