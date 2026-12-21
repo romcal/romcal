@@ -1,9 +1,11 @@
 import { England_En } from '@dist/rite-roman1969/bundles/england';
 import { France_Fr } from '@dist/rite-roman1969/bundles/france';
+import { France_Mende_Fr } from '@dist/rite-roman1969/bundles/france.mende';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_En } from '@dist/rite-roman1969/bundles/germany';
 import { Hungary_En } from '@dist/rite-roman1969/bundles/hungary';
 import { Ireland_En } from '@dist/rite-roman1969/bundles/ireland';
+import { Poland_En } from '@dist/rite-roman1969/bundles/poland';
 import { Slovakia_Sk } from '@dist/rite-roman1969/bundles/slovakia';
 import { CommonDefinition, Precedences, dateDifference } from '@internal/generator';
 import {
@@ -451,6 +453,34 @@ describe('Testing the alternativeTransferDateDefs property', () => {
     const day = calendar.find((item) => item.id === 'dedication_of_consecrated_churches');
     expect(day?.date).toEqual('2024-10-26');
     expect(day?.alternativeTransferDateDefs).toEqual([]);
+  });
+
+  it('should keep the optional dedication_of_consecrated_churches of France when October 25th is a Sunday', async () => {
+    const calendar = await new Romcal({ localizedCalendar: France_Fr }).generateCalendar(2026);
+    const days = calendar['2026-10-25'];
+    expect(days[0].rank).toEqual(Ranks.Sunday);
+    const dedication = days.find((item) => item.id === 'dedication_of_consecrated_churches');
+    expect(dedication?.rank).toEqual(Ranks.Solemnity);
+    expect(dedication?.isOptional).toBe(true);
+  });
+
+  it('should keep the optional dedication_of_consecrated_churches of Mende when October 25th is an obligatory memorial', async () => {
+    const calendar = await new Romcal({ localizedCalendar: France_Mende_Fr }).generateCalendar(2024);
+    const days = calendar['2024-10-25'];
+    expect(days[0].id).toEqual('hilary_of_mende_bishop');
+    expect(days[0].rank).toEqual(Ranks.Memorial);
+    const dedication = days.find((item) => item.id === 'dedication_of_consecrated_churches');
+    expect(dedication?.rank).toEqual(Ranks.Solemnity);
+    expect(dedication?.isOptional).toBe(true);
+  });
+
+  it('should keep the optional dedication_of_consecrated_churches of Poland on the last Sunday of October', async () => {
+    const calendar = await new Romcal({ localizedCalendar: Poland_En }).generateCalendar(2024);
+    const days = calendar['2024-10-27'];
+    expect(days[0].rank).toEqual(Ranks.Sunday);
+    const dedication = days.find((item) => item.id === 'dedication_of_consecrated_churches');
+    expect(dedication?.rank).toEqual(Ranks.Solemnity);
+    expect(dedication?.isOptional).toBe(true);
   });
 });
 

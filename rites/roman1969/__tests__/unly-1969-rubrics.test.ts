@@ -50,6 +50,49 @@ describe('Unly1969Rubrics', () => {
     expect(transfers).toEqual([]);
   });
 
+  test('resolveOccurrences keeps an optional day of higher precedence than the default liturgical day', () => {
+    const sunday = day({
+      id: 'ordinary_time_30_sunday',
+      precedence: Precedences.UnprivilegedSunday_6,
+      rank: Ranks.Sunday,
+    });
+    const optionalSolemnity = day({
+      id: 'dedication_of_consecrated_churches',
+      precedence: Precedences.ProperSolemnity_DedicationOfTheOwnChurch_4b,
+      rank: Ranks.Solemnity,
+      isOptional: true,
+    });
+
+    // Engine order: optional days sort after the others, whatever their precedence.
+    const { onDate } = Unly1969Rubrics.resolveOccurrences({
+      date: '2026-10-25',
+      days: [sunday, optionalSolemnity],
+    });
+
+    expect(onDate.map((d) => d.id)).toEqual(['ordinary_time_30_sunday', 'dedication_of_consecrated_churches']);
+  });
+
+  test('resolveOccurrences keeps an optional day of lower precedence than the default liturgical day', () => {
+    const sunday = day({
+      id: 'ordinary_time_6_sunday',
+      precedence: Precedences.UnprivilegedSunday_6,
+      rank: Ranks.Sunday,
+    });
+    const optionalMemorial = day({
+      id: 'sunday_after_lunar_new_years_day',
+      precedence: Precedences.OptionalMemorial_12,
+      rank: Ranks.OptionalMemorial,
+      isOptional: true,
+    });
+
+    const { onDate } = Unly1969Rubrics.resolveOccurrences({
+      date: '2024-02-11',
+      days: [sunday, optionalMemorial],
+    });
+
+    expect(onDate.map((d) => d.id)).toEqual(['ordinary_time_6_sunday', 'sunday_after_lunar_new_years_day']);
+  });
+
   test('resolveOccurrences never returns transfers', () => {
     const { transfers } = Unly1969Rubrics.resolveOccurrences({
       date: '2020-06-01',
