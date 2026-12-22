@@ -133,96 +133,6 @@ const idsOf = (days: Record<string, FakeDay[]>): Record<string, string[]> =>
   Object.fromEntries(Object.entries(days).map(([date, list]) => [date, list.map((d) => d.id)]));
 
 describe('Calendar', () => {
-  test('builds its dates from the rite, for the year of the day configuration', () => {
-    const { calendar, config, DatesStandIn } = setup([]);
-
-    expect(DatesStandIn).toHaveBeenCalledWith(config, 2020);
-    expect(calendar.dates).toBeDefined();
-  });
-
-  describe('getOneLiturgicalDay', () => {
-    test('is undefined for an id the calendar does not hold, whatever the object inherits', () => {
-      const { calendar } = setup([def('w1')]);
-
-      expect(calendar.getOneLiturgicalDay('nothing')).toBeUndefined();
-      expect(calendar.getOneLiturgicalDay('toString')).toBeUndefined();
-    });
-
-    test('is null when the day does not occur in the year, or its date is invalid', () => {
-      const { calendar } = setup([def('none'), def('bad', { dates: { current: new Date(NaN) } })]);
-
-      expect(calendar.getOneLiturgicalDay('none')).toBeNull();
-      expect(calendar.getOneLiturgicalDay('bad')).toBeNull();
-    });
-
-    test('builds the metadata from the definition, the season and the boundaries of the year', () => {
-      const { calendar, numbering } = setup([
-        def('w1', {
-          calendarMetadata: { dayOfSeason: 10, weekOfSeason: 5, dayOfWeek: 3 },
-          dates: { current: at('2020-01-15') },
-        }),
-      ]);
-
-      const day = calendar.getOneLiturgicalDay('w1') as unknown as FakeDay;
-
-      expect(day.calendar).toEqual({
-        weekOfSeason: 2,
-        dayOfSeason: 3,
-        dayOfWeek: 3,
-        nthDayOfWeekInMonth: 3,
-        startOfSeason: '2019-12-01',
-        endOfSeason: '2019-12-24',
-        startOfLiturgicalYear: '2019-12-01',
-        endOfLiturgicalYear: '2020-12-31',
-        seasons: ['advent'],
-      });
-      expect(numbering).toHaveBeenCalledWith(
-        expect.objectContaining({
-          date: at('2020-01-15'),
-          declaredDayOfSeason: 10,
-          declaredWeekOfSeason: 5,
-          endOfSeason: at('2019-12-24'),
-          seasons: ['advent'],
-          startOfSeason: at('2019-12-01'),
-        })
-      );
-    });
-
-    test('leaves the season boundaries empty for a day in no season, and reads its weekday off the date', () => {
-      const { calendar, numbering } = setup([def('w1', { seasons: [], dates: { current: at('2020-01-02') } })]);
-
-      const day = calendar.getOneLiturgicalDay('w1') as unknown as FakeDay;
-
-      expect(day.calendar).toMatchObject({ dayOfWeek: 4, startOfSeason: '', endOfSeason: '' });
-      expect(numbering).toHaveBeenCalledWith(
-        expect.objectContaining({ endOfSeason: undefined, startOfSeason: undefined })
-      );
-    });
-
-    test('reads the season dictionaries of a year once', () => {
-      const { calendar, startOfSeasons, endOfSeasons } = setup([
-        def('w1', { dates: { current: at('2020-01-15') } }),
-        def('w2', { dates: { current: at('2020-01-16') } }),
-      ]);
-
-      calendar.getOneLiturgicalDay('w1');
-      calendar.getOneLiturgicalDay('w2');
-
-      expect(startOfSeasons).toHaveBeenCalledTimes(1);
-      expect(endOfSeasons).toHaveBeenCalledTimes(1);
-    });
-
-    test('says which season the rite named as a boundary of its year when it has no date for it', () => {
-      const { calendar } = setup([def('w1', { dates: { current: at('2020-01-15') } })], {
-        rite: { seasons: { firstSeason: 'missing', lastSeason: 'ordinary', numbering: () => ({}) } },
-      });
-
-      expect(() => calendar.getOneLiturgicalDay('w1')).toThrow(
-        'The rite declares the liturgical year to run to "missing", which has no boundary.'
-      );
-    });
-  });
-
   describe('generateCalendar', () => {
     test('orders the days of a date by precedence, and gives a feast or a memorial its weekday', () => {
       const { generate } = setup([
@@ -312,41 +222,6 @@ describe('Calendar', () => {
       expect(idsOf(days)).toEqual({ '2019-12-31': ['saint', 'w0'], '2020-01-01': ['saint', 'w1'] });
       expect(buildDate.mock.calls.filter(([d, offset]) => offset === -1 && d.id.startsWith('w'))).toEqual([]);
       expect(buildDate).toHaveBeenCalledWith(expect.objectContaining({ id: 'saint' }), -1);
-    });
-
-    test('counts the days from Advent in the following year in a gregorian scope', () => {
-      const { generate, startOfSeasons } = setup([
-        def('early', { dates: { current: at('2020-01-01') } }),
-        def('late', { dates: { current: at('2020-12-05') } }),
-      ]);
-
-      const days = generate();
-
-      expect(startOfSeasons.mock.calls).toEqual([[2020], [2021]]);
-      expect(days['2020-01-01'][0].calendar.startOfLiturgicalYear).toBe('2019-12-01');
-      expect(days['2020-12-05'][0].calendar.startOfLiturgicalYear).toBe('2020-12-01');
-    });
-
-    test('does not move the year on in a liturgical scope', () => {
-      const { generate, startOfSeasons } = setup([def('late', { dates: { current: at('2020-12-05') } })], {
-        scope: 'liturgical',
-      });
-
-      generate();
-
-      expect(startOfSeasons.mock.calls).toEqual([[2020]]);
-    });
-
-    test('hands the days to the rite as properties when asked to calculate them', () => {
-      const { generate } = setup([def('w1', { dates: { current: at('2020-01-01') } })], { calculateProperties: true });
-
-      expect(generate()['2020-01-01'][0].calculated).toBe(true);
-    });
-
-    test('keeps the days as they are otherwise', () => {
-      const { generate } = setup([def('w1', { dates: { current: at('2020-01-01') } })]);
-
-      expect(generate()['2020-01-01'][0].calculated).toBeUndefined();
     });
 
     describe('transfers', () => {

@@ -45,12 +45,17 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
   }
 
   /**
-   * Build the calendar metadata of a Proper of Time day, the only kind that has none to inherit.
+   * Build calendar metadata
    * @param def
    * @param date
-   * @param onTransfer The day was moved onto `date`: its declared coordinates no longer apply.
+   * @param baseData
    */
-  #buildCalendarMetadata(def: LiturgicalDayDef<V>, date: Date, onTransfer = false): RomcalCalendarMetadata<V> {
+  #buildCalendarMetadata(
+    def: LiturgicalDayDef<V>,
+    date: Date,
+    baseData: LiturgicalDay<V> | null,
+    onTransfer = false
+  ): RomcalCalendarMetadata<V> {
     const seasonRules = this.#config.rubrics.seasons;
     let currentYear = this.#liturgicalDayConfig.year;
 
@@ -79,23 +84,29 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     const { dayOfSeason, weekOfSeason } = seasonRules.numbering({
       date,
       dates: this.#liturgicalDayConfig.dates,
-      declaredDayOfSeason: onTransfer ? undefined : def.calendarMetadata.dayOfSeason,
-      declaredWeekOfSeason: onTransfer ? undefined : def.calendarMetadata.weekOfSeason,
+      declaredDayOfSeason: onTransfer
+        ? undefined
+        : baseData?.calendar.dayOfSeason ?? def.calendarMetadata.dayOfSeason,
+      declaredWeekOfSeason: onTransfer
+        ? undefined
+        : baseData?.calendar.weekOfSeason ?? def.calendarMetadata.weekOfSeason,
       endOfSeason,
-      seasons: def.seasons,
+      seasons: baseData?.seasons ?? def.seasons,
       startOfSeason,
     });
 
     return {
       weekOfSeason,
       dayOfSeason,
-      dayOfWeek: onTransfer ? date.getUTCDay() : def.calendarMetadata.dayOfWeek ?? date.getUTCDay(),
+      dayOfWeek: onTransfer
+        ? date.getUTCDay()
+        : baseData?.calendar.dayOfWeek ?? def.calendarMetadata.dayOfWeek ?? date.getUTCDay(),
       nthDayOfWeekInMonth: Math.ceil(date.getUTCDate() / 7),
       startOfSeason: startOfSeason ? startOfSeason.toISOString().substr(0, 10) : '',
       endOfSeason: endOfSeason ? endOfSeason.toISOString().substr(0, 10) : '',
       startOfLiturgicalYear: boundary(startOfSeasonsDic, seasonRules.firstSeason).toISOString().substr(0, 10),
       endOfLiturgicalYear: boundary(endOfSeasonsDic, seasonRules.lastSeason).toISOString().substr(0, 10),
-      seasons: def.seasons,
+      seasons: baseData?.seasons ?? def.seasons,
     };
   }
 
@@ -135,13 +146,15 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       // Two LiturgicalDay objects with the same ID can occur within the same liturgical
       // year, for example Saint Andrew Apostle (30 November 2011 and 30 November 2012)
       // in liturgical year 2012.
-      // Premise: a date only enters the index through a Proper of Time day, and its first id is that day's, so the
-      // day is always found. A sanctoral day on a date the index lacks never reaches this point.
-      baseData = builtData.byIds[builtData.datesIndex[dateStr][0]].find((d) => d.date === dateStr) as LiturgicalDay<V>;
+      baseData =
+        builtData.byIds[builtData.datesIndex[dateStr][0]].find((d) => d.date === dateStr) || null;
     }
 
-    const calendar: RomcalCalendarMetadata<V> =
-      baseData?.calendar ?? this.#buildCalendarMetadata(def, date, onTransfer);
+    const calendar: RomcalCalendarMetadata<V> = isFromProperOfTime
+      ? this.#buildCalendarMetadata(def, date, baseData, onTransfer)
+      // TODO: refactor this to avoid the non-null assertion
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      : baseData!.calendar;
 
     /**
      * For Memorial and Feast celebrations only, the weekday property is added
@@ -236,7 +249,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     const { date, transfer } = occurrence;
 
     // Try to compute the calendar metadata with the data we have (without the whole year background)
-    const calendar = this.#buildCalendarMetadata(def, date);
+    const calendar = this.#buildCalendarMetadata(def, date, null);
 
     // Return the LiturgicalDay object
     return new LiturgicalDay<V>(def, date, this.#liturgicalDayConfig, calendar, null, null, transfer);

@@ -50,9 +50,9 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
   /**
    * Lookup the date of a LiturgicalDayDef object, from a defined year scope
    * @param dateDef
-   * @param yearOffset - Offset from the calendar year.
+   * @param yearOffset
    */
-  #dateLookup(dateDef: DateDef | DateDefExtended, yearOffset: number): Date | null {
+  #dateLookup(dateDef: DateDef | DateDefExtended, yearOffset = 0): Date | null {
     let date: Date | null = null;
     const year = this.year + (dateDef.yearOffset ?? 0) + yearOffset;
 
@@ -132,10 +132,8 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
       if (isBareDayOffset) {
         if (isInteger(dateDefExtended.addDay)) {
           updatedDate = addDays(date, dateDefExtended.addDay);
-        } else {
-          // `isBareDayOffset` holds only when `addDay` or `subtractDay` is an integer,
-          // and `addDay` is not, so `subtractDay` is.
-          updatedDate = subtractsDays(date, dateDefExtended.subtractDay as number);
+        } else if (isInteger(dateDefExtended.subtractDay)) {
+          updatedDate = subtractsDays(date, dateDefExtended.subtractDay);
         }
       } else {
         updatedDate = this.#dateLookup(dateDefExtended, yearOffset);
