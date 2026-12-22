@@ -1443,7 +1443,7 @@ export class GeneralRoman extends CalendarDef {
 
     // src: mr_la_2008_ed3
     commemoration_of_all_the_faithful_departed: {
-      precedence: Precedences.GeneralSolemnity_3,
+      precedence: Precedences.CommemorationOfAllTheFaithfulDeparted_3,
       dateDef: { month: 11, date: 2 },
       commonsDef: Common.None,
       colors: [Colors.Purple, Colors.Black],
