@@ -93,7 +93,7 @@ export const RanksFromPrecedence: Record<Precedence, Rank> = {
   [Precedences.WeekdayOfHolyWeek_2]: Ranks.Weekday,
   [Precedences.WeekdayOfEasterOctave_2]: Ranks.Solemnity,
   [Precedences.GeneralSolemnity_3]: Ranks.Solemnity,
-  [Precedences.CommemorationOfAllTheFaithfulDeparted_3]: Ranks.Feast,
+  [Precedences.CommemorationOfAllTheFaithfulDeparted_3]: Ranks.Solemnity,
   [Precedences.ProperSolemnity_PrincipalPatron_4a]: Ranks.Solemnity,
   [Precedences.ProperSolemnity_DedicationOfTheOwnChurch_4b]: Ranks.Solemnity,
   [Precedences.ProperSolemnity_TitleOfTheOwnChurch_4c]: Ranks.Solemnity,
