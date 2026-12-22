@@ -193,7 +193,7 @@ describe('Unly1969Rubrics', () => {
         expect(transfers).toEqual([{ date: '2020-04-23', day: moved }]);
       });
 
-      test('never goes to a day before the date', () => {
+      test('only searches forward when a feast holds the date', () => {
         const moved = george();
         const { transfers } = Unly1969Rubrics.resolveOccurrences({
           date,
@@ -232,6 +232,27 @@ describe('Unly1969Rubrics', () => {
         const moved = george({ precedence: Precedences.GeneralSolemnity_3 });
 
         expect(Unly1969Rubrics.resolveOccurrences({ date, days: [moved, lower], dayOn: free }).onDate[0]).toBe(moved);
+
+        const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+          date,
+          days: [moved, lower, feast],
+          dayOn: around({ [-1]: solemnity('other') }),
+        });
+        expect(onDate).toEqual([moved]);
+        expect(transfers).toEqual([{ date: '2020-04-23', day: lower }]);
+      });
+
+      test('can move back when a higher solemnity holds the date even if a feast also falls on it', () => {
+        const fixed = solemnity('fixed');
+        const moved = george();
+        const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+          date,
+          days: [fixed, moved, feast],
+          dayOn: around({ 1: solemnity('other') }),
+        });
+
+        expect(onDate).toEqual([fixed]);
+        expect(transfers).toEqual([{ date: '2020-04-21', day: moved }]);
       });
 
       test('is kept over a day that a date exception moved there too', () => {
@@ -239,6 +260,14 @@ describe('Unly1969Rubrics', () => {
         const moved = george();
 
         expect(Unly1969Rubrics.resolveOccurrences({ date, days: [moved, another], dayOn: free }).onDate[0]).toBe(moved);
+      });
+
+      test('still yields to a fixed feast when another feast was moved to the same date', () => {
+        const moved = george();
+        const another = george({ id: 'another', precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
+        const { transfers } = Unly1969Rubrics.resolveOccurrences({ date, days: [moved, another, feast], dayOn: free });
+
+        expect(transfers).toEqual([{ date: '2020-04-23', day: moved }]);
       });
 
       test('is kept on its own date, where no exception moved it', () => {

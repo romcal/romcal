@@ -356,19 +356,15 @@ const resolveOccurrences = ({
   let dates = keepOverSunday(settled.days);
   const { transfers } = settled;
 
-  // A solemnity that a date exception moved onto this date (the patron of England or Poland, on the Monday after
-  // Divine Mercy Sunday) is not kept over a feast, which is listed in nos. 1-8 of the table: it goes to the next
-  // available day, as the Liturgy Office explains for 2019 and the Ordo for 2022.
-  const yielding = dates.filter(
-    (day) =>
-      day.rank === Ranks.Solemnity &&
-      !day.isOptional &&
-      isMovedByDateException(day) &&
-      // Only a feast rules it out: a Sunday of Ordinary Time does not (Peter and Paul in Brazil replace it), nor does a
-      // solemnity of a lower precedence (St Joseph keeps the Saturday before Palm Sunday over St Patrick in Ireland).
-      dates.some((other) => other !== day && !isMovedByDateException(other) && other.rank === Ranks.Feast)
-  );
-  dates = dates.filter((day) => !yielding.includes(day));
+  // A feast blocks a date exception only if it would otherwise be celebrated that day
+  // (St George in England, Liturgy Office 2019 and Ordo 2022). Ignore optional celebrations
+  // and other arrivals, keeping the order established above.
+  const holder = dates.find((day) => !day.isOptional && !isMovedByDateException(day));
+  const yielding =
+    holder?.rank === Ranks.Feast
+      ? dates.filter((day) => day.rank === Ranks.Solemnity && !day.isOptional && isMovedByDateException(day))
+      : [];
+  if (yielding.length) dates = dates.filter((day) => !yielding.includes(day));
 
   // Exception the Thursday within the Holy Week, this day contain 2 liturgical days, i.e.:
   //

@@ -1,10 +1,30 @@
+import { Brazil_PtBr } from '@dist/rite-roman1969/bundles/brazil';
 import { England_En } from '@dist/rite-roman1969/bundles/england';
+import { HongKong_En } from '@dist/rite-roman1969/bundles/hong-kong';
 import { Poland_En } from '@dist/rite-roman1969/bundles/poland';
 import { Romcal } from '@src/rite-roman1969';
 
 import { datesOf, generate, idsOn, isoDate } from './helpers/calendar';
 
 const { addDays, getUtcDate, Ranks } = Romcal;
+
+describe('Solemnities moved by a date exception', () => {
+  test('in Brazil, St Thomas gives way to the Sunday on which St Peter and St Paul are celebrated', async () => {
+    expect(await idsOn(Brazil_PtBr, '2022-07-03')).toEqual(['peter_and_paul_apostles']);
+    expect(await datesOf(Brazil_PtBr, 2022, 'peter_and_paul_apostles')).toEqual(['2022-07-03']);
+    expect(await datesOf(Brazil_PtBr, 2022, 'thomas_apostle')).toEqual([]);
+  });
+
+  test('in Hong Kong, the optional cathedral dedication stays alongside the Immaculate Conception', async () => {
+    const id = 'immaculate_conception_of_the_blessed_virgin_mary';
+    const calendar = await generate(HongKong_En, 2024);
+    expect(calendar['2024-12-09']).toMatchObject([
+      { id },
+      { id: 'dedication_of_the_cathedral_of_the_immaculate_conception_hong_kong', isOptional: true },
+    ]);
+    expect(await datesOf(HongKong_En, 2024, id)).toEqual(['2024-12-09']);
+  });
+});
 
 // The Solemnity of the principal patron of Poland and England falls on 23 April. When it falls between
 // Palm Sunday and Divine Mercy Sunday (inclusive) it is transferred to the Monday after Divine Mercy Sunday,
