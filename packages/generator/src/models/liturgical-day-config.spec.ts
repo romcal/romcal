@@ -129,6 +129,15 @@ describe('liturgical-day-config.ts', () => {
     const day = (date: number): Loose => ({ month: 3, date });
     const run = (exception: Loose) => make().buildDate(defOf(base, [{ setDate: moved, ...exception }]));
 
+    it('keeps the original date in the year of the occurrence when an exception applies', () => {
+      const def = defOf(base, [{ ifIsDayOfWeek: 1, setDate: moved }]);
+      expect(make().buildDateWithOrigin(def)).toStrictEqual({
+        date: utc(2027, 4, 1),
+        transfer: { from: '2027-03-15' },
+      });
+      expect(make().buildDateWithOrigin(def, -1)).toStrictEqual({ date: utc(2026, 3, 15) });
+    });
+
     it('moves the date when it is within an inclusive range, boundaries included', () => {
       expect(run({ ifIsBetween: { from: day(15), to: day(20), inclusive: true } })).toEqual(utc(2027, 4, 1));
       expect(run({ ifIsBetween: { from: day(10), to: day(15), inclusive: true } })).toEqual(utc(2027, 4, 1));

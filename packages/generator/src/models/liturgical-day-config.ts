@@ -1,6 +1,6 @@
 import { DayOfWeek } from '../constants/weekdays';
 import { DatesProvider } from '../types/dates';
-import { DateDef, DateDefExtended } from '../types/liturgical-day';
+import { DateDef, DateDefExtended, LiturgicalDayTransfer } from '../types/liturgical-day';
 import { BaseLiturgicalDayConfig, LiturgicalDayConfigOutput } from '../types/liturgical-day-config';
 import { Vocabulary } from '../types/vocabulary';
 import { addDays, daysInMonth, getUtcDate, isSameDate, isValidDate, subtractsDays } from '../utils/dates';
@@ -50,7 +50,7 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
   /**
    * Lookup the date of a LiturgicalDayDef object, from a defined year scope
    * @param dateDef
-   * @param yearOffset - Always supplied: its only callers are in `buildDate`, which defaults it to 0.
+   * @param yearOffset - Offset from the calendar year.
    */
   #dateLookup(dateDef: DateDef | DateDefExtended, yearOffset: number): Date | null {
     let date: Date | null = null;
@@ -107,6 +107,14 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
    * @private
    */
   buildDate(def: LiturgicalDayDef<V>, yearOffset = 0): Date | null {
+    return this.buildDateWithOrigin(def, yearOffset)?.date ?? null;
+  }
+
+  /** Keep the date of this occurrence before applying any date exceptions. */
+  buildDateWithOrigin(
+    def: LiturgicalDayDef<V>,
+    yearOffset = 0
+  ): { date: Date; transfer?: LiturgicalDayTransfer } | null {
     const date = this.#dateLookup(def.dateDef, yearOffset);
     if (!date) return null;
     let updatedDate: Date | null = date;
@@ -167,7 +175,9 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
       }
     });
 
-    return updatedDate;
+    if (!updatedDate) return null;
+    if (date === updatedDate || isSameDate(date, updatedDate)) return { date: updatedDate };
+    return { date: updatedDate, transfer: { from: date.toISOString().slice(0, 10) } };
   }
 
   /**

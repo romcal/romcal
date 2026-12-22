@@ -1,6 +1,7 @@
 import { LiturgicalDay } from '../models/liturgical-day';
 
 import { DatesProvider } from './dates';
+import { LiturgicalDayTransfer } from './liturgical-day';
 import { LiturgicalSources } from './liturgical-source';
 import { Vocabulary } from './vocabulary';
 
@@ -97,6 +98,8 @@ export interface OccurrenceInput<V extends Vocabulary = Vocabulary> {
 export interface OccurrenceTransfer<V extends Vocabulary = Vocabulary> {
   readonly date: string;
   readonly day: LiturgicalDay<V>;
+  /** Tied dates at this step. Another transfer may still take the alternative before the calendar settles. */
+  readonly candidateDates?: LiturgicalDayTransfer['candidateDates'];
 }
 
 /**

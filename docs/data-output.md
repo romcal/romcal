@@ -3,6 +3,7 @@
 # Output data and JSON schema
 
 - [JSON Structure](#json-structure)
+- [Transfers](#transfers)
 - [Liturgical Day Ranks](#liturgical-day-ranks)
 - [Celebration Titles](#celebration-titles)
 - [Liturgical Seasons](#liturgical-seasons)
@@ -67,6 +68,7 @@ romcal returns an array of liturgical date objects in the following structure
 - `key`: A camel case string which serves as a unique identifier for the liturgical day.
 - `name`: The [localizable name](localization.md) of the liturgical day
 - `date`: Date of the liturgical day as a ISO8601 string
+- `transfer`: The [original date and any tied candidates](#transfers) when a celebration moves that year.
 - `rank`: A key representing the [liturgical day rank](#liturgical-day-ranks)
 - `allowSimilarRankItems`: In addition to this liturgical day, allow similar items that have the same rank, and the same or lower precedence, so the current liturgical day will not overwrite another defined item.
 - `isHolyDayOfObligation`: If the current liturgical day is a [Holy Day of Obligation](https://en.wikipedia.org/wiki/Holy_day_of_obligation). Holy days of obligation are days on which the faithful are expected to attend Mass, and engage in rest from work and recreation.
@@ -81,6 +83,32 @@ romcal returns an array of liturgical date objects in the following structure
 - `fromExtendedCalendars`: The names and the object diff of the calendar(s) from which this liturgical day is extended.
 - `metadata`: An object that holds additional information about the liturgical day, especially when it refers to a liturgical day coming from the Sanctoral or Martyrology.
   - `titles`: An array of [titles](#celebration-titles) that may be assigned to this liturgical day
+
+## Transfers
+
+In Romcal v3, a celebration that moves has a `transfer` object. Its final date is in `date`. `transfer.from` is the date given by the local calendar's `dateDef` before applying `dateExceptions` or resolving conflicts. It stays the same through successive transfers. If the celebration ends up on its original date, Romcal omits `transfer`.
+
+In England in 2022, a date exception moved St George from 23 to 25 April. St Mark's feast already occupied 25 April, so Romcal moved St George to 26 April. The result has `date: '2022-04-26'` and `transfer: { from: '2022-04-23' }`.
+
+When the two closest eligible dates are equally far from the original date, Romcal chooses the later one by convention. `transfer.candidateDates` lists both dates in chronological order, including the chosen date. For St David in Wales in 2017, the current calendar definitions give this result.
+
+```json
+{
+  "date": "2017-03-02",
+  "transfer": {
+    "from": "2017-03-01",
+    "candidateDates": ["2017-02-28", "2017-03-02"]
+  }
+}
+```
+
+The date observed locally may differ. The absence of `candidateDates` does not imply official confirmation. Romcal omits the pair when a rule fixes the direction, another transfer takes the alternative, or the celebration moves again.
+
+In Paris, the local calendar defines the Holy Name of Jesus on 4 January. `fromExtendedCalendars` records the inherited date of 3 January. This local definition alone produces no `transfer`.
+
+Calendar settings such as `temporalOverrides` already apply when Romcal computes `dateDef`. In England in 2024, the Epiphany date function returns 7 January, so that day has no `transfer`.
+
+`getOneLiturgicalDay` applies date exceptions even in isolation. Set `computeInWholeYear: true` to include conflicts with other celebrations.
 
 ## Liturgical Day Ranks
 

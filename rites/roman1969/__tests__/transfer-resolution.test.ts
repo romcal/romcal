@@ -45,6 +45,8 @@ describe('A date that receives a transferred solemnity', () => {
     expect(await idsOn(bundle, '2022-06-21')).toEqual(await idsOn(GeneralRoman_En, '2022-06-21'));
     expect(await idsOn(bundle, '2022-06-22')).toEqual(['solemnity_b']);
     expect(await idsOn(bundle, '2022-06-25')).toEqual(['nativity_of_john_the_baptist']);
+    const calendar = await generate(bundle, 2022);
+    expect(calendar['2022-06-25'][0].transfer).toStrictEqual({ from: '2022-06-24' });
   });
 
   test('leaves the days of the neighbouring dates as they are in the General Roman Calendar', async () => {

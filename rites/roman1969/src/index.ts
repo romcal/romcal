@@ -330,6 +330,8 @@ class Romcal {
   static LOCALES = LOCALES;
 }
 
+export type { LiturgicalDayTransfer } from '@internal/generator';
+
 export {
   Romcal,
   Roman1969Rite,

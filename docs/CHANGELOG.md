@@ -10,6 +10,10 @@ The new architecture helped to introduce new features without performance and co
 
 ### Unreleased
 
+#### Added
+
+- Transferred celebrations now expose their original date in `transfer.from`. When two dates remain equally eligible and equally close to the original date, [`transfer.candidateDates`](data-output.md#transfers) lists both.
+
 #### Fixed
 
 - A memorial, or a day allowing similar rank items, no longer takes precedence over a day of a higher rank (UNLY nos. 59 and 60); between two days of the same memorial rank, the one allowing similar rank items still comes first. The flag has no effect on a feast, whose order with a feast of the Lord and a Sunday was circular, so that the winner depended on the order of the definitions: a rite lists the ranks concerned in `similarRankItemRanks`.
@@ -17,7 +21,7 @@ The new architecture helped to introduce new features without performance and co
 - The solemnity of the patron of England (St George) and of Poland (St Adalbert), moved to the Monday after Divine Mercy Sunday when 23 April is in Holy Week or the Octave of Easter, goes to the next available day when a feast holds that Monday (Tuesday 30 April 2019, Tuesday 26 April 2022).
 - The weekdays of Holy Week have their own precedence, above the feasts and memorials (UNLY no. 59, 2).
 - A solemnity impeded by a day that takes precedence over it is transferred to the closest day not listed in nos. 1–8 of the table of liturgical days, before or after its date (UNLY no. 60), instead of being omitted.
-- A solemnity occurring on a Sunday of Advent, Lent or Easter is transferred to the following Monday (UNLY no. 5).
+- When a Sunday of Advent, Lent or Easter impedes a solemnity (UNLY no. 5), Romcal tries the following Monday, then the next available day. Palm Sunday and Easter Sunday follow the closest-day rule unless a specific exception applies.
 - When the Sacred Heart of Jesus falls on 24 June, the Nativity of St John the Baptist is anticipated to 23 June, except where St John the Baptist is a patron, as ruled by the Holy See for 2022; the later coincidences (2033 and 2044) extrapolate that ruling.
 - A transferred day carries the date and the calendar metadata of the date it is transferred to.
 - In Mexico, Our Lady of Guadalupe is kept on 12 December when it is a Sunday of Advent, instead of being transferred to the Monday, by authorisation of the Congregation for Divine Worship (17 January 2013).

@@ -91137,6 +91137,9 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
         "ORDINARY_TIME",
       ],
       "titles": [],
+      "transfer": {
+        "from": "2022-06-24",
+      },
     },
   ],
   "2022-06-24": [
@@ -112781,6 +112784,9 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
         "ADVENT",
       ],
       "titles": [],
+      "transfer": {
+        "from": "2019-12-08",
+      },
     },
   ],
   "2019-12-10": [
@@ -206103,6 +206109,9 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
         "ORDINARY_TIME",
       ],
       "titles": [],
+      "transfer": {
+        "from": "2022-06-24",
+      },
     },
   ],
   "2022-06-24": [

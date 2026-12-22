@@ -27,6 +27,8 @@ jest.mock('./liturgical-day', () => ({
 
     weekday?: unknown;
 
+    transfer?: unknown;
+
     calculated?: boolean;
 
     constructor(
@@ -35,10 +37,12 @@ jest.mock('./liturgical-day', () => ({
       _config: unknown,
       calendar: Record<string, unknown>,
       baseData: { seasons: string[]; calendar: Record<string, unknown> } | null,
-      weekday: unknown
+      weekday: unknown,
+      transfer?: unknown
     ) {
       this.id = def.id as string;
       this.date = date.toISOString().substring(0, 10);
+      if (transfer) this.transfer = transfer;
       this.definition = def;
       this.seasons = baseData?.seasons ?? (def.seasons as string[]);
       this.calendar = baseData?.calendar ?? calendar;
@@ -58,6 +62,7 @@ jest.mock('./liturgical-day', () => ({
 interface FakeDay {
   id: string;
   date: string;
+  transfer?: unknown;
   calendar: Record<string, unknown>;
   calculated?: boolean;
   weekday?: FakeDay;
@@ -96,12 +101,13 @@ const setup = (defs: Overrides[], { scope = 'gregorian', calculateProperties = f
   const startOfSeasons = jest.fn((year: number) => ({ advent: at(`${year - 1}-12-01`), ordinary: at(`${year}-01-01`) }));
   const endOfSeasons = jest.fn((year: number) => ({ advent: at(`${year - 1}-12-24`), ordinary: at(`${year}-12-31`) }));
   const buildDate = jest.fn((d: { id: string; dates: { current?: Date; previous?: Date } }, offset = 0) => {
-    return d.dates[offset === 0 ? 'current' : 'previous'] ?? null;
+    const date = d.dates[offset === 0 ? 'current' : 'previous'];
+    return date ? { date } : null;
   });
   const dayConfig = {
     year: 2020,
     dates: { firstSundayOfAdvent: () => at('2020-11-29'), startOfSeasons, endOfSeasons },
-    buildDate,
+    buildDateWithOrigin: buildDate,
   };
   const DatesStandIn = jest.fn();
   const config = {
@@ -384,6 +390,7 @@ describe('Calendar', () => {
         expect(idsOf(days)).toEqual({ '2020-01-01': [], '2020-01-02': ['w2', 'w1'] });
         const moved = days['2020-01-02'][1];
         expect(moved.date).toBe('2020-01-02');
+        expect(moved.transfer).toStrictEqual({ from: '2020-01-01' });
         expect(moved.calendar).toMatchObject({ dayOfWeek: 4 });
         expect(seen.later).toBe('w2');
         expect(seen.outside).toBeUndefined();
@@ -453,6 +460,30 @@ describe('Calendar', () => {
         const calendar = generate();
         expect(seen).toEqual(expected);
         expect(idsOf(calendar)[target]).toEqual(kept);
+      });
+
+      test('drops an alternative taken later by a transfer from another date', () => {
+        const definitions = [
+          ...defs(),
+          def('w3', { dates: { current: at('2020-01-03') } }),
+          def('w4', { dates: { current: at('2020-01-04') } }),
+        ];
+        const { generate } = setup(definitions, {
+          rite: {
+            resolveOccurrences: ({ date, days }: { date: string; days: FakeDay[] }) => {
+              if (date === '2020-01-02') {
+                const candidateDates = ['2020-01-01', '2020-01-03'];
+                return { onDate: [], transfers: [{ date: '2020-01-03', day: days[0], candidateDates }] };
+              }
+              if (date === '2020-01-04') return { onDate: [], transfers: [{ date: '2020-01-01', day: days[0] }] };
+              return { onDate: days };
+            },
+          },
+        });
+
+        const calendar = generate();
+        expect(calendar['2020-01-01'][1].transfer).toStrictEqual({ from: '2020-01-04' });
+        expect(calendar['2020-01-03'][1].transfer).toStrictEqual({ from: '2020-01-02' });
       });
 
       test('resolves a date again when a day it sent comes back, once nothing more moves', () => {

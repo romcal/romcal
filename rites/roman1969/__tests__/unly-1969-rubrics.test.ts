@@ -168,7 +168,9 @@ describe('Unly1969Rubrics', () => {
       });
 
       expect(onDate).toEqual([octaveDay]);
-      expect(transfers).toEqual([{ date: '2020-04-23', day: impeded }]);
+      expect(transfers).toEqual([
+        { date: '2020-04-23', day: impeded, candidateDates: ['2020-04-21', '2020-04-23'] },
+      ]);
     });
 
     describe('a solemnity that a date exception moved onto the date', () => {
@@ -317,7 +319,9 @@ describe('Unly1969Rubrics', () => {
         dayOn: around({ 1: solemnity('other'), [-1]: feast, 2: weekday }),
       });
 
-      expect(transfers).toEqual([{ date: '2020-04-24', day: impeded }]);
+      expect(transfers).toEqual([
+        { date: '2020-04-24', day: impeded, candidateDates: ['2020-04-20', '2020-04-24'] },
+      ]);
     });
 
     test('several impeded solemnities are transferred to different days', () => {
@@ -330,7 +334,7 @@ describe('Unly1969Rubrics', () => {
       });
 
       expect(transfers).toEqual([
-        { date: '2020-04-23', day: first },
+        { date: '2020-04-23', day: first, candidateDates: ['2020-04-21', '2020-04-23'] },
         { date: '2020-04-21', day: second },
       ]);
     });

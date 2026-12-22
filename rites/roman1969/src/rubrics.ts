@@ -173,7 +173,7 @@ const closestAvailableDate = (
   dayOn: OccurrenceInput<Roman1969Vocabulary>['dayOn'],
   taken: ReadonlySet<string>,
   afterOnly: boolean
-): string | undefined => {
+): Pick<OccurrenceTransfer<Roman1969Vocabulary>, 'date' | 'candidateDates'> | undefined => {
   for (let distance = 1; ; distance += 1) {
     const sides = afterOnly ? [distance] : [distance, -distance];
     const candidates = sides.map((side) => shiftDate(date, side)).map((candidate) => ({
@@ -184,11 +184,14 @@ const closestAvailableDate = (
     // Both sides are outside of the year: no day is available.
     if (candidates.every(({ day }) => day === undefined)) return undefined;
 
-    const found = candidates.find(
+    const available = candidates.filter(
       ({ date: candidate, day }) =>
         day !== undefined && !taken.has(candidate) && precedenceIndex(day.precedence) > LAST_PRECEDENCE_OF_NOS_1_TO_8
     );
-    if (found) return found.date;
+    // Prefer the later date on a tie, but report both candidates in chronological order.
+    const [first, second] = available;
+    if (second) return { date: first.date, candidateDates: [second.date, first.date] };
+    if (first) return { date: first.date };
   }
 };
 
@@ -430,16 +433,16 @@ const resolveOccurrences = ({
     // No day of the generated range is available: the solemnity is omitted from this calendar, as the
     // generator drops a day transferred outside of its range.
     if (target === undefined) return;
-    taken.add(target);
-    transfers.push({ date: target, day });
+    taken.add(target.date);
+    transfers.push({ ...target, day });
   });
 
   // UNLY no. 5 and no. 60 give nothing more than the following days: the days before the date are not searched.
   yielding.forEach((day) => {
     const target = closestAvailableDate(date, dayOn, taken, true);
     if (target === undefined) return;
-    taken.add(target);
-    transfers.push({ date: target, day });
+    taken.add(target.date);
+    transfers.push({ ...target, day });
   });
 
   let optionalMemorials: LiturgicalDay<Roman1969Vocabulary>[] = [];
