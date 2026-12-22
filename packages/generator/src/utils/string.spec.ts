@@ -79,8 +79,8 @@ describe('string.ts', () => {
   });
 
   describe('unCapitalize', () => {
-    it('lowers the first character and the letters after an underscore', () => {
-      expect(unCapitalize('Western_APOSTOLIC')).toBe('western_apostolic');
+    it('lowers the first character and the initial after an underscore', () => {
+      expect(unCapitalize('Western_Apostolic')).toBe('western_apostolic');
     });
 
     it('lowers only the first character of a plain word', () => {

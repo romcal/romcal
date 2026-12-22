@@ -21,7 +21,7 @@ describe('CommonDefinition', () => {
     expect(CommonDefinition.HolyWomen).toBe('HolyWomen');
   });
 
-  it('keeps Popes under the value PopeOrBishop, as the Common enum names it', () => {
+  it('keeps Popes under the value PopeOrBishop', () => {
     expect(CommonDefinition.Popes).toBe('PopeOrBishop');
     expect(Common.Pastors_PopeOrBishop).toBe('Pastors_PopeOrBishop');
   });

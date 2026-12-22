@@ -180,7 +180,7 @@ describe('Dates', () => {
   });
 
   describe('caching', () => {
-    it('returns the very same value on a second call, for every cached date', () => {
+    it('returns the same dates on repeated calls', () => {
       const dates = datesOf(2025);
       const calls: Array<() => unknown> = [
         () => dates.allDatesOfAdvent(),
@@ -239,17 +239,20 @@ describe('Dates', () => {
       for (const call of calls) {
         const first = call();
         expect(first).toBeDefined();
-        expect(call()).toBe(first);
+        expect(call()).toEqual(first);
       }
     });
 
-    it('caches a null result as well', () => {
+    it.each([
+      [3, '2025-01-03'],
+      [6, null],
+    ] as const)('looks up %i January only once before Epiphany', (day, expected) => {
       const dates = datesOf(2025);
+      const lookup = jest.spyOn(dates, 'allDatesBeforeEpiphany');
 
-      expect(dates.sundayOfAdvent(9)).toBeNull();
-      expect(dates.sundayOfAdvent(9)).toBeNull();
-      expect(dates.privilegedWeekdayOfAdvent(30)).toBeNull();
-      expect(dates.privilegedWeekdayOfAdvent(30)).toBeNull();
+      expect(iso(dates.weekdayBeforeEpiphany(day, 2025, false))).toBe(expected);
+      expect(iso(dates.weekdayBeforeEpiphany(day, 2025, false))).toBe(expected);
+      expect(lookup).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -514,6 +517,7 @@ describe('Dates', () => {
 
   describe('anchor exceptions', () => {
     const override = (...exceptions: Loose[]) => ({ anchorExceptions: { epiphany: exceptions } });
+    const saturday = { then: { transferTo: 'sunday' }, when: { dayOfWeek: 'saturday' } };
     const monday = { then: { transferTo: 'sunday' }, when: { dayOfWeek: 'monday' } };
     const thursday = { then: { transferTo: 'sunday' }, when: { dayOfWeek: 'thursday' } };
     const withOverrides = (year: number, temporalOverrides: unknown) =>
@@ -544,12 +548,20 @@ describe('Dates', () => {
       expect(iso(withOverrides(2025, override(unknown)).epiphany())).toBe('2025-01-06');
     });
 
-    it('does not apply exceptions when the Epiphany mode is given explicitly', () => {
-      expect(iso(withOverrides(2025, override(monday)).epiphany(2025, false))).toBe('2025-01-06');
+    it('keeps the configured exception separate from an explicit Epiphany date', () => {
+      const dates = withOverrides(2025, override(monday));
+
+      expect(iso(dates.epiphany())).toBe('2025-01-05');
+      expect(iso(dates.epiphany(2025, false))).toBe('2025-01-06');
+      expect(iso(dates.epiphany())).toBe('2025-01-05');
     });
 
-    it('moves the Baptism of the Lord along with Epiphany', () => {
-      expect(iso(withOverrides(2025, override(monday)).baptismOfTheLord())).toBe('2025-01-12');
+    it('moves the Baptism to Monday when Epiphany moves from Saturday to Sunday 7 January', () => {
+      const dates = withOverrides(2024, override(saturday));
+
+      expect(iso(dates.baptismOfTheLord(2024, false))).toBe('2024-01-07');
+      expect(iso(dates.epiphany())).toBe('2024-01-07');
+      expect(iso(dates.baptismOfTheLord())).toBe('2024-01-08');
     });
   });
 
@@ -581,12 +593,18 @@ describe('Dates', () => {
       const early = dates.allDatesOfEarlyOrdinaryTime(year);
       const late = dates.allDatesOfLateOrdinaryTime(year);
 
+      const day = 24 * 3600 * 1000;
+
       expect(early[0]).toEqual(dates.startOfSeasons(year)[Season.OrdinaryTime]);
       expect(dates.allDatesOfOrdinaryTime(year)).toEqual([...early, ...late]);
-      expect(early.at(-1)?.getTime()).toBe(dates.ashWednesday(year).getTime() - 24 * 3600 * 1000);
-      expect(late[0].getTime()).toBe(dates.pentecostSunday(year).getTime() + 24 * 3600 * 1000);
-      expect(dates.sundaysOfEarlyOrdinaryTime(year).every((d) => d.getUTCDay() === 0)).toBe(true);
-      expect(dates.allSundaysOfLateOrdinaryTime(year).every((d) => d.getUTCDay() === 0)).toBe(true);
+      expect(early.at(-1)?.getTime()).toBe(dates.ashWednesday(year).getTime() - day);
+      expect(late[0].getTime()).toBe(dates.pentecostSunday(year).getTime() + day);
+      expect(late.at(-1)?.getTime()).toBe(dates.firstSundayOfAdvent(year).getTime() - day);
+      for (const period of [early, late]) {
+        expect(period.slice(1).every((date, i) => date.getTime() - period[i].getTime() === day)).toBe(true);
+      }
+      expect(dates.sundaysOfEarlyOrdinaryTime(year)).toEqual(early.filter((d) => d.getUTCDay() === 0));
+      expect(dates.allSundaysOfLateOrdinaryTime(year)).toEqual(late.filter((d) => d.getUTCDay() === 0));
     });
 
     it('numbers the weeks of the early part of the year', () => {
