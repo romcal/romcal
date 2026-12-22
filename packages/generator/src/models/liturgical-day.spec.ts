@@ -1,3 +1,4 @@
+import { CommonDefinition } from '../constants/commons';
 import { PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
 import { Precedences } from '../constants/precedences';
 import { Ranks } from '../constants/ranks';
@@ -20,20 +21,20 @@ jest.mock('./cycles-metadata', () => ({
 const makeDef = (extra: Loose = {}): Loose => ({
   id: 'some_day',
   dateDef: { month: 1, date: 1 },
-  dateExceptions: [{ ifIsDayOfWeek: 1 }],
-  alternativeTransferDateDefs: [{ month: 2, date: 2 }],
-  precedence: Precedences.OptionalMemorial_12,
+  dateExceptions: [{ ifIsDayOfWeek: 1, setDate: { addDay: 1 } }],
+  alternativeTransferDateDefs: [{ dateDef: { month: 2, date: 2 } }],
+  precedence: Precedences.GeneralFeast_7,
   rank: Ranks.Feast,
   allowSimilarRankItems: true,
-  commonsDef: ['common'],
+  commonsDef: [CommonDefinition.Martyrs],
   isHolyDayOfObligation: false,
   isOptional: false,
-  i18nDef: { key: 'value' },
+  i18nDef: ['names:some_day'],
   seasons: ['ORDINARY_TIME'],
   periods: ['PERIOD_DEF'],
   colors: ['RED'],
   martyrology: [{ id: 'm' }],
-  titles: { titles: [] },
+  titles: [],
   cycles: { properCycle: 'PROPER_OF_SAINTS' },
   fromCalendarId: 'general_roman',
   fromExtendedCalendars: [],
@@ -228,21 +229,17 @@ describe('liturgical-day.ts', () => {
   });
 
   describe('toJson', () => {
-    it('adds the computed fields, read from the definition, to a copy of the day', () => {
-      const computed = {
-        name: 'N',
-        colorNames: ['C'],
-        seasonNames: ['S'],
-        rankName: 'R',
-        definition: { d: 1 },
-        config: { c: 1 },
-      };
-      const { day } = make({ def: makeDef(computed) });
-
-      const json = day.toJson() as unknown as Loose;
+    it('includes the name and rank name in the serialized copy of the day', () => {
+      const { day } = make();
+      const json = day.toJson();
 
       expect(json).not.toBe(day);
-      expect(json).toMatchObject({ id: 'some_day', date: '2027-03-15', ...computed });
+      expect(JSON.parse(JSON.stringify(json))).toMatchObject({
+        id: day.id,
+        date: day.date,
+        name: day.name,
+        rankName: day.rankName,
+      });
     });
   });
 });

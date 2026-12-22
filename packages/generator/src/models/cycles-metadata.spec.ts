@@ -87,6 +87,19 @@ describe('cycles-metadata.ts', () => {
       expect(psalter(5, [Season.OrdinaryTime])).toBe(PSALTER_WEEKS[0]);
     });
 
+    it('keeps psalter week II during the Triduum and restarts on Easter Sunday', () => {
+      const week = (date: string, seasons: Season[]) =>
+        new CyclesMetadata(
+          new Date(date),
+          makeCalendar('2023-12-03', 1, seasons),
+          ProperCycles.ProperOfTime,
+          makeConfig().config
+        ).psalterWeek;
+
+      expect(week('2024-03-29', [Season.PaschalTriduum])).toBe(PSALTER_WEEKS[1]);
+      expect(week('2024-03-31', [Season.PaschalTriduum, Season.EasterTime])).toBe(PSALTER_WEEKS[0]);
+    });
+
     it('shifts the cycle in Christmas Time when December 25 is not a Sunday', () => {
       // 2023-12-25 is a Monday.
       expect(psalter(1, [Season.ChristmasTime])).toBe(PSALTER_WEEKS[3]);

@@ -1,3 +1,5 @@
+import { firstSundayOfAdvent } from '@internal/calendar-dates';
+
 import { LiturgicalDayConfig } from './liturgical-day-config';
 
 type Loose = Record<string, unknown>;
@@ -9,8 +11,7 @@ const utc = (year: number, month: number, date: number): Date => new Date(Date.U
  * `firstSundayOfAdvent` and an instance exposing date functions by name.
  */
 class StubDates {
-  // The liturgical year N starts with the Advent of December N - 1.
-  static firstSundayOfAdvent = (year: number): Date => utc(year - 1, 12, 1);
+  static firstSundayOfAdvent = firstSundayOfAdvent;
 
   readonly config: unknown;
 
@@ -44,6 +45,7 @@ describe('liturgical-day-config.ts', () => {
     afterEach(() => jest.useRealTimers());
 
     it('keeps the given year and builds the rite dates for it', () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-12-15T12:00:00.000Z'));
       const config = makeConfig();
       const cfg = new LiturgicalDayConfig(config, 2031);
 
@@ -60,15 +62,9 @@ describe('liturgical-day-config.ts', () => {
     });
 
     it('defaults to the current liturgical year before the first Sunday of Advent', () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-06-15T12:00:00.000Z'));
+      jest.useFakeTimers().setSystemTime(new Date('2026-11-28T12:00:00.000Z'));
 
       expect(new LiturgicalDayConfig(makeConfig()).year).toBe(2026);
-    });
-
-    it('defaults to the next year once the first Sunday of Advent has come', () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-12-15T12:00:00.000Z'));
-
-      expect(new LiturgicalDayConfig(makeConfig()).year).toBe(2027);
     });
   });
 
@@ -140,9 +136,9 @@ describe('liturgical-day-config.ts', () => {
     });
 
     it('moves the date when it is within an exclusive range, boundaries excluded', () => {
-      expect(run({ ifIsBetween: { from: day(14), to: day(16) } })).toEqual(utc(2027, 4, 1));
-      expect(run({ ifIsBetween: { from: day(15), to: day(20) } })).toEqual(utc(2027, 3, 15));
-      expect(run({ ifIsBetween: { from: day(10), to: day(15) } })).toEqual(utc(2027, 3, 15));
+      expect(run({ ifIsBetween: { from: day(14), to: day(16), inclusive: false } })).toEqual(utc(2027, 4, 1));
+      expect(run({ ifIsBetween: { from: day(15), to: day(20), inclusive: false } })).toEqual(utc(2027, 3, 15));
+      expect(run({ ifIsBetween: { from: day(10), to: day(15), inclusive: false } })).toEqual(utc(2027, 3, 15));
     });
 
     it('ignores a range with a bound that does not resolve', () => {

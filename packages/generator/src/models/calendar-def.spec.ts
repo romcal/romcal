@@ -1,13 +1,12 @@
 import { CalendarDef } from './calendar-def';
 import { LiturgicalDayDef } from './liturgical-day-def';
 
-// The transformer routes a file that mocks a module through Babel, which cannot strip
-// annotations that reference imported bindings: this spec therefore uses local loose types only.
+// Jest sends mocks through Babel. Use local types or inline import() types so Babel can strip them.
 jest.mock('./liturgical-day-def', () => ({ LiturgicalDayDef: jest.fn() }));
 
 type Loose = Record<string, unknown>;
 
-const overrides = (dayOfWeek: string): Loose => ({
+const overrides = (dayOfWeek: import('../constants/weekdays').Weekday): import('../types/config').TemporalOverrides => ({
   anchorExceptions: { epiphany: [{ when: { dayOfWeek }, then: { transferTo: 'sunday' } }] },
 });
 
@@ -54,7 +53,7 @@ describe('calendar-def.ts', () => {
       epiphanyOnSunday: false,
       ascensionOnSunday: false,
       corpusChristiOnSunday: false,
-      temporalOverrides: overrides('MONDAY'),
+      temporalOverrides: overrides('monday'),
     });
 
     it('keeps the config values when neither the input nor the calendar sets any', () => {
@@ -99,7 +98,7 @@ describe('calendar-def.ts', () => {
 
     it('uses a copy of the temporal overrides given in the input', () => {
       const config = makeConfig(base());
-      const given = overrides('TUESDAY');
+      const given = overrides('tuesday');
 
       new CalendarDef(config).updateConfig({ temporalOverrides: given } as never);
 
@@ -109,7 +108,7 @@ describe('calendar-def.ts', () => {
 
     it('drops the epiphany overrides of the particular config when epiphanyOnSunday is given', () => {
       class Particular extends CalendarDef {
-        readonly particularConfig = { temporalOverrides: overrides('WEDNESDAY') } as never;
+        readonly particularConfig = { temporalOverrides: overrides('wednesday') } as never;
       }
       const config = makeConfig(base());
 
@@ -127,7 +126,7 @@ describe('calendar-def.ts', () => {
     });
 
     it('uses a copy of the temporal overrides of the particular config', () => {
-      const particular = overrides('THURSDAY');
+      const particular = overrides('thursday');
       class Particular extends CalendarDef {
         readonly particularConfig = { temporalOverrides: particular } as never;
       }

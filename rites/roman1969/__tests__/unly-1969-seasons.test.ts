@@ -1,47 +1,45 @@
+import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Period, Season } from '@internal/generator';
+import { LiturgicalCalendar, Romcal } from '@src/rite-roman1969';
 
-import { Unly1969Rubrics } from '../src/rubrics';
+describe('Seasons in the 1969 calendar', () => {
+  let calendar: LiturgicalCalendar;
 
-describe('Unly1969Rubrics', () => {
-  test('periodsOf gives no period to the second Sunday after Christmas on or before Mary, Mother of God', () => {
-    const at = (iso: string): Date => new Date(`${iso}T00:00:00Z`);
-    const input = {
-      date: at('2021-01-01'),
-      dates: { epiphany: () => at('2021-01-06'), maryMotherOfGod: () => at('2021-01-01') },
-      id: 'second_sunday_after_christmas',
-      seasons: [],
-    };
-
-    expect(Unly1969Rubrics.periodsOf?.(input as never)).toEqual([]);
+  beforeAll(async () => {
+    calendar = await new Romcal({ localizedCalendar: GeneralRoman_En, epiphanyOnSunday: false }).generateCalendar(2021);
   });
 
-  test('periodsOf places the second Sunday after Christmas from the Epiphany once the date reaches it', () => {
-    const at = (iso: string): Date => new Date(`${iso}T00:00:00Z`);
-    const input = {
-      date: at('2021-01-06'),
-      dates: { epiphany: () => at('2021-01-06'), maryMotherOfGod: () => at('2021-01-01') },
-      id: 'second_sunday_after_christmas',
-      seasons: [],
-    };
+  test('places the second Sunday after Christmas before Epiphany on 3 January 2021', () => {
+    const [sunday] = calendar['2021-01-03'];
 
-    expect(Unly1969Rubrics.periodsOf?.(input as never)).toEqual([Period.DaysFromEpiphany]);
+    expect(sunday.id).toBe('second_sunday_after_christmas');
+    expect(sunday.periods).toContain(Period.DaysBeforeEpiphany);
+    expect(sunday.periods).not.toContain(Period.DaysFromEpiphany);
   });
 
-  test('numbering gives no week to late Ordinary Time that has no end of season', () => {
-    const at = (iso: string): Date => new Date(`${iso}T00:00:00Z`);
-    const input = {
-      date: at('2021-06-01'),
-      dates: { maryMotherOfTheChurch: () => at('2021-05-24') },
-      declaredDayOfSeason: 100,
-      declaredWeekOfSeason: undefined,
-      endOfSeason: undefined,
-      seasons: [Season.OrdinaryTime],
-      startOfSeason: at('2021-01-11'),
-    };
+  test('serializes the season and colour names of a Sunday of Christmas Time', () => {
+    const [sunday] = calendar['2021-01-03'];
 
-    const result = Unly1969Rubrics.seasons.numbering?.(input as never);
+    expect(sunday.seasonNames).toEqual(['Christmas Time']);
+    expect(sunday.colorNames).toEqual(['white']);
+    expect(sunday.toJson()).toMatchObject({ seasonNames: sunday.seasonNames, colorNames: sunday.colorNames });
+  });
 
-    expect(result?.dayOfSeason).toBe(4);
-    expect(result?.weekOfSeason).toBeNaN();
+  test('a memorial inherits the weekday and its season after Pentecost', () => {
+    const [memorial] = calendar['2021-06-01'];
+
+    expect(memorial.id).toBe('justin_martyr');
+    expect(memorial.weekday?.id).toBe('ordinary_time_9_tuesday');
+    expect(memorial.seasons).toEqual([Season.OrdinaryTime]);
+    expect(memorial.periods).toContain(Period.LateOrdinaryTime);
+    expect(memorial.calendar).toEqual(memorial.weekday?.calendar);
+    expect(memorial.calendar).toMatchObject({ dayOfSeason: 46, weekOfSeason: 9 });
+  });
+
+  test('the last Saturday before Advent belongs to week 34', () => {
+    const [saturday] = calendar['2021-11-27'];
+
+    expect(saturday.periods).toContain(Period.LateOrdinaryTime);
+    expect(saturday.calendar.weekOfSeason).toBe(34);
   });
 });

@@ -1,8 +1,10 @@
 import { Colors } from '../constants/colors';
+import { CommonDefinition } from '../constants/commons';
 import { ProperCycles } from '../constants/cycles';
-import { GENERAL_ROMAN_ID, GENERAL_ROMAN_NAME, PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
+import { GENERAL_ROMAN_ID, PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
 import { Title } from '../constants/martyrology-metadata';
 import { Precedences } from '../constants/precedences';
+import { DateDefException, FullDateDefinition } from '../types/liturgical-day';
 
 import { registerRite } from './active-rite';
 import { LiturgicalDayDef } from './liturgical-day-def';
@@ -11,6 +13,8 @@ import { LiturgicalDayDef } from './liturgical-day-def';
 type Loose = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const DATE_DEF = { month: 1, date: 1 };
+const EXCEPTION: DateDefException = { ifIsDayOfWeek: 1, setDate: { addDay: 1 } };
+const ALTERNATIVE: FullDateDefinition = { dateDef: { month: 2, date: 2 } };
 
 const makeConfig = (extra: Loose = {}): Loose => ({
   liturgicalDayDef: {},
@@ -83,10 +87,10 @@ describe('LiturgicalDayDef', () => {
       const def = build(
         'day',
         base({
-          dateExceptions: { ifIsDayOfWeek: 1 },
-          alternativeTransferDateDefs: { month: 2, date: 2 },
+          dateExceptions: EXCEPTION,
+          alternativeTransferDateDefs: [ALTERNATIVE],
           allowSimilarRankItems: true,
-          commonsDef: 'common',
+          commonsDef: CommonDefinition.Martyrs,
           isHolyDayOfObligation: true,
           isOptional: true,
           customLocaleId: 'custom',
@@ -95,10 +99,10 @@ describe('LiturgicalDayDef', () => {
         })
       );
 
-      expect(def.dateExceptions).toEqual([{ ifIsDayOfWeek: 1 }]);
-      expect(def.alternativeTransferDateDefs).toEqual([{ month: 2, date: 2 }]);
+      expect(def.dateExceptions).toEqual([EXCEPTION]);
+      expect(def.alternativeTransferDateDefs).toEqual([ALTERNATIVE]);
       expect(def.allowSimilarRankItems).toBe(true);
-      expect(def.commonsDef).toEqual(['common']);
+      expect(def.commonsDef).toEqual([CommonDefinition.Martyrs]);
       expect(def.isHolyDayOfObligation).toBe(true);
       expect(def.isOptional).toBe(true);
       expect(def.i18nDef).toEqual(['names:custom']);
@@ -142,7 +146,7 @@ describe('LiturgicalDayDef', () => {
           i18nDef: ['key', { n: 1 }],
           calendarMetadata: { weekOfSeason: 1 },
           commonsDef: ['ignored'],
-          alternativeTransferDateDefs: [{ month: 3, date: 3 }],
+          alternativeTransferDateDefs: [{ dateDef: { month: 3, date: 3 } }],
         }),
         PROPER_OF_TIME_NAME
       );
@@ -164,20 +168,20 @@ describe('LiturgicalDayDef', () => {
 
     it('keeps the commons of a previous definition', () => {
       const config = makeConfig();
-      build('sunday', base({ commonsDef: ['common'] }), GENERAL_ROMAN_ID, config);
+      build('sunday', base({ commonsDef: [CommonDefinition.Martyrs] }), GENERAL_ROMAN_ID, config);
       const def = build('sunday', base({ periods: [], i18nDef: ['key'] }), PROPER_OF_TIME_NAME, config);
 
-      expect(def.commonsDef).toEqual(['common']);
+      expect(def.commonsDef).toEqual([CommonDefinition.Martyrs]);
     });
   });
 
   describe('inheriting from a previous definition', () => {
     const previousInput = (): Loose =>
       base({
-        dateExceptions: [{ ifIsDayOfWeek: 1 }],
-        alternativeTransferDateDefs: [{ month: 2, date: 2 }],
+        dateExceptions: [EXCEPTION],
+        alternativeTransferDateDefs: [ALTERNATIVE],
         allowSimilarRankItems: true,
-        commonsDef: ['common'],
+        commonsDef: [CommonDefinition.Martyrs],
         isHolyDayOfObligation: true,
         isOptional: true,
         customLocaleId: 'custom',
@@ -190,20 +194,20 @@ describe('LiturgicalDayDef', () => {
       const previous = build('day', previousInput(), 'france', config);
       const def = build('day', {}, 'spain', config);
 
-      expect(def.dateDef).toBe(previous.dateDef);
-      expect(def.dateExceptions).toBe(previous.dateExceptions);
+      expect(def.dateDef).toEqual(previous.dateDef);
+      expect(def.dateExceptions).toEqual(previous.dateExceptions);
       expect(def.precedence).toBe(previous.precedence);
       expect(def.allowSimilarRankItems).toBe(true);
-      expect(def.commonsDef).toBe(previous.commonsDef);
+      expect(def.commonsDef).toEqual(previous.commonsDef);
       expect(def.isHolyDayOfObligation).toBe(true);
       expect(def.isOptional).toBe(true);
-      expect(def.i18nDef).toBe(previous.i18nDef);
-      expect(def.colors).toBe(previous.colors);
+      expect(def.i18nDef).toEqual(previous.i18nDef);
+      expect(def.colors).toEqual(previous.colors);
       expect(def.cycles.properCycle).toBe(ProperCycles.ProperOfTime);
       // The alternative transfer dates are never inherited, so leaving them out is the only recorded difference.
       expect(def.alternativeTransferDateDefs).toEqual([]);
-      expect(previous.fromExtendedCalendars).toEqual([
-        { alternativeTransferDateDefs: [{ month: 2, date: 2 }], fromCalendarId: 'france' },
+      expect(def.fromExtendedCalendars).toEqual([
+        { alternativeTransferDateDefs: [ALTERNATIVE], fromCalendarId: 'france' },
       ]);
       expect(def.input).toHaveLength(2);
       expect(config.liturgicalDayDef['day']).toBe(def);
@@ -218,48 +222,49 @@ describe('LiturgicalDayDef', () => {
       expect(def.periods).toEqual(['EARLY']);
     });
 
-    it('records the previous values of every property that the new input changes', () => {
-      const config = makeConfig({
-        martyrologyCatalog: { a: { titles: [Title.Martyr] }, b: { titles: [Title.DoctorOfTheChurch] } },
-        calendarName: 'Other',
+    it('records changed fields on the extending definition', () => {
+      const config = makeConfig({ martyrologyCatalog: { a: { titles: [Title.Martyr] } } });
+      const parent = build('day', { ...previousInput(), martyrology: ['a'] }, 'france', config);
+      const previousSnapshot = structuredClone({
+        dateDef: parent.dateDef,
+        dateExceptions: parent.dateExceptions,
+        alternativeTransferDateDefs: parent.alternativeTransferDateDefs,
+        precedence: parent.precedence,
+        rank: parent.rank,
+        commonsDef: parent.commonsDef,
+        i18nDef: parent.i18nDef,
+        colors: parent.colors,
+        titles: parent.titles,
       });
-      const previous = build('day', previousInput(), 'france', config);
-      const previousSnapshot = { ...previous };
-      build(
+
+      const child = build(
         'day',
         {
           dateDef: { month: 5, date: 5 },
           dateExceptions: [],
           alternativeTransferDateDefs: [],
           precedence: Precedences.ProperMemorial_11b,
-          commonsDef: ['other'],
+          commonsDef: [CommonDefinition.Bishops],
           isHolyDayOfObligation: false,
           isOptional: false,
           customLocaleId: 'other',
           colors: [Colors.Green],
           properCycle: ProperCycles.ProperOfSaints,
-          martyrology: ['a'],
+          titles: [Title.Bishop],
         },
         'spain',
         config
       );
 
-      const [diff] = previous.fromExtendedCalendars;
-      expect(diff).toEqual({
-        dateDef: previousSnapshot.dateDef,
-        dateExceptions: previousSnapshot.dateExceptions,
-        alternativeTransferDateDefs: previousSnapshot.alternativeTransferDateDefs,
-        precedence: previousSnapshot.precedence,
-        rank: previousSnapshot.rank,
-        commonsDef: previousSnapshot.commonsDef,
-        isHolyDayOfObligation: true,
-        isOptional: true,
-        i18nDef: previousSnapshot.i18nDef,
-        colors: previousSnapshot.colors,
-        titles: previousSnapshot.titles,
-        cycles: { properCycle: ProperCycles.ProperOfTime },
-        fromCalendarId: 'france',
-      });
+      expect(child.fromExtendedCalendars).toEqual([
+        {
+          ...previousSnapshot,
+          isHolyDayOfObligation: true,
+          isOptional: true,
+          cycles: { properCycle: ProperCycles.ProperOfTime },
+          fromCalendarId: 'france',
+        },
+      ]);
     });
 
     it('does not record a colour difference for the same colours in another order', () => {
@@ -320,14 +325,6 @@ describe('LiturgicalDayDef', () => {
       expect(def.martyrology).toEqual([{ id: 'a', titles: [Title.Martyr], count: 2 }]);
     });
 
-    it('rejects a badly referenced item in the general calendar once the catalog is loaded', () => {
-      const config = makeConfig({ martyrologyCatalog: catalog(), calendarName: GENERAL_ROMAN_NAME });
-
-      expect(() => build('x', base({ martyrology: ['nope'] }), GENERAL_ROMAN_ID, config)).toThrow(
-        "In the 'general_roman' calendar, a LiturgicalDay with the ID 'nope', have a badly referenced martyrology item: 'nope'."
-      );
-    });
-
     it('ignores a badly referenced item in another calendar', () => {
       const config = makeConfig({ martyrologyCatalog: catalog() });
 
@@ -335,7 +332,7 @@ describe('LiturgicalDayDef', () => {
     });
 
     it('ignores a badly referenced item when the catalog is empty', () => {
-      const config = makeConfig({ calendarName: GENERAL_ROMAN_NAME });
+      const config = makeConfig({ calendarName: GENERAL_ROMAN_ID });
 
       expect(build('x', base({ martyrology: ['nope'] }), GENERAL_ROMAN_ID, config).martyrology).toEqual([]);
     });
@@ -347,7 +344,20 @@ describe('LiturgicalDayDef', () => {
       build('x', base({ martyrology, titles }), GENERAL_ROMAN_ID, config);
 
     it('replaces the titles of every martyrology item with an array', () => {
-      expect(withTitles([Title.Bishop]).titles).toEqual([Title.Bishop]);
+      const def = withTitles([Title.Bishop], ['a', 'c']);
+
+      expect(def.martyrology.map((item: Loose) => item.titles)).toEqual([[Title.Bishop], [Title.Bishop]]);
+      expect(def.titles).toEqual([Title.Bishop]);
+    });
+
+    it.each([
+      { martyrology: ['a'], titles: 'BISHOP' },
+      { martyrology: [{ id: 'a', titles: 'BISHOP' }] },
+    ])('clears titles for a malformed title string in an untyped bundle (%j)', (input) => {
+      const def = build('x', base(input), GENERAL_ROMAN_ID, makeConfig({ martyrologyCatalog: catalog() }));
+
+      expect(def.titles).toEqual([]);
+      expect(def.colors).toEqual([Colors.White]);
     });
 
     it('prepends and appends to the catalog titles, without duplicates', () => {

@@ -45,7 +45,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
   }
 
   /**
-   * Build the calendar metadata of a Proper of Time day, the only kind that has none to inherit.
+   * Build calendar metadata when no base day is available, including standalone lookups.
    * @param def
    * @param date
    * @param onTransfer The day was moved onto `date`: its declared coordinates no longer apply.
@@ -135,9 +135,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       // Two LiturgicalDay objects with the same ID can occur within the same liturgical
       // year, for example Saint Andrew Apostle (30 November 2011 and 30 November 2012)
       // in liturgical year 2012.
-      // Premise: a date only enters the index through a Proper of Time day, and its first id is that day's, so the
-      // day is always found. A sanctoral day on a date the index lacks never reaches this point.
-      baseData = builtData.byIds[builtData.datesIndex[dateStr][0]].find((d) => d.date === dateStr) as LiturgicalDay<V>;
+      baseData = builtData.byIds[builtData.datesIndex[dateStr][0]].find((d) => d.date === dateStr) ?? null;
     }
 
     const calendar: RomcalCalendarMetadata<V> =

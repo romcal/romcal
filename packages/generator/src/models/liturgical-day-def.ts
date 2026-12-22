@@ -10,7 +10,6 @@ import { PartialCyclesDef } from '../types/cycles-metadata';
 import {
   BaseLiturgicalDayDef,
   CalendarMetadata,
-  CompoundTitle,
   DateDef,
   DateDefException,
   FromCalendarId,
@@ -333,10 +332,10 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     });
 
     // Combine `titles` from the main date definition, if provided.
-    if (input.titles) {
-      // `input.titles` is truthy here, and `forEach` cannot change that, so it needs no re-check inside.
+    const titles = input.titles;
+    if (titles) {
       martyrology.forEach((m) => {
-        m.titles = this.#combineTitles(input.titles as TitlesDef, m.id, previousDef);
+        m.titles = this.#combineTitles(titles, m.id, previousDef);
       });
       if (martyrology.length === 0) {
         throw new Error(
@@ -355,17 +354,18 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
    * @param previousDef
    */
   #combineTitles(titlesDef: TitlesDef, martyrologyId: Id, previousDef?: LiturgicalDayDef<V>): RomcalTitles {
-    // `TitlesDef` is either an array or a `CompoundTitle` object, so anything that is not an array is an object.
     if (Array.isArray(titlesDef)) return titlesDef;
+    // Untyped calendar bundles may contain a single string instead of a list.
+    if (typeof titlesDef !== 'object') return [];
 
     return [
       // Use a [...new Set(array)] to remove duplicates in the array
       ...new Set([
-        ...((titlesDef as CompoundTitle).prepend ?? []),
+        ...(titlesDef.prepend ?? []),
         ...(previousDef?.martyrology.find((m) => m.id === martyrologyId)?.titles ??
           this.#config.martyrologyCatalog[martyrologyId].titles ??
           []),
-        ...((titlesDef as CompoundTitle).append ?? []),
+        ...(titlesDef.append ?? []),
       ]),
     ];
   }
@@ -430,9 +430,10 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
       // titles
       ...(JSON.stringify(dayA.titles) !== JSON.stringify(dayB.titles) ? { titles: dayA.titles } : {}),
 
-      // `martyrology` is not compared: a definition that extends another inherits its martyrology array by
-      // reference (see `#retrieveMartyrologyData`), so `dayA.martyrology === dayB.martyrology` whenever a
-      // diff is computed, and the two can never differ.
+      // martyrology
+      ...(JSON.stringify(dayA.martyrology) !== JSON.stringify(dayB.martyrology)
+        ? { martyrology: dayA.martyrology.map((m) => m.id) }
+        : {}),
 
       // cycles.properCycle
       ...(dayA.cycles.properCycle !== dayB.cycles.properCycle

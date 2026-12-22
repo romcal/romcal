@@ -143,6 +143,17 @@ describe('ProperOfTime', () => {
     });
   });
 
+  describe('lent', () => {
+    it('counts from Ash Wednesday and allows rose on the fourth Sunday', () => {
+      const defs = defsOf(buildWith('liturgical', (p) => p.lent()));
+
+      expect(defs.ash_wednesday.dateDef).toEqual({ dateFn: 'ashWednesday', yearOffset: 0 });
+      expect(defs.lent_1_sunday.dateDef).toMatchObject({ dateFn: 'ashWednesday', addDay: 4 });
+      expect(defs.lent_4_sunday.colors).toEqual(expect.arrayContaining([Colors.Rose, Colors.Purple]));
+      expect(defs.lent_4_monday.colors).toEqual([Colors.Purple]);
+    });
+  });
+
   describe('paschalTriduum', () => {
     it('defines the three days of the Triduum and Easter Sunday', () => {
       const config = buildWith('liturgical', (p) => p.paschalTriduum());

@@ -5,8 +5,7 @@ import { sanitizeLocaleId } from '../utils/string';
 
 import { RomcalConfig } from './config';
 
-// The transformer routes a file that mocks a module through Babel, which cannot strip
-// annotations that reference imported bindings: this spec therefore uses local loose types only.
+// Jest sends mocks through Babel. Use local types or inline import() types so Babel can strip them.
 type Loose = Record<string, unknown>;
 
 const mockGetRite = jest.fn();
@@ -51,7 +50,7 @@ const makeRite = (properOfTimeName: string = PROPER_OF_TIME_NAME): Loose => ({
   properOfTime: namedCalendar(properOfTimeName),
 });
 
-const overrides = (dayOfWeek: string): Loose => ({
+const overrides = (dayOfWeek: import('../constants/weekdays').Weekday): import('../types/config').TemporalOverrides => ({
   anchorExceptions: { epiphany: [{ when: { dayOfWeek }, then: { transferTo: 'sunday' } }] },
 });
 
@@ -148,7 +147,7 @@ describe('config.ts', () => {
     });
 
     it('uses a copy of the temporal overrides it is given', () => {
-      const given = overrides('MONDAY');
+      const given = overrides('monday');
 
       const config = make({ temporalOverrides: given });
 
@@ -159,7 +158,7 @@ describe('config.ts', () => {
     it('drops the epiphany overrides when epiphanyOnSunday is given alone', () => {
       const config = make({
         epiphanyOnSunday: false,
-        localizedCalendar: localized({ particularConfig: { temporalOverrides: overrides('TUESDAY') } }),
+        localizedCalendar: localized({ particularConfig: { temporalOverrides: overrides('tuesday') } }),
       });
 
       expect(config.temporalOverrides).toBeUndefined();
@@ -173,7 +172,7 @@ describe('config.ts', () => {
           epiphanyOnSunday: true,
           corpusChristiOnSunday: false,
           ascensionOnSunday: true,
-          temporalOverrides: overrides('WEDNESDAY'),
+          temporalOverrides: overrides('wednesday'),
         },
       });
 
@@ -186,7 +185,7 @@ describe('config.ts', () => {
         calendarName: 'localized_name',
         martyrologyCatalog: { from: 'localized' },
       });
-      expect(config.temporalOverrides).toEqual(overrides('WEDNESDAY'));
+      expect(config.temporalOverrides).toEqual(overrides('wednesday'));
       expect(config.localizedCalendar).toBe(calendar);
     });
 
@@ -320,7 +319,7 @@ describe('config.ts', () => {
 
   describe('clone', () => {
     it('builds an equivalent configuration, with its own copy of the temporal overrides', () => {
-      const original = make({ scope: 'liturgical', temporalOverrides: overrides('FRIDAY') });
+      const original = make({ scope: 'liturgical', temporalOverrides: overrides('friday') });
 
       const copy = original.clone();
 
@@ -350,11 +349,11 @@ describe('config.ts', () => {
     });
 
     it('includes a copy of the temporal overrides when there are some', () => {
-      const config = make({ temporalOverrides: overrides('SATURDAY') });
+      const config = make({ temporalOverrides: overrides('saturday') });
 
       const result = config.toObject();
 
-      expect(result.temporalOverrides).toEqual(overrides('SATURDAY'));
+      expect(result.temporalOverrides).toEqual(overrides('saturday'));
       expect(result.temporalOverrides).not.toBe(config.temporalOverrides);
     });
   });
