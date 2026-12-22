@@ -455,6 +455,20 @@ describe('Testing the alternativeTransferDateDefs property', () => {
     expect(day?.alternativeTransferDateDefs).toEqual([]);
   });
 
+  it('should give the Commemoration of All the Faithful Departed its own precedence (UNLY 59, n. 3)', async () => {
+    // 2027-11-02 is a Tuesday; 2025-11-02 is a Sunday in Ordinary Time, which the commemoration outranks.
+    for (const [year, date] of [
+      [2027, '2027-11-02'],
+      [2025, '2025-11-02'],
+    ] as const) {
+      const calendar = await new Romcal({ localizedCalendar: GeneralRoman_En }).generateCalendar(year);
+      const allSouls = calendar[date][0];
+      expect(allSouls.id).toBe('commemoration_of_all_the_faithful_departed');
+      expect(allSouls.precedence).toBe(Precedences.CommemorationOfAllTheFaithfulDeparted_3);
+      expect(allSouls.rank).toBe(Ranks.Solemnity);
+    }
+  });
+
   it('should keep the optional dedication_of_consecrated_churches of France when October 25th is a Sunday', async () => {
     const calendar = await new Romcal({ localizedCalendar: France_Fr }).generateCalendar(2026);
     const days = calendar['2026-10-25'];
