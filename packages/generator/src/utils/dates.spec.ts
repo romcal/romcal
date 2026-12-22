@@ -396,6 +396,7 @@ describe('Dates', () => {
 
       expect(octave).toHaveLength(8);
       expect(iso(octave[0])).toBe(`${year}-12-25`);
+      expect(iso(octave[6])).toBe(`${year}-12-31`);
       expect(iso(octave[7])).toBe(`${year + 1}-01-01`);
     });
 

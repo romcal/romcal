@@ -73,8 +73,7 @@ describe('Solemnities impeded by a liturgical day that takes precedence over the
           const calendar = Object.entries(await generate(bundle, year));
           for (const id of solemnityIds) {
             const found = calendar.flatMap(([date, days]) =>
-              days.flatMap((d, index) => (d.id === id ? [{ date, index, rank: d.rank }] : []))
-            );
+              days.flatMap((d, index) => (d.id === id ? [{ date, index, rank: d.rank }] : [])));
             if (found.length !== 1 || found[0].rank !== Ranks.Solemnity || found[0].index !== 0) {
               problems.push(`${year} ${id}: ${JSON.stringify(found)}`);
             }

@@ -39,8 +39,7 @@ describe('A date that receives a transferred solemnity', () => {
       },
     } as Bundle;
     const found = Object.entries(await generate(bundle, 2022)).flatMap(([date, days]) =>
-      days.filter((d) => d.rank === Romcal.Ranks.Solemnity).map((d) => `${d.id} ${date}`)
-    );
+      days.filter((d) => d.rank === Romcal.Ranks.Solemnity).map((d) => `${d.id} ${date}`));
 
     for (const id of ['solemnity_a', 'solemnity_b', 'nativity_of_john_the_baptist', 'most_sacred_heart_of_jesus']) {
       expect(found.filter((entry) => entry.startsWith(`${id} `))).toHaveLength(1);

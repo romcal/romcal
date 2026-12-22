@@ -1,9 +1,11 @@
 import { England_En } from '@dist/rite-roman1969/bundles/england';
 import { France_Fr } from '@dist/rite-roman1969/bundles/france';
+import { France_Mende_Fr } from '@dist/rite-roman1969/bundles/france.mende';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_En } from '@dist/rite-roman1969/bundles/germany';
 import { Hungary_En } from '@dist/rite-roman1969/bundles/hungary';
 import { Ireland_En } from '@dist/rite-roman1969/bundles/ireland';
+import { Poland_En } from '@dist/rite-roman1969/bundles/poland';
 import { Slovakia_Sk } from '@dist/rite-roman1969/bundles/slovakia';
 import { CommonDefinition, Precedences, dateDifference } from '@internal/generator';
 import {
@@ -452,6 +454,48 @@ describe('Testing the alternativeTransferDateDefs property', () => {
     expect(day?.date).toEqual('2024-10-26');
     expect(day?.alternativeTransferDateDefs).toEqual([]);
   });
+
+  it('should give the Commemoration of All the Faithful Departed its own precedence (UNLY 59, n. 3)', async () => {
+    // 2027-11-02 is a Tuesday; 2025-11-02 is a Sunday in Ordinary Time, which the commemoration outranks.
+    for (const [year, date] of [
+      [2027, '2027-11-02'],
+      [2025, '2025-11-02'],
+    ] as const) {
+      const calendar = await new Romcal({ localizedCalendar: GeneralRoman_En }).generateCalendar(year);
+      const allSouls = calendar[date][0];
+      expect(allSouls.id).toBe('commemoration_of_all_the_faithful_departed');
+      expect(allSouls.precedence).toBe(Precedences.CommemorationOfAllTheFaithfulDeparted_3);
+      expect(allSouls.rank).toBe(Ranks.Solemnity);
+    }
+  });
+
+  it('should keep the optional dedication_of_consecrated_churches of France when October 25th is a Sunday', async () => {
+    const calendar = await new Romcal({ localizedCalendar: France_Fr }).generateCalendar(2026);
+    const days = calendar['2026-10-25'];
+    expect(days[0].rank).toEqual(Ranks.Sunday);
+    const dedication = days.find((item) => item.id === 'dedication_of_consecrated_churches');
+    expect(dedication?.rank).toEqual(Ranks.Solemnity);
+    expect(dedication?.isOptional).toBe(true);
+  });
+
+  it('should keep the optional dedication_of_consecrated_churches of Mende when October 25th is an obligatory memorial', async () => {
+    const calendar = await new Romcal({ localizedCalendar: France_Mende_Fr }).generateCalendar(2024);
+    const days = calendar['2024-10-25'];
+    expect(days[0].id).toEqual('hilary_of_mende_bishop');
+    expect(days[0].rank).toEqual(Ranks.Memorial);
+    const dedication = days.find((item) => item.id === 'dedication_of_consecrated_churches');
+    expect(dedication?.rank).toEqual(Ranks.Solemnity);
+    expect(dedication?.isOptional).toBe(true);
+  });
+
+  it('should keep the optional dedication_of_consecrated_churches of Poland on the last Sunday of October', async () => {
+    const calendar = await new Romcal({ localizedCalendar: Poland_En }).generateCalendar(2024);
+    const days = calendar['2024-10-27'];
+    expect(days[0].rank).toEqual(Ranks.Sunday);
+    const dedication = days.find((item) => item.id === 'dedication_of_consecrated_churches');
+    expect(dedication?.rank).toEqual(Ranks.Solemnity);
+    expect(dedication?.isOptional).toBe(true);
+  });
 });
 
 describe('Testing the Elevated Memorial option', () => {
@@ -515,7 +559,7 @@ describe('Testing the Elevated Memorial option', () => {
     expect(memorials[0].id).toBe('hedwig_of_silesia_religious');
   });
 
-  describe('Lunar New Year dateFn resolution (2028)', () => {
+  describe('Lunar New Year dateFn resolution (UTC offset of the calendar)', () => {
     const makeTestBundle = (utcOffset: number): RomcalBundleObject => ({
       ...GeneralRoman_En,
       calendarName: 'test_lunar_new_year',
@@ -524,7 +568,9 @@ describe('Testing the Elevated Memorial option', () => {
         lunar_new_year_test: [
           {
             dateDef: { dateFn: 'lunarNewYear', dateArgs: [utcOffset] },
-            precedence: 'PROPER_FEAST_8F',
+            // A solemnity, so that the Presentation of the Lord (2 February 2030) and a Sunday (3 February 2030)
+            // do not take the date away from the celebration.
+            precedence: 'GENERAL_SOLEMNITY_3',
             commonsDef: 'None',
             fromCalendarId: 'test_lunar_new_year',
           },
@@ -539,23 +585,19 @@ describe('Testing the Elevated Memorial option', () => {
       },
     });
 
-    test('UTC+7 resolves to January 26', async () => {
-      const calendar = await new Romcal({ localizedCalendar: makeTestBundle(7) }).generateCalendar(2028);
-      const entry = calendar['2028-01-26'].find((d) => d.id === 'lunar_new_year_test');
-      expect(entry).toBeDefined();
-      expect(entry!.name).toBe('Lunar New Year Test');
-    });
-
-    test('UTC+8 resolves to January 26', async () => {
-      const calendar = await new Romcal({ localizedCalendar: makeTestBundle(8) }).generateCalendar(2028);
-      const entry = calendar['2028-01-26'].find((d) => d.id === 'lunar_new_year_test');
-      expect(entry).toBeDefined();
-      expect(entry!.name).toBe('Lunar New Year Test');
-    });
-
-    test('UTC+9 resolves to January 27', async () => {
-      const calendar = await new Romcal({ localizedCalendar: makeTestBundle(9) }).generateCalendar(2028);
-      const entry = calendar['2028-01-27'].find((d) => d.id === 'lunar_new_year_test');
+    // The offset of the calendar must reach the Lunar New Year computation when the calendar is generated. 2028
+    // separates UTC+9 from UTC+7 and UTC+8, and 2030 separates UTC+7 from UTC+8 and UTC+9, so that an offset that
+    // is ignored or replaced by another one cannot give the expected date for every row.
+    test.each([
+      [2028, 7, '2028-01-26'],
+      [2028, 8, '2028-01-26'],
+      [2028, 9, '2028-01-27'],
+      [2030, 7, '2030-02-02'],
+      [2030, 8, '2030-02-03'],
+      [2030, 9, '2030-02-03'],
+    ])('a celebration of Lunar New Year in %i with the UTC+%i offset is placed on %s', async (year, utcOffset, date) => {
+      const calendar = await new Romcal({ localizedCalendar: makeTestBundle(utcOffset) }).generateCalendar(year);
+      const entry = calendar[date].find((d) => d.id === 'lunar_new_year_test');
       expect(entry).toBeDefined();
       expect(entry!.name).toBe('Lunar New Year Test');
     });
