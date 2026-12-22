@@ -1,7 +1,7 @@
 import { COLORS, Colors, isColor } from './colors';
 
 describe('Colors', () => {
-  it('lists every liturgical colour by its enum key', () => {
+  it('lists every liturgical colour by its enum value', () => {
     expect([...COLORS].sort()).toEqual(['BLACK', 'GOLD', 'GREEN', 'PURPLE', 'RED', 'ROSE', 'WHITE']);
   });
 
@@ -21,8 +21,9 @@ describe('isColor', () => {
     expect(isColor(color)).toBe(true);
   });
 
-  it('rejects a string that is not a colour, including a lower-case one', () => {
+  it('rejects a string that is not a colour, including an enum key or a lower-case value', () => {
     expect(isColor('BLUE')).toBe(false);
+    expect(isColor('Red')).toBe(false);
     expect(isColor('red')).toBe(false);
     expect(isColor('')).toBe(false);
   });
