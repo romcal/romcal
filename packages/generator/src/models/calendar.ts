@@ -278,9 +278,9 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     // A transferred day is rebuilt on each destination, so the count follows its definition.
     const transferCounts = new Map<LiturgicalDayDef<V>, number>();
 
-    // The celebrations of a date not resolved yet, the days transferred onto it included,
-    // ordered following the precedence rules defined in the UNLY #49.
-    const daysOf = (dateStr: string): LiturgicalDay<V>[] =>
+    // Order the date's celebrations and incoming transfers by precedence. During a lookup,
+    // exclude the transfers that the source date is reconsidering.
+    const daysOf = (dateStr: string, exclude?: readonly OccurrenceTransfer<V>[]): LiturgicalDay<V>[] =>
       builtData.datesIndex[dateStr]
         .map((id) => {
           // Look up for the right LiturgicalDay item, according to its date.
@@ -297,20 +297,24 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         .concat(
           Object.values(sent)
             .flat()
-            .filter((transfer) => transfer.date === dateStr)
+            .filter((transfer) => transfer.date === dateStr && !exclude?.includes(transfer))
             .map((transfer) => transfer.day)
         )
         .sort(byPrecedence);
-
-    // The celebration that holds a date at this point of the resolution.
-    const dayOn = (dateStr: string): LiturgicalDay<V> | undefined =>
-      builtData.datesIndex[dateStr] ? (finalData[dateStr] ?? daysOf(dateStr))[0] : undefined;
 
     // Resolve a date, and return the dates already resolved that received a transferred day, or that held one this
     // date sent before: they are resolved again, so that a day sent elsewhere by this resolution is not left on its
     // former destination as well.
     const resolve = (dateStr: string): string[] => {
-      const formerDestinations = (sent[dateStr] ?? []).map(({ date }) => date);
+      const previous = sent[dateStr] ?? [];
+      // A date must not block its own transfers when it is resolved again. Keep the rite's
+      // decision on a destination unless the winner is one of the transfers being reconsidered.
+      const dayOn = (candidate: string): LiturgicalDay<V> | undefined => {
+        if (!builtData.datesIndex[candidate]) return undefined;
+        const resolved = finalData[candidate];
+        if (resolved && !previous.some(({ day }) => day === resolved[0])) return resolved[0];
+        return daysOf(candidate, previous)[0];
+      };
       const { onDate, transfers = [] } = this.#config.rubrics.resolveOccurrences({
         date: dateStr,
         days: daysOf(dateStr),
@@ -332,7 +336,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         day: this.#liturgicalDay(day.definition, getUtcDateFromString(date), builtData, true),
       }));
 
-      const destinations = new Set([...formerDestinations, ...sent[dateStr].map(({ date }) => date)]);
+      const destinations = new Set([...previous, ...sent[dateStr]].map(({ date }) => date));
       return [...destinations].filter((date) => finalData[date] !== undefined);
     };
 

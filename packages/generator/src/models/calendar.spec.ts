@@ -415,6 +415,46 @@ describe('Calendar', () => {
         expect(days['2020-01-02'][0].weekday).toBe(days['2020-01-02'][1]);
       });
 
+      test.each([
+        { target: '2020-01-01', keepWeekday: false, expected: ['w1', 'other'], kept: ['first', 'other', 'w1'] },
+        { target: '2020-01-01', keepWeekday: true, expected: ['w1', 'w1'], kept: ['w1'] },
+        { target: '2020-01-05', keepWeekday: false, expected: ['w5', 'other'], kept: ['first', 'other', 'w5'] },
+      ])('rechecks $target (keepWeekday=$keepWeekday)', ({ target, keepWeekday, expected, kept }) => {
+        const source = '2020-01-02';
+        const seen: (string | undefined)[] = [];
+        const definitions = [
+          ...defs(),
+          def('w3', { dates: { current: at('2020-01-03') } }),
+          def('w4', { dates: { current: at('2020-01-04') } }),
+          def('w5', { dates: { current: at('2020-01-05') } }),
+          sanctoral('first', { dates: { current: at(source) } }),
+          sanctoral('other', { dates: { current: at('2020-01-03') } }),
+        ];
+        const { generate } = setup(definitions, {
+          rite: {
+            resolveOccurrences: ({ date, days, dayOn }: {
+              date: string;
+              days: FakeDay[];
+              dayOn: (d: string) => FakeDay | undefined;
+            }) => {
+              if (date === target && keepWeekday) return { onDate: days.filter((d) => d.id === 'w1') };
+              // The second and third days both send a celebration to the same destination.
+              if (date === source || date === '2020-01-03') {
+                if (date === source) seen.push(dayOn(target)?.id);
+                return { onDate: days.slice(1), transfers: [{ date: target, day: days[0] }] };
+              }
+              // Reopen the second day after both transfers have been sent.
+              if (date === '2020-01-04') return { onDate: [], transfers: [{ date: source, day: days[0] }] };
+              return { onDate: days };
+            },
+          },
+        });
+
+        const calendar = generate();
+        expect(seen).toEqual(expected);
+        expect(idsOf(calendar)[target]).toEqual(kept);
+      });
+
       test('resolves a date again when a day it sent comes back, once nothing more moves', () => {
         const calls: Record<string, number> = {};
         const { generate } = setup(defs(), {

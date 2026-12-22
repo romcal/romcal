@@ -58,10 +58,12 @@ days that lose, is the rite's `Rubrics` object:
   days kept on it (`onDate`, winner first) and the days it moves to other dates
   (`transfers`).
 
-To find a date to transfer a day to, `resolveOccurrences` also receives `dayOn`, which
-gives the day that holds any other date of the year at that point: the first kept day of
-a date already resolved, the first day in the order of precedence of a later one, or
-`undefined` outside the generated range.
+To find a transfer destination, `resolveOccurrences` uses `dayOn` to look up the first
+day kept on a resolved date or the first day in precedence order on an unresolved date.
+When resolving a date again, `dayOn` ignores its previous outgoing transfers. If one
+of them held the destination, it returns the first remaining day in precedence order,
+including transfers from other dates. It returns `undefined` outside the generated
+range or when the rite kept no celebration on that date.
 
 The engine then:
 

@@ -70,16 +70,16 @@ export interface OccurrenceInput<V extends Vocabulary = Vocabulary> {
   readonly date: string;
   readonly days: readonly LiturgicalDay<V>[];
   /**
-   * The celebration that holds another date at this point of the resolution, or
-   * `undefined` outside the generated range.
+   * The celebration that holds another date, or `undefined` if the date is outside
+   * the generated range or the rite kept no celebration there.
    *
-   * A date already resolved gives its first kept day; a later one gives the day that
-   * would take precedence there, with the days already transferred onto it. It is what a
-   * rite needs to find a date to transfer a day to, before and after the date being resolved.
+   * A resolved date gives its first kept day. When resolving a date again, the engine
+   * ignores its previous outgoing transfers. If one of them held the destination,
+   * the engine treats that destination as unresolved.
    *
-   * The day of a later date is the first one in the order of precedence: the rite's
-   * `resolveOccurrences` has not run on that date yet, so an outcome it would choose there
-   * against that order (a ruling that keeps the lower of two days, say) is not reflected.
+   * For an unresolved date the engine uses the first day in precedence order, including
+   * transfers from other dates. A ruling that would keep a lower-ranked day only takes
+   * effect when the rite resolves that date.
    */
   readonly dayOn: (date: string) => LiturgicalDay<V> | undefined;
 }
