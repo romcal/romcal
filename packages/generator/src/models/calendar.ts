@@ -332,7 +332,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         return builtData.datesIndex[date] !== undefined;
       }).map(({ date, day, candidateDates }) => ({
         date,
-        // A later hop measures distance from an intermediate date, not the original one.
+        // Only report tied dates for the first transfer. Later searches may start from an intermediate date.
         candidateDates: day.transfer ? undefined : candidateDates,
         // Rebuild onto the destination. A Proper of Time definition keeps the weekday
         // and season coordinates it was appointed to; the landing date may differ.

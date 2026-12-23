@@ -93,7 +93,7 @@ export interface CalendarOccurrenceInput<V extends Vocabulary = Vocabulary> exte
 }
 
 /**
- * A day moved onto another date (e.g. 1962 forward transfer).
+ * A celebration that the rite moves to another date.
  *
  * `date` may be earlier or later than the date being resolved, but not the same: the calendar
  * throws otherwise. A date already resolved is resolved again with the transferred day.
@@ -133,10 +133,10 @@ export interface OccurrenceOutcome<V extends Vocabulary = Vocabulary> {
  * between the 1969 reform and the Rubricae of 1960 in ways that no single table can
  * express. A rite supplies this object; the engine asks it.
  *
- * Everything here is data or a pure function of the days on one date and, through
- * `CalendarOccurrenceInput.dayOn`, of what the other dates hold. A day that must move to another date
- * (1962's forward transfer, 1969's closest free date) is expressed by the outcome a
- * policy returns, not by reaching into the calendar.
+ * During calendar generation, the engine passes a `CalendarOccurrenceInput` to the rite.
+ * The rite can use `dayOn` to check other dates and `exceptionOf` to identify the date
+ * exception that moved a celebration.
+ * The rite returns its transfers in the occurrence outcome. The engine applies them.
  *
  * Each revision supplies its own table of precedences and says how that table is read
  * (`precedenceFirst`), so that a revision never depends on the rules of another.
@@ -174,21 +174,17 @@ export interface Rubrics<V extends Vocabulary = Vocabulary> {
   readonly seasons: SeasonRules<V>;
 
   /**
-   * Compare the precedences of two days of different ranks before `allowSimilarRankItems`, so that a
-   * day allowing similar rank items (e.g. a memorial) never takes precedence over a day of a higher
-   * rank (UNLY nos. 59 and 60); between two days of the same rank, the one allowing similar rank items
-   * still comes first. When false, a day allowing similar rank items is sorted first whatever its
-   * precedence, as the engine did before this option existed.
+   * Optional celebrations always sort last. Among celebrations with the same optional status,
+   * `true` limits the priority given to `allowSimilarRankItems` to pairs that share a rank listed
+   * in `similarRankItemRanks`. With `false`, the flag takes priority over precedence across all ranks.
    *
-   * Defaults to false for existing rites. Both 1969 (UNLY nos. 59 and 60) and 1962 (Rubricae 1960, §91) set it to true.
+   * Defaults to false. Both 1969 (UNLY nos. 59 and 60) and 1962 (Rubricae 1960, §91) set it to true.
    */
   readonly precedenceFirst?: boolean;
 
   /**
-   * With `precedenceFirst`, the ranks whose days can allow similar rank items: between two days of the same one of
-   * these ranks (the memorials of 1969), the day allowing them comes first. For any other rank the flag has no
-   * effect, because it would order a proper feast before a feast of the Lord that outranks a Sunday that outranks
-   * that proper feast. Defaults to none.
+   * Ranks in which `allowSimilarRankItems` affects the order when `precedenceFirst` is true.
+   * The 1969 rite lists obligatory and optional memorials. The default is an empty list.
    */
   readonly similarRankItemRanks?: readonly V['rank'][];
 

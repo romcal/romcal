@@ -188,9 +188,10 @@ describe('Solemnities moved by a date exception', () => {
   });
 });
 
-// The Solemnity of the principal patron of Poland and England falls on 23 April. When it falls between
-// Palm Sunday and Divine Mercy Sunday (inclusive) it is transferred to the Monday after Divine Mercy Sunday,
-// and on another Sunday of Easter to the following Monday.
+// St Adalbert in Poland and St George in England both fall on 23 April. From Palm Sunday through
+// Divine Mercy Sunday, Romcal tries the Monday after Divine Mercy Sunday first. On other Sundays
+// of Easter it tries the following Monday. If a feast or solemnity falls on that Monday, Romcal
+// moves the patron's solemnity to the next eligible day.
 describe.each([
   ['Poland', Poland_En, 'adalbert_of_prague_bishop'],
   ['England', England_En, 'george_of_lydda_martyr'],
