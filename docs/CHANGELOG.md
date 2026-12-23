@@ -16,6 +16,7 @@ The new architecture helped to introduce new features without performance and co
 
 #### Fixed
 
+- When the Immaculate Heart of Mary coincides with another obligatory memorial, Romcal lists the weekday first and both memorials as optional for that year ([#1275](https://github.com/romcal/romcal/issues/1275)).
 - In the 1969 rite, `allowSimilarRankItems` now changes the order only between memorials of the same rank. A proper memorial can still come before a general memorial, but a flagged memorial no longer displaces a Sunday, feast or solemnity (UNLY nos. 59 and 60).
 - The solemnity of the patron of England (St George) and of Poland (St Adalbert), moved to the Monday after Divine Mercy Sunday when 23 April is in Holy Week or the Octave of Easter, goes to the next available day when a feast or solemnity holds that Monday (Tuesday 30 April 2019, Tuesday 26 April 2022).
 - The weekdays of Holy Week have their own precedence, above the feasts and memorials (UNLY no. 59, 2).

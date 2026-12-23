@@ -19,12 +19,15 @@ import {
 import { LiturgicalDayConfigOutput } from '../types/liturgical-day-config';
 import { MartyrologyItem } from '../types/martyrology';
 import { Vocabulary } from '../types/vocabulary';
+import { getUtcDateFromString } from '../utils/dates';
 
 import { CyclesMetadata } from './cycles-metadata';
 import { LiturgicalDayConfig } from './liturgical-day-config';
 import { LiturgicalDayDef } from './liturgical-day-def';
 
-const COMPUTED_FIELDS = ['name', 'colorNames', 'seasonNames', 'rankName', 'definition', 'config'];
+const COMPUTED_FIELDS = ['name', 'colorNames', 'seasonNames', 'definition', 'config'];
+
+let configOf: <V extends Vocabulary>(day: LiturgicalDay<V>) => LiturgicalDayConfig<V> | undefined;
 
 export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLiturgicalDay<V> {
   readonly #liturgicalDayDef: LiturgicalDayDef<V>;
@@ -77,12 +80,19 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
 
   weekday?: LiturgicalDay<V>;
 
+  // The internal copy helper needs the same locale and year, without exposing the config on the public class.
+  static {
+    configOf = <T extends Vocabulary>(day: LiturgicalDay<T>): LiturgicalDayConfig<T> | undefined =>
+      #liturgicalDayConfig in day ? day.#liturgicalDayConfig : undefined;
+  }
+
   public get name(): string {
     return this.#liturgicalDayDef.name;
   }
 
   public get rankName(): string {
-    return this.#liturgicalDayDef.rankName;
+    if (this.rank === this.#liturgicalDayDef.rank) return this.#liturgicalDayDef.rankName;
+    return this.#liturgicalDayConfig.config.i18next.t(`ranks:${this.rank.toLowerCase()}`);
   }
 
   #colorNames?: string[];
@@ -197,6 +207,7 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
   toJson(): LiturgicalDay<V> {
     const temp: LiturgicalDay<V> = {
       ...this,
+      rankName: this.rankName,
     };
     // add computed fields to the object
     COMPUTED_FIELDS.forEach((field: string) => {
@@ -206,4 +217,28 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
     });
     return temp satisfies LiturgicalDay<V>;
   }
+}
+
+/** Change the rank of one occurrence without changing the definition or the original day. */
+export function withOccurrenceRank<V extends Vocabulary>(
+  day: LiturgicalDay<V>,
+  rank: V['rank'],
+  precedence: V['precedence']
+): LiturgicalDay<V> {
+  const config = configOf(day);
+  if (!config) {
+    // Standalone callers may pass plain JSON. It has no translator to localize the new rank.
+    const rankName = day.rank === rank ? day.rankName : rank;
+    return Object.assign({}, day, { rank, precedence, rankName });
+  }
+  const copy = new LiturgicalDay(
+    day.definition,
+    getUtcDateFromString(day.date),
+    config,
+    day.calendar,
+    day,
+    day.weekday ?? null,
+    day.transfer
+  );
+  return Object.assign(copy, day, { rank, precedence });
 }

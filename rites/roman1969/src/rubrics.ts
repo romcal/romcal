@@ -20,6 +20,7 @@ import {
   SeasonNumbering,
   SeasonNumberingInput,
   dateDifference,
+  withOccurrenceRank,
 } from '@internal/generator';
 
 import { Roman1969Vocabulary } from './vocabulary';
@@ -241,8 +242,8 @@ const isSolemnityOfAPatron = (day: LiturgicalDay<Roman1969Vocabulary>): boolean 
  * A ruling of the Holy See on the coincidence of two celebrations, which takes the place of the general
  * rule of UNLY #60 (the closest day) for these two celebrations.
  *
- * Add the rulings of the Holy See here, with their source: the celebration on a date is decided by the
- * precedence of the table of liturgical days, except for the rulings listed below.
+ * List rulings that transfer a celebration here. For a change of rank on the same date,
+ * see resolveImmaculateHeart.
  */
 interface Coincidence {
   /** The document that publishes the ruling. */
@@ -377,6 +378,29 @@ const keepOverSunday = (
   return kept ? [kept, ...others.filter((day) => day !== kept)] : days;
 };
 
+// When the Immaculate Heart coincides with another obligatory memorial, both are optional
+// for that year. The weekday then takes precedence (CDW, 8 December 1998, Prot. n. 2671/98/L).
+// https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20000630_memoria-immaculati-cordis-mariae-virginis_lt.html
+const resolveImmaculateHeart = (
+  days: LiturgicalDay<Roman1969Vocabulary>[]
+): LiturgicalDay<Roman1969Vocabulary>[] => {
+  if (days[0]?.rank !== Ranks.Memorial) return days;
+
+  const memorials = days.filter((day) => day.rank === Ranks.Memorial && !day.isOptional);
+  if (memorials.length < 2 || !memorials.some((day) => day.id === 'immaculate_heart_of_mary')) return days;
+
+  const weekday = days.find((day) => day.precedence === Precedences.Weekday_13);
+  if (!weekday) return days;
+
+  return [
+    weekday,
+    ...days.filter((day) => day !== weekday).map((day) => {
+      if (!memorials.includes(day) && day.rank !== Ranks.OptionalMemorial) return day;
+      return withOccurrenceRank(day, Ranks.OptionalMemorial, Precedences.OptionalMemorial_12);
+    }),
+  ];
+};
+
 /**
  * Keep / drop when several celebrations land on one date (UNLY nn. 14, 16, 19, 28, 59).
  *
@@ -445,6 +469,7 @@ const resolveOccurrences = (
   // Memorials.
   // If several Optional Memorials are inscribed in the Calendar on the same day, only one may be
   // celebrated, the others being omitted.
+  dates = resolveImmaculateHeart(dates);
   const defaultLiturgicalDay = dates[0];
   if (!defaultLiturgicalDay) {
     return { onDate: thursdayOfTheLordsSupper ? [thursdayOfTheLordsSupper] : [], transfers };
@@ -537,7 +562,10 @@ const resolveOccurrences = (
               Precedences.OptionalMemorial_12,
             ].some((p) => p === d.precedence) || d.isOptional
         )
-        .map((d) => (d.isOptional = true) && d)
+        .map((d) => {
+          if (!d.isOptional) d.isOptional = true;
+          return d;
+        })
     );
   }
 
@@ -546,7 +574,7 @@ const resolveOccurrences = (
   // and finally the one that have the same rank type.
   // Note: all sibling items are already sorted by precedence (higher first),
   // so the next items have always the same or a lower precedence type.
-  // e.g. The memorial of the Immaculate heart of Mary, that can falls the same day of another memorial.
+  // For example, Toulouse also allows St Anthony of Padua on the memorial of St Aventin.
   if (defaultLiturgicalDay.allowSimilarRankItems && dates.length > 1) {
     const checkNextItems = (d: LiturgicalDay<Roman1969Vocabulary>): boolean =>
       d.rank === defaultLiturgicalDay.rank &&

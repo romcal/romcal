@@ -609,8 +609,7 @@ export class GeneralRoman extends CalendarDef {
       precedence: Precedences.GeneralMemorial_10,
       // The Saturday, after the Solemnity of the Most Sacred Heart of Jesus
       dateDef: { dateFn: 'immaculateHeartOfMary' },
-      // If this liturgical day and a memorial occur on the same day,
-      // do not replace the latter, but output them both.
+      // List the Immaculate Heart first among the optional memorials in a coincidence.
       allowSimilarRankItems: true,
       colors: Colors.White,
       properCycle: ProperCycles.ProperOfTime,
