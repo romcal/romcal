@@ -3,15 +3,15 @@ import { Ranks } from '../constants/ranks';
 import { BaseCalendar, ByIds, DatesIndex, LiturgicalBuiltData, LiturgicalCalendar } from '../types/calendar';
 import { Id } from '../types/common';
 import { DatesProvider } from '../types/dates';
-import { LiturgicalDayTransfer, RomcalCalendarMetadata } from '../types/liturgical-day';
-import { OccurrenceTransfer } from '../types/rubrics';
+import { DateDefException, LiturgicalDayTransfer, RomcalCalendarMetadata } from '../types/liturgical-day';
+import { CalendarOccurrenceInput, OccurrenceTransfer } from '../types/rubrics';
 import { Vocabulary } from '../types/vocabulary';
 import { getUtcDateFromString, isValidDate } from '../utils/dates';
 import { compareByPrecedence } from '../utils/precedences';
 
 import { RomcalConfig } from './config';
 import { LiturgicalDay } from './liturgical-day';
-import { LiturgicalDayConfig } from './liturgical-day-config';
+import { LiturgicalDayConfig, buildOccurrence } from './liturgical-day-config';
 import { LiturgicalDayDef } from './liturgical-day-def';
 
 /**
@@ -177,7 +177,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
    * Build the LiturgicalDay data collection, with their dates
    * @private
    */
-  #buildDatesData(): LiturgicalBuiltData<V> {
+  #buildDatesData(exceptions: Map<LiturgicalDay<V>, DateDefException>): LiturgicalBuiltData<V> {
     const builtData: LiturgicalBuiltData<V> = {
       byIds: {} as ByIds<V>,
       datesIndex: {} as DatesIndex,
@@ -194,10 +194,10 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       //   so in this case we don't have to check the previously gregorian year.
       const previousYearDate =
         !isFromProperOfTime && this.#config.scope === 'liturgical'
-          ? this.#liturgicalDayConfig.buildDateWithOrigin(def, -1)
+          ? buildOccurrence(this.#liturgicalDayConfig, def, -1)
           : null;
 
-      const currentYearDate = this.#liturgicalDayConfig.buildDateWithOrigin(def);
+      const currentYearDate = buildOccurrence(this.#liturgicalDayConfig, def);
 
       [previousYearDate, currentYearDate].forEach((occurrence) => {
         if (!occurrence || !isValidDate(occurrence.date)) return;
@@ -208,6 +208,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         if (!isFromProperOfTime && !builtData.datesIndex[dateStr]) return;
 
         const day = this.#liturgicalDay(def, date, builtData, transfer);
+        if (occurrence.appliedException) exceptions.set(day, occurrence.appliedException);
         builtData.byIds[def.id] = [...(builtData.byIds[def.id] ?? []), day];
         builtData.datesIndex[dateStr] = [...(builtData.datesIndex[dateStr] ?? []), def.id];
       });
@@ -244,7 +245,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     const def = this.#config.liturgicalDayDef[id];
 
     // Compute the date of the LiturgicalDayDef
-    const occurrence = this.#liturgicalDayConfig.buildDateWithOrigin(def);
+    const occurrence = buildOccurrence(this.#liturgicalDayConfig, def);
     if (!occurrence || !isValidDate(occurrence.date)) return null;
     const { date, transfer } = occurrence;
 
@@ -261,11 +262,14 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
   generateCalendar(): LiturgicalCalendar<V> {
     const finalData: LiturgicalCalendar<V> = {};
 
-    const builtData = this.#buildDatesData();
+    // Only the initial placement carries a date exception. Rebuilt days keep the original
+    // transfer date but must not apply the same exception again.
+    const exceptions = new Map<LiturgicalDay<V>, DateDefException>();
+    const builtData = this.#buildDatesData(exceptions);
 
     // Priority is position in the rite's precedence list, not a property of the value.
     const byPrecedence = compareByPrecedence<V>(this.#config.rubrics.precedences, {
-      precedenceFirst: this.#config.rubrics.precedenceFirst,
+      precedenceFirst: this.#config.rubrics.precedenceFirst ?? false,
       similarRankItemRanks: this.#config.rubrics.similarRankItemRanks,
     });
 
@@ -273,6 +277,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
 
     // Transfers sent by each date. A transferred day takes part in the resolution of its destination.
     const sent: Record<string, OccurrenceTransfer<V>[]> = {};
+    let placements: OccurrenceTransfer<V>[] = [];
 
     // A day can only be transferred as many times as there are dates: more means that the rite
     // keeps sending it back and forth.
@@ -281,27 +286,20 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
 
     // Order the date's celebrations and incoming transfers by precedence. During a lookup,
     // exclude the transfers that the source date is reconsidering.
-    const daysOf = (dateStr: string, exclude?: readonly OccurrenceTransfer<V>[]): LiturgicalDay<V>[] =>
-      builtData.datesIndex[dateStr]
-        .map((id) => {
-          // Look up for the right LiturgicalDay item, according to its date.
-          // Note: Two LiturgicalDay objects with the same ID can occur within the same liturgical year,
-          // for example, Saint Andrew Apostle (30 November 2011 and 30 November 2012), in liturgical year 2012, which starts on 27 November 2011 and ends 1 December 2012.
-          // Premise: an id is only indexed on a date when a day of that id was built for it, so it is always found.
-          const item = builtData.byIds[id].find((d) => d.date === dateStr) as LiturgicalDay<V>;
-          // A rite may mark a day as optional while it resolves a date (a memorial under a weekday). A date is
-          // resolved again when it receives a transferred day, and the days are shared with the previous
-          // resolution: start each one from its definition, or a memorial stays optional under a solemnity.
-          item.isOptional = item.definition.isOptional;
-          return item;
-        })
-        .concat(
-          Object.values(sent)
-            .flat()
-            .filter((transfer) => transfer.date === dateStr && !exclude?.includes(transfer))
-            .map((transfer) => transfer.day)
-        )
-        .sort(byPrecedence);
+    const daysOf = (dateStr: string, exclude?: readonly OccurrenceTransfer<V>[]): LiturgicalDay<V>[] => {
+      // The same id can occur twice in one liturgical year, once in each Gregorian year.
+      const days = builtData.datesIndex[dateStr].map(
+        (id) => builtData.byIds[id].find((day) => day.date === dateStr) as LiturgicalDay<V>
+      );
+      for (const transfer of placements) {
+        if (transfer.date === dateStr && !exclude?.includes(transfer)) days.push(transfer.day);
+      }
+
+      // A previous resolution may have made a memorial optional. Reset both native and
+      // transferred days before sorting them against a new arrival.
+      for (const day of days) day.isOptional = day.definition.isOptional;
+      return days.sort(byPrecedence);
+    };
 
     // Resolve a date, and return the dates already resolved that received a transferred day, or that held one this
     // date sent before: they are resolved again, so that a day sent elsewhere by this resolution is not left on its
@@ -316,11 +314,13 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         if (resolved && !previous.some(({ day }) => day === resolved[0])) return resolved[0];
         return daysOf(candidate, previous)[0];
       };
-      const { onDate, transfers = [] } = this.#config.rubrics.resolveOccurrences({
+      const input: CalendarOccurrenceInput<V> = {
         date: dateStr,
         days: daysOf(dateStr),
         dayOn,
-      });
+        exceptionOf: (day) => exceptions.get(day),
+      };
+      const { onDate, transfers = [] } = this.#config.rubrics.resolveOccurrences(input);
       finalData[dateStr] = [...onDate];
 
       sent[dateStr] = transfers.filter(({ date, day }) => {
@@ -341,6 +341,9 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         }, true),
       }));
 
+      // Most dates send nothing. Refresh the list only when a date adds or withdraws transfers.
+      if (!previous.length && !sent[dateStr].length) return [];
+      placements = Object.values(sent).flat();
       const destinations = new Set([...previous, ...sent[dateStr]].map(({ date }) => date));
       return [...destinations].filter((date) => finalData[date] !== undefined);
     };
@@ -351,7 +354,6 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     });
 
     // A later transfer can take the other candidate. Publish ties only once all transfers have settled.
-    const placements = Object.values(sent).flat();
     const occupied = new Set(placements.map(({ date }) => date));
     for (const { date, day, candidateDates } of placements) {
       if (!day.transfer || !candidateDates) continue;

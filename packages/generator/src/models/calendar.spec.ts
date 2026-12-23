@@ -102,12 +102,12 @@ const setup = (defs: Overrides[], { scope = 'gregorian', calculateProperties = f
   const endOfSeasons = jest.fn((year: number) => ({ advent: at(`${year - 1}-12-24`), ordinary: at(`${year}-12-31`) }));
   const buildDate = jest.fn((d: { id: string; dates: { current?: Date; previous?: Date } }, offset = 0) => {
     const date = d.dates[offset === 0 ? 'current' : 'previous'];
-    return date ? { date } : null;
+    return date ?? null;
   });
   const dayConfig = {
     year: 2020,
     dates: { firstSundayOfAdvent: () => at('2020-11-29'), startOfSeasons, endOfSeasons },
-    buildDateWithOrigin: buildDate,
+    buildDate,
   };
   const DatesStandIn = jest.fn();
   const config = {
@@ -222,6 +222,7 @@ describe('Calendar', () => {
       expect(idsOf(days)).toEqual({ '2019-12-31': ['saint', 'w0'], '2020-01-01': ['saint', 'w1'] });
       expect(buildDate.mock.calls.filter(([d, offset]) => offset === -1 && d.id.startsWith('w'))).toEqual([]);
       expect(buildDate).toHaveBeenCalledWith(expect.objectContaining({ id: 'saint' }), -1);
+      expect(buildDate).toHaveBeenCalledWith(expect.objectContaining({ id: 'saint' }));
     });
 
     describe('transfers', () => {

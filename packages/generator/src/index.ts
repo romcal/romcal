@@ -40,7 +40,7 @@ export * from './models/calendar-def';
 export * from './models/config';
 export * from './models/cycles-metadata';
 export * from './models/liturgical-day';
-export * from './models/liturgical-day-config';
+export { LiturgicalDayConfig } from './models/liturgical-day-config';
 export * from './models/liturgical-day-def';
 export * from './proper-of-time/proper-of-time';
 export * from './types/bundle';

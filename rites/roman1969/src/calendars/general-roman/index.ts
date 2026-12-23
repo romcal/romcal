@@ -286,8 +286,8 @@ export class GeneralRoman extends CalendarDef {
     },
 
     // src: mr_la_2008_ed3
-    // On a Sunday of Lent, St Joseph is transferred to the following Monday (UNLY no. 5). In Holy Week, it is
-    // anticipated to the Saturday before Palm Sunday, as the Congregation for Divine Worship ruled for 2008
+    // On a Sunday of Lent, St Joseph is transferred to the following Monday (UNLY no. 5). In Holy Week, the
+    // first candidate is the Saturday before Palm Sunday, as the Congregation for Divine Worship ruled for 2008
     // (Notitiae 42 (2008), as relayed by the Liturgy Office of England and Wales:
     // https://www.liturgyoffice.org/Calendar/Info/Ordo2008.pdf).
     joseph_spouse_of_mary: {

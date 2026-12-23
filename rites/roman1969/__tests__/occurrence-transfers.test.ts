@@ -1,3 +1,4 @@
+import { England_En } from '@dist/rite-roman1969/bundles/england';
 import { OccurrenceInput, OccurrenceOutcome, Rite, registerRite } from '@internal/generator';
 import {
   LiturgicalCalendar,
@@ -58,6 +59,17 @@ const riteTransferring = (id: string, from: string, to: string): Rite<Roman1969V
 describe('Occurrence transfers', () => {
   afterEach(() => {
     registerRite(Roman1969Rite);
+  });
+
+  test('a later transfer keeps the origin without reapplying the initial date exception', async () => {
+    // The exception proposes 25 April. Send George on to another feast by a separate ruling.
+    const id = 'george_of_lydda_martyr';
+    registerRite(riteTransferring(id, '2022-04-25', '2022-05-03'));
+    const calendar = await new Romcal({ localizedCalendar: England_En }).generateCalendar(2022);
+
+    expect(calendar['2022-04-25'][0].id).toBe('mark_evangelist');
+    expect(calendar['2022-05-03'][0].id).toBe(id);
+    expect(calendar['2022-05-03'][0].transfer).toStrictEqual({ from: '2022-04-23' });
   });
 
   test('a transferred solemnity takes part in the resolution of its destination', async () => {
@@ -148,6 +160,19 @@ describe('Occurrence transfers', () => {
     expect(joseph?.colors).toEqual([Romcal.Colors.White]);
     expect(joseph?.isHolyDayOfObligation).toBe(true);
     expect(joseph?.weekday).toBeUndefined();
+  });
+
+  test('a transferred memorial loses its optional status when a solemnity arrives later', async () => {
+    const target = '2024-03-08';
+    const memorial = 'perpetua_of_carthage_and_felicity_of_carthage_martyrs';
+    const first = riteTransferring(memorial, '2024-03-07', target);
+    const second = riteTransferring('joseph_spouse_of_mary', '2024-03-19', target);
+    const resolveOccurrences: Policy = (input) =>
+      (input.date === '2024-03-19' ? second : first).rubrics.resolveOccurrences(input);
+    registerRite({ ...Roman1969Rite, rubrics: { ...Unly1969Rubrics, resolveOccurrences } });
+
+    const calendar = await new Romcal().generateCalendar(2024);
+    expect(calendar[target].map((d) => d.id)).toEqual(['joseph_spouse_of_mary']);
   });
 
   test('a memorial transferred onto a privileged weekday drops its colors', async () => {

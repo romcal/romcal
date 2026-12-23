@@ -6,15 +6,9 @@ import { Mexico_En } from '@dist/rite-roman1969/bundles/mexico';
 import { Poland_En } from '@dist/rite-roman1969/bundles/poland';
 import { Romcal } from '@src/rite-roman1969';
 
-import { type Bundle, datesOf, generate, idsOn } from './helpers/calendar';
+import { datesOf, generate, idsOn, withInputs } from './helpers/calendar';
 
 const { Precedences, Ranks } = Romcal;
-
-/**
- * Create a calendar from an existing one, with additional liturgical days.
- */
-const withInputs = (bundle: Bundle, inputs: Record<string, unknown[]>): Bundle =>
-  ({ ...bundle, inputs: { ...bundle.inputs, ...inputs } }) as Bundle;
 
 const solemnity = (month: number, date: number, extra: Record<string, unknown> = {}): unknown[] => [
   { dateDef: { month, date }, precedence: Precedences.GeneralSolemnity_3, ...extra },

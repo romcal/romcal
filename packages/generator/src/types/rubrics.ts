@@ -1,7 +1,7 @@
 import { LiturgicalDay } from '../models/liturgical-day';
 
 import { DatesProvider } from './dates';
-import { LiturgicalDayTransfer } from './liturgical-day';
+import { DateDefException, LiturgicalDayTransfer } from './liturgical-day';
 import { LiturgicalSources } from './liturgical-source';
 import { Vocabulary } from './vocabulary';
 
@@ -70,6 +70,13 @@ export interface SeasonRules<V extends Vocabulary = Vocabulary> {
 export interface OccurrenceInput<V extends Vocabulary = Vocabulary> {
   readonly date: string;
   readonly days: readonly LiturgicalDay<V>[];
+}
+
+/** Additional information available only while generating a calendar. */
+export interface CalendarOccurrenceInput<V extends Vocabulary = Vocabulary> extends OccurrenceInput<V> {
+  /** The last matching exception that moved this occurrence to its initial date. */
+  readonly exceptionOf: (day: LiturgicalDay<V>) => DateDefException | undefined;
+
   /**
    * The celebration that holds another date, or `undefined` if the date is outside
    * the generated range or the rite kept no celebration there.
@@ -127,7 +134,7 @@ export interface OccurrenceOutcome<V extends Vocabulary = Vocabulary> {
  * express. A rite supplies this object; the engine asks it.
  *
  * Everything here is data or a pure function of the days on one date and, through
- * `OccurrenceInput.dayOn`, of what the other dates hold. A day that must move to another date
+ * `CalendarOccurrenceInput.dayOn`, of what the other dates hold. A day that must move to another date
  * (1962's forward transfer, 1969's closest free date) is expressed by the outcome a
  * policy returns, not by reaching into the calendar.
  *
@@ -173,10 +180,9 @@ export interface Rubrics<V extends Vocabulary = Vocabulary> {
    * still comes first. When false, a day allowing similar rank items is sorted first whatever its
    * precedence, as the engine did before this option existed.
    *
-   * Required, like the table of precedences it qualifies: each revision states it. 1969 (UNLY nos. 59 and 60)
-   * and 1962 (Rubricae 1960, §91) both set it to true.
+   * Defaults to false for existing rites. Both 1969 (UNLY nos. 59 and 60) and 1962 (Rubricae 1960, §91) set it to true.
    */
-  readonly precedenceFirst: boolean;
+  readonly precedenceFirst?: boolean;
 
   /**
    * With `precedenceFirst`, the ranks whose days can allow similar rank items: between two days of the same one of

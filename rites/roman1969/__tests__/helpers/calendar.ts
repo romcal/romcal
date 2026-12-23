@@ -5,6 +5,12 @@ export type Bundle = typeof GeneralRoman_En;
 
 const { addDays, getUtcDate, isSameDate, subtractsDays } = Romcal;
 
+/**
+ * Create a calendar from an existing one, with additional liturgical days.
+ */
+export const withInputs = (bundle: Bundle, inputs: Record<string, unknown[]>): Bundle =>
+  ({ ...bundle, inputs: { ...bundle.inputs, ...inputs } }) as Bundle;
+
 type Calendar = Record<string, LiturgicalDay[]>;
 
 // The calendars already generated, by localised calendar and year: the tests only read them.

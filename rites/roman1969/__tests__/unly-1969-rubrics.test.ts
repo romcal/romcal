@@ -1,5 +1,5 @@
-import { PatronTitle } from '@internal/generator';
-import { LiturgicalDay, Romcal } from '@src/rite-roman1969';
+import { CalendarOccurrenceInput, PatronTitle } from '@internal/generator';
+import { LiturgicalDay, Period, Romcal } from '@src/rite-roman1969';
 
 import { Unly1969Rubrics } from '../src/rubrics';
 import { Roman1969Vocabulary } from '../src/vocabulary';
@@ -9,7 +9,7 @@ const { Precedences, Ranks } = Romcal;
 const day = (
   partial: Pick<LiturgicalDay, 'id' | 'date' | 'precedence' | 'rank'> &
     Partial<
-      Pick<LiturgicalDay, 'periods' | 'isOptional' | 'allowSimilarRankItems' | 'titles' | 'dateDef' | 'dateExceptions'>
+      Pick<LiturgicalDay, 'periods' | 'isOptional' | 'allowSimilarRankItems' | 'titles' | 'dateDef' | 'dateExceptions' | 'transfer'>
     >
 ): LiturgicalDay =>
   ({
@@ -50,12 +50,26 @@ describe('Unly1969Rubrics', () => {
     const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
       date: '2020-03-02',
       days: [privilegedWeekday, memorial],
-      dayOn: () => undefined,
     });
 
     expect(onDate.map((d) => d.id)).toEqual(['lent_1_monday', 'some_memorial']);
     expect(onDate[1].isOptional).toBe(true);
     expect(transfers).toEqual([]);
+  });
+
+  test('a direct call does not turn a memorial into an optional in Holy Week', () => {
+    const date = '2024-03-25';
+    const weekday = day({
+      id: 'monday',
+      date,
+      precedence: Precedences.PrivilegedWeekday_9,
+      rank: Ranks.Weekday,
+      periods: [Period.HolyWeek],
+    });
+    const memorial = day({ id: 'memorial', date, precedence: Precedences.GeneralMemorial_10, rank: Ranks.Memorial });
+
+    expect(Unly1969Rubrics.resolveOccurrences({ date, days: [weekday, memorial] }).onDate).toEqual([weekday]);
+    expect(memorial.isOptional).toBe(false);
   });
 
   test('resolveOccurrences keeps an optional day of higher precedence than the default liturgical day', () => {
@@ -77,7 +91,6 @@ describe('Unly1969Rubrics', () => {
     const { onDate } = Unly1969Rubrics.resolveOccurrences({
       date: '2026-10-25',
       days: [sunday, optionalSolemnity],
-      dayOn: () => undefined,
     });
 
     expect(onDate.map((d) => d.id)).toEqual(['ordinary_time_30_sunday', 'dedication_of_consecrated_churches']);
@@ -101,7 +114,6 @@ describe('Unly1969Rubrics', () => {
     const { onDate } = Unly1969Rubrics.resolveOccurrences({
       date: '2024-02-11',
       days: [sunday, optionalMemorial],
-      dayOn: () => undefined,
     });
 
     expect(onDate.map((d) => d.id)).toEqual(['ordinary_time_6_sunday', 'sunday_after_lunar_new_years_day']);
@@ -118,13 +130,12 @@ describe('Unly1969Rubrics', () => {
           rank: Ranks.Weekday,
         }),
       ],
-      dayOn: () => undefined,
     });
     expect(transfers).toEqual([]);
   });
 
   test('resolveOccurrences keeps nothing on a date with no day', () => {
-    expect(Unly1969Rubrics.resolveOccurrences({ date: '2020-06-01', days: [], dayOn: () => undefined })).toEqual({
+    expect(Unly1969Rubrics.resolveOccurrences({ date: '2020-06-01', days: [] })).toEqual({
       onDate: [],
       transfers: [],
     });
@@ -139,12 +150,21 @@ describe('Unly1969Rubrics', () => {
     });
 
     expect(
-      Unly1969Rubrics.resolveOccurrences({ date: '2020-04-09', days: [thursday], dayOn: () => undefined }).onDate
+      Unly1969Rubrics.resolveOccurrences({ date: '2020-04-09', days: [thursday] }).onDate
     ).toEqual([thursday]);
   });
 
+  // Exercise the same entry point with the additional context supplied by Calendar.
+  type Input = CalendarOccurrenceInput<Roman1969Vocabulary>;
+  const resolve = ({ days, date, dayOn, exceptionOf = () => undefined }: Omit<Input, 'exceptionOf'> & {
+    exceptionOf?: Input['exceptionOf'];
+  }) => {
+    const input: Input = { date, days, dayOn, exceptionOf };
+    return Unly1969Rubrics.resolveOccurrences(input);
+  };
+
   describe('UNLY #60: impeded solemnities', () => {
-    const date = '2020-04-22';
+    const date = '2024-04-22';
     const weekday = day({ id: 'weekday', date, precedence: Precedences.Weekday_13, rank: Ranks.Weekday });
     const octaveDay = day({ id: 'octave', date, precedence: Precedences.WeekdayOfEasterOctave_2, rank: Ranks.Weekday });
     const solemnity = (id: string, precedence: string = Precedences.GeneralSolemnity_3): LiturgicalDay =>
@@ -159,9 +179,17 @@ describe('Unly1969Rubrics', () => {
         };
     const free = around({});
 
+    test('a direct call without calendar context resolves only the supplied date', () => {
+      const impeded = solemnity('impeded');
+      expect(Unly1969Rubrics.resolveOccurrences({ date, days: [octaveDay, impeded] })).toEqual({
+        onDate: [octaveDay],
+        transfers: [],
+      });
+    });
+
     test('a solemnity impeded by a day of nos. 1-8 is transferred to the closest day and omitted here', () => {
       const impeded = solemnity('impeded');
-      const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { onDate, transfers } = resolve({
         date,
         days: [octaveDay, impeded],
         dayOn: free,
@@ -169,179 +197,176 @@ describe('Unly1969Rubrics', () => {
 
       expect(onDate).toEqual([octaveDay]);
       expect(transfers).toEqual([
-        { date: '2020-04-23', day: impeded, candidateDates: ['2020-04-21', '2020-04-23'] },
+        { date: '2024-04-23', day: impeded, candidateDates: ['2024-04-21', '2024-04-23'] },
       ]);
     });
 
     describe('a solemnity that a date exception moved onto the date', () => {
-      // St George in England: 23 April moved to the Monday after Divine Mercy Sunday (here 22 April).
-      const george = (extra: Record<string, unknown> = {}): LiturgicalDay =>
+      const movedSolemnity = (extra: Record<string, unknown> = {}): LiturgicalDay =>
         day({
-          id: 'george',
-          date,
-          dateDef: { month: 4, date: 23 },
-          dateExceptions: [{}],
-          precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
-          rank: Ranks.Solemnity,
+          ...solemnity('moved', Precedences.ProperSolemnity_PrincipalPatron_4a),
+          dateDef: { month: 4, date: 21 },
+          dateExceptions: [{ ifIsDayOfWeek: 0, setDate: { addDay: 1 } }],
+          transfer: { from: '2024-04-21' },
           ...extra,
-        } as Parameters<typeof day>[0]);
+        });
+      const exceptionOf = (item: LiturgicalDay) => item.dateExceptions[0];
       const feast = day({ id: 'feast', date, precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
-
-      test('goes to the next available day when the date holds a feast', () => {
-        const moved = george();
-        const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({ date, days: [moved, feast], dayOn: free });
-
-        expect(onDate).toEqual([feast]);
-        expect(transfers).toEqual([{ date: '2020-04-23', day: moved }]);
+      const sundayOfEaster = day({
+        id: 'easter_time_4_sunday',
+        date: '2024-04-21',
+        precedence: Precedences.PrivilegedSunday_2,
+        rank: Ranks.Sunday,
       });
 
-      test('only searches forward when a feast holds the date', () => {
-        const moved = george();
-        const { transfers } = Unly1969Rubrics.resolveOccurrences({
+      test('a Sunday transfer skips the feast on Monday', () => {
+        const moved = movedSolemnity();
+        const { onDate, transfers } = resolve({
+          exceptionOf,
           date,
           days: [moved, feast],
-          dayOn: around({ 1: octaveDay, [-1]: weekday }),
+          dayOn: around({ [-1]: sundayOfEaster }),
         });
 
-        expect(transfers?.[0].date).toBe('2020-04-24');
+        expect(onDate).toEqual([feast]);
+        expect(transfers).toEqual([{ date: '2024-04-23', day: moved }]);
       });
 
-      test('is omitted when no day after the date is available', () => {
-        const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      test('a Sunday transfer still searches forward when Saturday is closer', () => {
+        const moved = movedSolemnity();
+        const { transfers } = resolve({
+          exceptionOf,
           date,
-          days: [george(), feast],
-          dayOn: (other) => (other > date ? undefined : weekday),
+          days: [moved, feast],
+          dayOn: around({ [-1]: sundayOfEaster, 1: feast, 2: feast }),
+        });
+
+        expect(transfers).toEqual([{ date: '2024-04-25', day: moved }]);
+      });
+
+      test('is omitted when no day after the Monday is available', () => {
+        const { onDate, transfers } = resolve({
+          exceptionOf,
+          date,
+          days: [movedSolemnity(), feast],
+          dayOn: around({ [-1]: sundayOfEaster }, -5, 0),
         });
 
         expect(onDate).toEqual([feast]);
         expect(transfers).toEqual([]);
       });
 
-      test('is kept over a Sunday, which a solemnity can replace', () => {
-        const sunday = day({ id: 'sunday', date, precedence: Precedences.UnprivilegedSunday_6, rank: Ranks.Sunday });
-        const moved = george();
-
-        expect(Unly1969Rubrics.resolveOccurrences({ date, days: [moved, sunday], dayOn: free }).onDate[0]).toBe(moved);
+      const assigned = (extra: Record<string, unknown> = {}) => movedSolemnity({
+        dateDef: { month: 4, date: 18 },
+        transfer: { from: '2024-04-18' },
+        dateExceptions: [{ ifIsDayOfWeek: 4, setDate: { month: 4, date: 22 } }],
+        ...extra,
       });
 
-      test('is kept over a solemnity of a lower precedence (St Joseph over St Patrick in Ireland)', () => {
-        const lower = day({
-          id: 'lower',
-          date,
-          precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
-          rank: Ranks.Solemnity,
-        });
-        const moved = george({ precedence: Precedences.GeneralSolemnity_3 });
+      test('an assigned solemnity keeps its normal precedence over a feast', () => {
+        const moved = assigned();
+        const { onDate, transfers } = resolve({ exceptionOf, date, days: [moved, feast], dayOn: free });
+        expect(onDate).toEqual([moved]);
+        expect(transfers).toEqual([]);
+      });
 
-        expect(Unly1969Rubrics.resolveOccurrences({ date, days: [moved, lower], dayOn: free }).onDate[0]).toBe(moved);
-
-        const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      test('an assigned solemnity takes precedence over a lower solemnity', () => {
+        const lower = solemnity('lower', Precedences.ProperSolemnity_PrincipalPatron_4a);
+        const moved = assigned({ precedence: Precedences.GeneralSolemnity_3 });
+        const { onDate, transfers } = resolve({
+          exceptionOf,
           date,
           days: [moved, lower, feast],
-          dayOn: around({ [-1]: solemnity('other') }),
+          dayOn: around({ [-1]: sundayOfEaster }),
         });
         expect(onDate).toEqual([moved]);
-        expect(transfers).toEqual([{ date: '2020-04-23', day: lower }]);
+        expect(transfers).toEqual([{ date: '2024-04-23', day: lower }]);
       });
 
-      test('can move back when a higher solemnity holds the date even if a feast also falls on it', () => {
+      test('an assigned solemnity impeded again can move back to the closest free day', () => {
         const fixed = solemnity('fixed');
-        const moved = george();
-        const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+        const moved = assigned();
+        const { onDate, transfers } = resolve({
+          exceptionOf,
           date,
           days: [fixed, moved, feast],
-          dayOn: around({ 1: solemnity('other') }),
+          dayOn: around({ [-1]: sundayOfEaster, 1: solemnity('other'), 2: feast }),
         });
 
         expect(onDate).toEqual([fixed]);
-        expect(transfers).toEqual([{ date: '2020-04-21', day: moved }]);
+        expect(transfers).toEqual([{ date: '2024-04-20', day: moved }]);
       });
 
-      test('is kept over a day that a date exception moved there too', () => {
-        const another = george({ id: 'another', precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
-        const moved = george();
+      test('an assigned feast blocks a proposed transfer but yields to an assigned solemnity', () => {
+        const assignedFeast = assigned({ id: 'another', precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
+        const candidate = movedSolemnity();
+        const dayOn = around({ [-1]: sundayOfEaster });
+        const { onDate, transfers } = resolve({
+          exceptionOf,
+          date,
+          days: [candidate, assignedFeast],
+          dayOn,
+        });
+        expect(onDate).toEqual([assignedFeast]);
+        expect(transfers).toEqual([{ date: '2024-04-23', day: candidate }]);
 
-        expect(Unly1969Rubrics.resolveOccurrences({ date, days: [moved, another], dayOn: free }).onDate[0]).toBe(moved);
-      });
-
-      test('still yields to a fixed feast when another feast was moved to the same date', () => {
-        const moved = george();
-        const another = george({ id: 'another', precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
-        const { transfers } = Unly1969Rubrics.resolveOccurrences({ date, days: [moved, another, feast], dayOn: free });
-
-        expect(transfers).toEqual([{ date: '2020-04-23', day: moved }]);
-      });
-
-      test('is kept on its own date, where no exception moved it', () => {
-        const unmoved = george({ date: '2020-04-23', id: 'unmoved' });
-        const holder = day({ id: 'holder', date: '2020-04-23', precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
-
-        expect(
-          Unly1969Rubrics.resolveOccurrences({ date: '2020-04-23', days: [unmoved, holder], dayOn: free }).onDate[0]
-        ).toBe(unmoved);
-      });
-
-      test.each([
-        ['has no exception', { dateExceptions: [] }],
-        ['is defined by a function of the year, not by a month and a date', { dateDef: { dateFn: 'palmSunday' } }],
-      ])('is kept where the day %s', (_name, extra) => {
-        const kept = george(extra);
-
-        expect(Unly1969Rubrics.resolveOccurrences({ date, days: [kept, feast], dayOn: free }).onDate[0]).toBe(kept);
+        const fixed = assigned();
+        const resolved = resolve({ exceptionOf, date, days: [fixed, assignedFeast], dayOn });
+        expect(resolved.onDate).toEqual([fixed]);
       });
     });
 
     test('the following day is preferred to the previous one at the same distance', () => {
       const impeded = solemnity('impeded');
-      const { transfers } = Unly1969Rubrics.resolveOccurrences({ date, days: [octaveDay, impeded], dayOn: free });
+      const { transfers } = resolve({ date, days: [octaveDay, impeded], dayOn: free });
 
-      expect(transfers?.[0].date).toBe('2020-04-23');
+      expect(transfers?.[0].date).toBe('2024-04-23');
     });
 
     test('an earlier day is chosen when it is closer', () => {
       const impeded = solemnity('impeded');
       const busy = octaveDay;
-      const { transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { transfers } = resolve({
         date,
         days: [octaveDay, impeded],
         dayOn: around({ 1: busy }),
       });
 
-      expect(transfers).toEqual([{ date: '2020-04-21', day: impeded }]);
+      expect(transfers).toEqual([{ date: '2024-04-21', day: impeded }]);
     });
 
     test('a day listed in nos. 1-8 is not available, whether it is a solemnity or a feast', () => {
       const impeded = solemnity('impeded');
       const feast = day({ id: 'feast', date, precedence: Precedences.GeneralFeast_7, rank: Ranks.Feast });
-      const { transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { transfers } = resolve({
         date,
         days: [octaveDay, impeded],
         dayOn: around({ 1: solemnity('other'), [-1]: feast, 2: weekday }),
       });
 
       expect(transfers).toEqual([
-        { date: '2020-04-24', day: impeded, candidateDates: ['2020-04-20', '2020-04-24'] },
+        { date: '2024-04-24', day: impeded, candidateDates: ['2024-04-20', '2024-04-24'] },
       ]);
     });
 
     test('several impeded solemnities are transferred to different days', () => {
       const first = solemnity('first');
       const second = solemnity('second');
-      const { transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { transfers } = resolve({
         date,
         days: [octaveDay, first, second],
         dayOn: free,
       });
 
       expect(transfers).toEqual([
-        { date: '2020-04-23', day: first, candidateDates: ['2020-04-21', '2020-04-23'] },
-        { date: '2020-04-21', day: second },
+        { date: '2024-04-23', day: first, candidateDates: ['2024-04-21', '2024-04-23'] },
+        { date: '2024-04-21', day: second },
       ]);
     });
 
     test('a solemnity is omitted when no day of the year is available', () => {
       const impeded = solemnity('impeded');
-      const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { onDate, transfers } = resolve({
         date,
         days: [octaveDay, impeded],
         dayOn: around({ 1: octaveDay, [-1]: octaveDay }, -1, 1),
@@ -353,14 +378,14 @@ describe('Unly1969Rubrics', () => {
 
     test('an optional solemnity is not transferred', () => {
       const optional = { ...solemnity('optional'), isOptional: true } as LiturgicalDay;
-      const { transfers } = Unly1969Rubrics.resolveOccurrences({ date, days: [octaveDay, optional], dayOn: free });
+      const { transfers } = resolve({ date, days: [octaveDay, optional], dayOn: free });
 
       expect(transfers).toEqual([]);
     });
 
     test('a transferred solemnity wins on its new day, the other days being omitted', () => {
       const transferred = solemnity('transferred');
-      const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { onDate, transfers } = resolve({
         date,
         days: [transferred, weekday],
         dayOn: free,
@@ -372,7 +397,7 @@ describe('Unly1969Rubrics', () => {
 
     test('the transfer crosses the end of a month and of a year', () => {
       const impeded = solemnity('impeded');
-      const { transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { transfers } = resolve({
         date: '2020-12-31',
         days: [{ ...octaveDay, date: '2020-12-31' } as LiturgicalDay, impeded],
         dayOn: (other) => (other === '2021-01-01' ? weekday : undefined),
@@ -404,7 +429,7 @@ describe('Unly1969Rubrics', () => {
 
     test('the Sacred Heart is celebrated and the Nativity of St John the Baptist is anticipated to the day before', () => {
       const nativity = baptist();
-      const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { onDate, transfers } = resolve({
         date,
         days: [sacredHeart, nativity, other],
         dayOn,
@@ -423,7 +448,7 @@ describe('Unly1969Rubrics', () => {
       ],
     ])('where St John the Baptist is a patron (%s), he is celebrated and the Sacred Heart is anticipated', (_n, extra) => {
       const nativity = baptist(extra as Partial<LiturgicalDay>);
-      const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({
+      const { onDate, transfers } = resolve({
         date,
         days: [nativity, sacredHeart, other],
         dayOn,
@@ -434,7 +459,7 @@ describe('Unly1969Rubrics', () => {
     });
 
     test('is not applied when only one of the two celebrations is on the date', () => {
-      const { onDate, transfers } = Unly1969Rubrics.resolveOccurrences({ date, days: [baptist(), other], dayOn });
+      const { onDate, transfers } = resolve({ date, days: [baptist(), other], dayOn });
 
       expect(onDate.map((d) => d.id)).toEqual(['nativity_of_john_the_baptist']);
       expect(transfers).toEqual([]);
@@ -461,7 +486,6 @@ describe('Unly1969Rubrics', () => {
     const { onDate } = Unly1969Rubrics.resolveOccurrences({
       date: '2020-06-02',
       days: [weekday, optionalWeekday],
-      dayOn: () => undefined,
     });
 
     expect(onDate.map((d) => d.id)).toEqual(['weekday_a', 'weekday_b']);

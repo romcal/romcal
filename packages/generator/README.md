@@ -47,9 +47,8 @@ days that lose, is the rite's `Rubrics` object:
   two days by their position in it;
 - `precedenceFirst` says how that list is read. When true (1969 and 1962), two days of
   different ranks are compared by precedence, and a day allowing similar rank items comes
-  first only against a day of the same rank listed in `similarRankItemRanks`. When false,
-  a day allowing similar rank items comes first whatever its precedence, as the engine
-  did before the option existed;
+  first only against a day of the same rank listed in `similarRankItemRanks`. When false
+  or omitted, a day allowing similar rank items comes first whatever its precedence;
 - `similarRankItemRanks` (optional, none by default) lists the ranks whose days can allow
   similar rank items: the memorials of 1969. For any other rank the flag has no effect,
   because it would make the order circular (a proper feast, flagged, before a feast of the
@@ -58,7 +57,13 @@ days that lose, is the rite's `Rubrics` object:
   days kept on it (`onDate`, winner first) and the days it moves to other dates
   (`transfers`).
 
-To find a transfer destination, `resolveOccurrences` uses `dayOn` to look up the first
+Calling `Unly1969Rubrics.resolveOccurrences({ date, days })` directly resolves only that date.
+During calendar generation, the engine also supplies two internal lookups. `exceptionOf(day)`
+returns the date exception that moved the initial occurrence. A later transfer keeps
+`transfer.from` and no longer carries that exception. A wrapper that delegates to the
+rite should forward the original input or use `{ ...input, days }` to keep this context.
+
+To find a transfer destination, `dayOn` looks up the first
 day kept on a resolved date or the first day in precedence order on an unresolved date.
 When resolving a date again, `dayOn` ignores its previous outgoing transfers. If one
 of them held the destination, it returns the first remaining day in precedence order,

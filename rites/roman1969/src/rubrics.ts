@@ -1,4 +1,5 @@
 import {
+  CalendarOccurrenceInput,
   Dates,
   PATRON_TITLES,
   PatronTitle,
@@ -138,14 +139,51 @@ const isSundayTransferringToMonday = (day: LiturgicalDay<Roman1969Vocabulary>): 
   day.precedence === Precedences.PrivilegedSunday_2 &&
   day.id !== 'palm_sunday_of_the_passion_of_the_lord';
 
+type TransferSearch = { from: string; direction: 'nearest' | 'preceding' | 'following' };
+
 /**
- * Whether a date exception of a day moved it away from the date of its definition (month and date), as for St George
- * in England, which goes to the Monday after Divine Mercy Sunday when 23 April is in Holy Week or the Octave of Easter.
+ * An exception can propose a transfer to the first eligible day. If it assigns a
+ * date outright, the celebration competes there by normal precedence instead.
  */
-const isMovedByDateException = (day: LiturgicalDay<Roman1969Vocabulary>): boolean => {
-  const { date, month } = day.dateDef;
-  if (day.dateExceptions.length === 0 || typeof month !== 'number' || typeof date !== 'number') return false;
-  return day.date.slice(5, 10) !== `${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+const searchIfBlocked = (
+  day: LiturgicalDay<Roman1969Vocabulary>,
+  context: CalendarOccurrenceInput<Roman1969Vocabulary>
+): TransferSearch | undefined => {
+  if (!day.transfer || day.rank !== Ranks.Solemnity || day.isOptional) return;
+  const exception = context.exceptionOf(day);
+  if (!exception) return;
+  const { setDate } = exception;
+  const { from } = day.transfer;
+  const origin = context.dayOn(from);
+  if (!origin) return;
+
+  // A relative Sunday offset proposes Monday. A fixed date that happens to be
+  // the same Monday still takes its normal precedence.
+  if (exception.ifIsDayOfWeek === 0 && setDate.addDay === 1 && !setDate.dateFn && !setDate.month) {
+    if (isSundayTransferringToMonday(origin)) return { from: day.date, direction: 'following' };
+    // Pentecost, for instance, is a solemnity. Measure distance from the original Sunday (no. 60).
+    if (origin.rank === Ranks.Solemnity && precedenceIndex(origin.precedence) < precedenceIndex(day.precedence)) {
+      return { from, direction: 'nearest' };
+    }
+  }
+
+  if (!origin.periods.includes(Period.HolyWeek) && !origin.periods.includes(Period.EasterOctave)) return;
+
+  // St Joseph takes the first available date before Palm Sunday.
+  // https://www.liturgyoffice.org.uk/Calendar/Sunday/OT2Solemnities.shtml
+  if (day.id === 'joseph_spouse_of_mary' && setDate.dateFn === 'palmSunday' && setDate.subtractDay === 1) {
+    return { from: day.date, direction: 'preceding' };
+  }
+
+  // The Monday after the Octave is a candidate, e.g. for the patrons of England and Poland.
+  // UNLY no. 60 assigns the Annunciation to that Monday outright.
+  if (
+    day.id !== 'annunciation_of_the_lord' &&
+    setDate.dateFn === 'divineMercySunday' &&
+    setDate.addDay === 1
+  ) {
+    return { from: day.date, direction: 'following' };
+  }
 };
 
 /**
@@ -163,25 +201,23 @@ const isMovedByDateException = (day: LiturgicalDay<Roman1969Vocabulary>): boolea
  * 14 February 1969,
  * https://www.vatican.va/content/paul-vi/en/motu_proprio/documents/hf_p-vi_motu-proprio_19690214_mysterii-paschalis.html
  *
- * @param date The date of the impeded solemnity
+ * @param search Starting date and permitted direction of the search
  * @param dayOn The celebration that holds a date
  * @param taken The dates already chosen for another transferred solemnity
- * @param afterOnly Search the days after the date only (UNLY no. 5)
  */
 const closestAvailableDate = (
-  date: string,
-  dayOn: OccurrenceInput<Roman1969Vocabulary>['dayOn'],
-  taken: ReadonlySet<string>,
-  afterOnly: boolean
+  { from, direction }: TransferSearch,
+  dayOn: CalendarOccurrenceInput<Roman1969Vocabulary>['dayOn'],
+  taken: ReadonlySet<string>
 ): Pick<OccurrenceTransfer<Roman1969Vocabulary>, 'date' | 'candidateDates'> | undefined => {
   for (let distance = 1; ; distance += 1) {
-    const sides = afterOnly ? [distance] : [distance, -distance];
-    const candidates = sides.map((side) => shiftDate(date, side)).map((candidate) => ({
+    const sides = direction === 'nearest' ? [distance, -distance] : [direction === 'preceding' ? -distance : distance];
+    const candidates = sides.map((side) => shiftDate(from, side)).map((candidate) => ({
       date: candidate,
       day: dayOn(candidate),
     }));
 
-    // Both sides are outside of the year: no day is available.
+    // The search has reached the edge of the generated year in every permitted direction.
     if (candidates.every(({ day }) => day === undefined)) return undefined;
 
     const available = candidates.filter(
@@ -347,27 +383,34 @@ const keepOverSunday = (
  * Losers are omitted or kept as optionals on the same date, except the solemnities, which
  * are transferred to the closest available day (UNLY #60).
  */
-const resolveOccurrences = ({
-  date,
-  days,
-  dayOn,
-}: OccurrenceInput<Roman1969Vocabulary>): OccurrenceOutcome<Roman1969Vocabulary> => {
-  // A ruling of the Holy See comes first. This also copies the list, so Holy Thursday's shift
-  // does not mutate the calendar's sorted list.
-  const settled = settleCoincidences(date, days);
-  // An indult can keep a solemnity on a Sunday that would impede it; the Sunday is then omitted.
-  let dates = keepOverSunday(settled.days);
+const resolveOccurrences = (
+  input: OccurrenceInput<Roman1969Vocabulary> | CalendarOccurrenceInput<Roman1969Vocabulary>
+): OccurrenceOutcome<Roman1969Vocabulary> => {
+  // A standalone call resolves only the days supplied by the caller.
+  const context = 'dayOn' in input && 'exceptionOf' in input ? input : undefined;
+  const { date, days } = input;
+  const settled: ReturnType<typeof settleCoincidences> = context
+    ? settleCoincidences(date, days)
+    : { days: [...days], transfers: [] };
   const { transfers } = settled;
+  let dates = context ? keepOverSunday(settled.days) : settled.days;
 
-  // A feast blocks a date exception only if it would otherwise be celebrated that day
-  // (St George in England, Liturgy Office 2019 and Ordo 2022). Ignore optional celebrations
-  // and other arrivals, keeping the order established above.
-  const holder = dates.find((day) => !day.isOptional && !isMovedByDateException(day));
-  const yielding =
-    holder?.rank === Ranks.Feast
-      ? dates.filter((day) => day.rank === Ranks.Solemnity && !day.isOptional && isMovedByDateException(day))
-      : [];
-  if (yielding.length) dates = dates.filter((day) => !yielding.includes(day));
+  // Check a proposed destination against the celebration already entitled to it (UNLY no. 60).
+  // An incoming candidate must not displace even a lower feast or an equal solemnity.
+  const candidates = new Map<LiturgicalDay<Roman1969Vocabulary>, TransferSearch>();
+  if (
+    context && dates[1] && !dates[1].isOptional &&
+    precedenceIndex(dates[1].precedence) <= LAST_PRECEDENCE_OF_NOS_1_TO_8
+  ) {
+    for (const day of dates) {
+      const search = searchIfBlocked(day, context);
+      if (search) candidates.set(day, search);
+    }
+    const holder = dates.find((day) => !day.isOptional && !candidates.has(day));
+    if (holder && candidates.has(dates[0]) && precedenceIndex(holder.precedence) <= LAST_PRECEDENCE_OF_NOS_1_TO_8) {
+      dates = [holder, ...dates.filter((day) => day !== holder)];
+    }
+  }
 
   // Exception the Thursday within the Holy Week, this day contain 2 liturgical days, i.e.:
   //
@@ -420,30 +463,25 @@ const resolveOccurrences = ({
   // 14 February 1969, https://www.vatican.va/content/paul-vi/en/motu_proprio/documents/hf_p-vi_motu-proprio_19690214_mysterii-paschalis.html;
   // English text of the current edition: Catholic Bishops' Conference of England and Wales, Liturgy Office,
   // https://www.liturgyoffice.org/Calendar/Info/GNLY.pdf.
-  // Apart from no. 5, the closest day is searched on both sides of the date: a solemnity of Holy Week
-  // goes to the Saturday before Palm Sunday, or to the Monday after the Octave of Easter, whichever is
-  // the closest.
-  const impeded = dates.slice(1).filter((d) => d.rank === Ranks.Solemnity && !d.isOptional);
-  dates = [defaultLiturgicalDay, ...dates.slice(1).filter((d) => !impeded.includes(d))];
+  // Without a specific transfer rule or a Sunday under no. 5, search both sides of the date.
+  if (context) {
+    const impeded = dates.slice(1).filter((d) => d.rank === Ranks.Solemnity && !d.isOptional);
+    dates = [defaultLiturgicalDay, ...dates.slice(1).filter((d) => !impeded.includes(d))];
 
-  const taken = new Set(transfers.map((transfer) => transfer.date));
-  const afterOnly = isSundayTransferringToMonday(defaultLiturgicalDay);
-  impeded.forEach((day) => {
-    const target = closestAvailableDate(date, dayOn, taken, afterOnly);
-    // No day of the generated range is available: the solemnity is omitted from this calendar, as the
-    // generator drops a day transferred outside of its range.
-    if (target === undefined) return;
-    taken.add(target.date);
-    transfers.push({ ...target, day });
-  });
-
-  // UNLY no. 5 and no. 60 give nothing more than the following days: the days before the date are not searched.
-  yielding.forEach((day) => {
-    const target = closestAvailableDate(date, dayOn, taken, true);
-    if (target === undefined) return;
-    taken.add(target.date);
-    transfers.push({ ...target, day });
-  });
+    const taken = new Set(transfers.map((transfer) => transfer.date));
+    // A search from the original Sunday must skip the Monday we are resolving.
+    taken.add(date);
+    const search: TransferSearch = {
+      from: date,
+      direction: isSundayTransferringToMonday(defaultLiturgicalDay) ? 'following' : 'nearest',
+    };
+    impeded.forEach((day) => {
+      const target = closestAvailableDate(candidates.get(day) ?? search, context.dayOn, taken);
+      if (target === undefined) return;
+      taken.add(target.date);
+      transfers.push({ ...target, day });
+    });
+  }
 
   let optionalMemorials: LiturgicalDay<Roman1969Vocabulary>[] = [];
 
@@ -483,8 +521,9 @@ const resolveOccurrences = ({
   //    day, or the Mass of any Saint inscribed in the Martyrology for that day, or a Mass
   //    for Various Needs, or a Votive Mass.
   if (
-    defaultLiturgicalDay.precedence === Precedences.PrivilegedWeekday_9 ||
-    defaultLiturgicalDay.precedence === Precedences.Weekday_13
+    (defaultLiturgicalDay.precedence === Precedences.PrivilegedWeekday_9 ||
+      defaultLiturgicalDay.precedence === Precedences.Weekday_13) &&
+    !defaultLiturgicalDay.periods.includes(Period.HolyWeek)
   ) {
     optionalMemorials = optionalMemorials.concat(
       dates
