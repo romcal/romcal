@@ -19,6 +19,7 @@ import {
   Season,
   SeasonNumbering,
   SeasonNumberingInput,
+  asOptionalOccurrence,
   dateDifference,
 } from '@internal/generator';
 
@@ -241,8 +242,8 @@ const isSolemnityOfAPatron = (day: LiturgicalDay<Roman1969Vocabulary>): boolean 
  * A ruling of the Holy See on the coincidence of two celebrations, which takes the place of the general
  * rule of UNLY #60 (the closest day) for these two celebrations.
  *
- * Add the rulings of the Holy See here, with their source: the celebration on a date is decided by the
- * precedence of the table of liturgical days, except for the rulings listed below.
+ * List rulings that transfer a celebration here. For a change of rank on the same date,
+ * see resolveMemorialCoincidence.
  */
 interface Coincidence {
   /** The document that publishes the ruling. */
@@ -377,6 +378,48 @@ const keepOverSunday = (
   return kept ? [kept, ...others.filter((day) => day !== kept)] : days;
 };
 
+const resolveMemorialCoincidence = (
+  days: LiturgicalDay<Roman1969Vocabulary>[]
+): LiturgicalDay<Roman1969Vocabulary>[] => {
+  if (days[0]?.rank !== Ranks.Memorial || days[0].isOptional) return days;
+
+  const memorials = days.filter((day) => day.rank === Ranks.Memorial && !day.isOptional);
+  if (memorials.length < 2) return days;
+
+  const prevailing = memorials.filter((day) => day.memorialCoincidence === 'prevails');
+  const triggers = memorials.filter((day) => day.memorialCoincidence === 'makeAllOptional');
+  if (!prevailing.length && !triggers.length) return days;
+
+  const others = days.filter((day) => !memorials.includes(day));
+  // Use the identifier only to order equivalent options for display.
+  const byId = (a: LiturgicalDay<Roman1969Vocabulary>, b: LiturgicalDay<Roman1969Vocabulary>): number => {
+    if (a.id === b.id) return 0;
+    return a.id < b.id ? -1 : 1;
+  };
+  let options: LiturgicalDay<Roman1969Vocabulary>[];
+  if (prevailing.length) {
+    // The input order can favour allowSimilarRankItems over the table of precedence.
+    const best = Math.min(...prevailing.map((day) => precedenceIndex(day.precedence)));
+    options = prevailing.filter((day) => precedenceIndex(day.precedence) === best);
+    if (options.length === 1) return [...options, ...others];
+
+    // By convention, only the tied winners become optional.
+    options.sort(byId);
+  } else {
+    // List the memorials that call for the change first.
+    options = [...triggers.sort(byId), ...memorials.filter((day) => !triggers.includes(day))];
+  }
+
+  const weekday = others.find((day) => day.precedence === Precedences.Weekday_13);
+  if (!weekday) throw new Error(`Resolving optional memorials on ${days[0].date} requires the weekday.`);
+
+  return [
+    weekday,
+    ...options.map((day) => asOptionalOccurrence(day, Ranks.OptionalMemorial, Precedences.OptionalMemorial_12)),
+    ...others.filter((day) => day !== weekday),
+  ];
+};
+
 /**
  * Keep / drop when several celebrations land on one date (UNLY nn. 14, 16, 19, 28, 59).
  *
@@ -445,6 +488,7 @@ const resolveOccurrences = (
   // Memorials.
   // If several Optional Memorials are inscribed in the Calendar on the same day, only one may be
   // celebrated, the others being omitted.
+  dates = resolveMemorialCoincidence(dates);
   const defaultLiturgicalDay = dates[0];
   if (!defaultLiturgicalDay) {
     return { onDate: thursdayOfTheLordsSupper ? [thursdayOfTheLordsSupper] : [], transfers };
@@ -537,7 +581,13 @@ const resolveOccurrences = (
               Precedences.OptionalMemorial_12,
             ].some((p) => p === d.precedence) || d.isOptional
         )
-        .map((d) => (d.isOptional = true) && d)
+        .map((d) => {
+          if (d.isOptional) return d;
+          // Standalone callers can supply frozen days or resolve the same input more than once.
+          if (!context) return asOptionalOccurrence(d);
+          d.isOptional = true;
+          return d;
+        })
     );
   }
 
@@ -546,7 +596,7 @@ const resolveOccurrences = (
   // and finally the one that have the same rank type.
   // Note: all sibling items are already sorted by precedence (higher first),
   // so the next items have always the same or a lower precedence type.
-  // e.g. The memorial of the Immaculate heart of Mary, that can falls the same day of another memorial.
+  // For example, Toulouse also allows St Anthony of Padua on the memorial of St Aventin.
   if (defaultLiturgicalDay.allowSimilarRankItems && dates.length > 1) {
     const checkNextItems = (d: LiturgicalDay<Roman1969Vocabulary>): boolean =>
       d.rank === defaultLiturgicalDay.rank &&

@@ -91,6 +91,15 @@ export class France extends CalendarDef {
       commonsDef: Common.None,
     },
 
+    // The French ordos omit St Irenaeus (2025), St Anthony (2026) and St Boniface (2027).
+    // Romcal extrapolates this practice to other coincidences.
+    // https://liturgie.catholique.fr/wp-content/uploads/sites/11/2024/02/Juin-2025.pdf#page=8
+    // https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf#page=54
+    // https://liturgie.catholique.fr/wp-content/uploads/sites/11/2025/11/JUIN-2027.pdf#page=2
+    immaculate_heart_of_mary: {
+      memorialCoincidence: 'prevails',
+    },
+
     // src: mr_fr_2021_ed3
     pothinus_of_lyon_bishop_blandina_of_lyon_virgin_and_companions_martyrs: {
       precedence: Precedences.OptionalMemorial_12,

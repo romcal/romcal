@@ -503,10 +503,13 @@ describe('Testing specific liturgical date functions', () => {
       }
     });
 
-    test('When it occurs on the same day as another memorial, both memorials are output', async () => {
-      const romcal = new Romcal();
-      const ids = (await romcal.generateCalendar(2015))['2015-06-13'].map((d) => d.id);
-      expect(JSON.stringify(ids)).toEqual(JSON.stringify(['immaculate_heart_of_mary', 'anthony_of_padua_priest']));
+    test('On 13 June 2015, the weekday is kept with two optional memorials', async () => {
+      const calendar = await new Romcal().generateCalendar(2015);
+      expect(calendar['2015-06-13'].map((d) => d.id)).toEqual([
+        'ordinary_time_10_saturday',
+        'immaculate_heart_of_mary',
+        'anthony_of_padua_priest',
+      ]);
     });
 
     test('When it occurs on a weekday, only one item is output for this day', async () => {

@@ -600,6 +600,9 @@ export class GeneralRoman extends CalendarDef {
       precedence: Precedences.GeneralMemorial_10,
       // The Monday, after Pentecost Sunday
       dateDef: { dateFn: 'maryMotherOfTheChurch' },
+      // The notification of 24 March 2018 gives Mary priority over a memorial of a saint or blessed.
+      // https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20180324_notificazione-mater-ecclesiae_en.html
+      memorialCoincidence: 'prevails',
       properCycle: ProperCycles.ProperOfTime,
       commonsDef: Common.None,
     },
@@ -609,9 +612,9 @@ export class GeneralRoman extends CalendarDef {
       precedence: Precedences.GeneralMemorial_10,
       // The Saturday, after the Solemnity of the Most Sacred Heart of Jesus
       dateDef: { dateFn: 'immaculateHeartOfMary' },
-      // If this liturgical day and a memorial occur on the same day,
-      // do not replace the latter, but output them both.
-      allowSimilarRankItems: true,
+      // CDW, 8 December 1998, Prot. n. 2671/98/L.
+      // https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20000630_memoria-immaculati-cordis-mariae-virginis_lt.html
+      memorialCoincidence: 'makeAllOptional',
       colors: Colors.White,
       properCycle: ProperCycles.ProperOfTime,
       commonsDef: Common.None,
