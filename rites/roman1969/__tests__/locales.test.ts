@@ -1,5 +1,5 @@
 import { Brazil_PtBr } from '@dist/rite-roman1969/bundles/brazil';
-import { France_Fr } from '@dist/rite-roman1969/bundles/france';
+import { France_Es, France_Fr } from '@dist/rite-roman1969/bundles/france';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_De } from '@dist/rite-roman1969/bundles/germany';
 import { Italy_It } from '@dist/rite-roman1969/bundles/italy';
@@ -13,6 +13,15 @@ describe('Testing localization functionality', () => {
     test('If the locale is set to "fr", romcal should output text in French', async () => {
       const date = await new Romcal({ localizedCalendar: France_Fr }).getOneLiturgicalDay('all_saints');
       expect(date?.name).toBe('Tous les Saints');
+    });
+  });
+
+  describe('Test the Spanish locale', () => {
+    test('The Assumption in the calendar of France has a Spanish name (#1283)', async () => {
+      const date = await new Romcal({ localizedCalendar: France_Es }).generateCalendar(2026);
+      expect(date['2026-08-15'][0].name).toBe(
+        'La Asunción de la Santísima Virgen María, Patrona Principal de Francia'
+      );
     });
   });
 
