@@ -83,11 +83,11 @@ export class CyclesMetadata<V extends Vocabulary = Vocabulary> implements BaseCy
     // of Holy Week (week 2), e.g. Psalm 71 at Evening Prayer of Holy Thursday.
     const weekIndex = (calendar.weekOfSeason % 4) - 1;
     const useChristmasPsalterWeek = Boolean(
-      calendar?.seasons.includes(Season.ChristmasTime) ? new Date(`${year}-12-25T00:00:00.000Z`).getUTCDay() : 0
+      calendar.seasons.includes(Season.ChristmasTime) ? new Date(`${year}-12-25T00:00:00.000Z`).getUTCDay() : 0
     );
     const rotatedPsalterIdx = useChristmasPsalterWeek ? (2 + calendar.weekOfSeason) % 4 : (weekIndex + 4) % 4;
     const isTriduumNotEaster =
-      calendar?.seasons.includes(Season.PaschalTriduum) && !calendar.seasons.includes(Season.EasterTime);
+      calendar.seasons.includes(Season.PaschalTriduum) && !calendar.seasons.includes(Season.EasterTime);
     const psalterWeek = isTriduumNotEaster ? PSALTER_WEEKS[1] : PSALTER_WEEKS[rotatedPsalterIdx];
 
     this.properCycle = properCycle;

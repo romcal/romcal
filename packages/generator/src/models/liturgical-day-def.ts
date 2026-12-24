@@ -10,7 +10,6 @@ import { PartialCyclesDef } from '../types/cycles-metadata';
 import {
   BaseLiturgicalDayDef,
   CalendarMetadata,
-  CompoundTitle,
   DateDef,
   DateDefException,
   FromCalendarId,
@@ -138,9 +137,10 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
     this.dateExceptions = safeWrapArray(input.dateExceptions) ?? (previousDef ? previousDef.dateExceptions : []);
 
+    // `concat` always returns an array, so no fallback is needed after it.
     this.alternativeTransferDateDefs = isLiturgicalDayProperOfTimeInput(input)
       ? []
-      : ([] as FullDateDefinition[]).concat(input.alternativeTransferDateDefs || []) || [];
+      : ([] as FullDateDefinition[]).concat(input.alternativeTransferDateDefs || []);
 
     if (input.precedence) {
       this.precedence = input.precedence;
@@ -332,9 +332,10 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     });
 
     // Combine `titles` from the main date definition, if provided.
-    if (input.titles) {
-      martyrology.forEach((m, i) => {
-        if (input.titles) m.titles = this.#combineTitles(input.titles, martyrology[i].id, previousDef);
+    const titles = input.titles;
+    if (titles) {
+      martyrology.forEach((m) => {
+        m.titles = this.#combineTitles(titles, m.id, previousDef);
       });
       if (martyrology.length === 0) {
         throw new Error(
@@ -353,20 +354,20 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
    * @param previousDef
    */
   #combineTitles(titlesDef: TitlesDef, martyrologyId: Id, previousDef?: LiturgicalDayDef<V>): RomcalTitles {
-    const titleObj: RomcalTitles =
-      typeof titlesDef === 'object'
-        ? [
-            // Use a [...new Set(array)] to remove duplicates in the array
-            ...new Set([
-              ...((titlesDef as CompoundTitle).prepend ?? []),
-              ...(previousDef?.martyrology.find((m) => m.id === martyrologyId)?.titles ??
-                this.#config.martyrologyCatalog[martyrologyId].titles ??
-                []),
-              ...((titlesDef as CompoundTitle).append ?? []),
-            ]),
-          ]
-        : [];
-    return Array.isArray(titlesDef) ? titlesDef : titleObj;
+    if (Array.isArray(titlesDef)) return titlesDef;
+    // Untyped calendar bundles may contain a single string instead of a list.
+    if (typeof titlesDef !== 'object') return [];
+
+    return [
+      // Use a [...new Set(array)] to remove duplicates in the array
+      ...new Set([
+        ...(titlesDef.prepend ?? []),
+        ...(previousDef?.martyrology.find((m) => m.id === martyrologyId)?.titles ??
+          this.#config.martyrologyCatalog[martyrologyId].titles ??
+          []),
+        ...(titlesDef.append ?? []),
+      ]),
+    ];
   }
 
   /**
