@@ -348,6 +348,12 @@ export type LiturgicalDayRoot<V extends Vocabulary = Vocabulary> = FullDateDefin
   allowSimilarRankItems: boolean;
 
   /**
+   * When obligatory memorials coincide in the 1969 rite, `makeAllOptional` makes them optional for that day.
+   * A memorial marked `prevails` takes priority over those without that value.
+   */
+  memorialCoincidence?: 'makeAllOptional' | 'prevails';
+
+  /**
    * The liturgical colors of the liturgical day.
    */
   colors: Color[];
@@ -486,6 +492,7 @@ export type BaseLiturgicalDayDef<V extends Vocabulary = Vocabulary> = Pick<
   | 'i18nDef'
   | 'calendarMetadata'
   | 'fromExtendedCalendars'
+  | 'memorialCoincidence'
   | 'seasons'
   | 'isHolyDayOfObligation'
   | 'isOptional'
@@ -526,6 +533,7 @@ export type LiturgicalDayInput<V extends Vocabulary = Vocabulary> = Partial<
     | 'alternativeTransferDateDefs'
     | 'precedence'
     | 'allowSimilarRankItems'
+    | 'memorialCoincidence'
     | 'isHolyDayOfObligation'
     | 'isOptional'
     | 'properCycle'
@@ -586,7 +594,9 @@ export type LiturgicalDayProperOfTimeInput<V extends Vocabulary = Vocabulary> = 
   | 'dateDef'
   | 'dateExceptions'
 > &
-  Partial<Pick<LiturgicalDayRoot<V>, 'allowSimilarRankItems' | 'isHolyDayOfObligation' | 'isOptional'>>;
+  Partial<
+    Pick<LiturgicalDayRoot<V>, 'allowSimilarRankItems' | 'memorialCoincidence' | 'isHolyDayOfObligation' | 'isOptional'>
+  >;
 
 /** A change of date for one occurrence of a celebration. */
 export interface LiturgicalDayTransfer {
@@ -624,6 +634,7 @@ export type LiturgyDayDiff<V extends Vocabulary = Vocabulary> = Pick<LiturgicalD
       | 'dateExceptions'
       | 'precedence'
       | 'rank'
+      | 'memorialCoincidence'
       | 'isHolyDayOfObligation'
       | 'i18nDef'
       | 'titles'

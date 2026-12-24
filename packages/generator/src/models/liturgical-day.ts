@@ -52,6 +52,8 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
 
   readonly allowSimilarRankItems: boolean;
 
+  declare readonly memorialCoincidence?: BaseLiturgicalDay<V>['memorialCoincidence'];
+
   readonly isHolyDayOfObligation: boolean;
 
   isOptional: boolean;
@@ -143,6 +145,7 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
     this.precedence = def.precedence;
     this.rank = def.rank;
     this.allowSimilarRankItems = def.allowSimilarRankItems;
+    if (def.memorialCoincidence) this.memorialCoincidence = def.memorialCoincidence;
     this.commonsDef = def.commonsDef;
     this.isHolyDayOfObligation = calendar.dayOfWeek === 0 ? true : def.isHolyDayOfObligation;
     this.isOptional = def.isOptional;
@@ -219,17 +222,17 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
   }
 }
 
-/** Change the rank of one occurrence without changing the definition or the original day. */
-export function withOccurrenceRank<V extends Vocabulary>(
+/** Make one occurrence optional without changing its definition or the original day. */
+export function asOptionalOccurrence<V extends Vocabulary>(
   day: LiturgicalDay<V>,
-  rank: V['rank'],
-  precedence: V['precedence']
+  rank: V['rank'] = day.rank,
+  precedence: V['precedence'] = day.precedence
 ): LiturgicalDay<V> {
   const config = configOf(day);
   if (!config) {
     // Standalone callers may pass plain JSON. It has no translator to localize the new rank.
     const rankName = day.rank === rank ? day.rankName : rank;
-    return Object.assign({}, day, { rank, precedence, rankName });
+    return Object.assign({}, day, { rank, precedence, rankName, isOptional: true });
   }
   const copy = new LiturgicalDay(
     day.definition,
@@ -240,5 +243,5 @@ export function withOccurrenceRank<V extends Vocabulary>(
     day.weekday ?? null,
     day.transfer
   );
-  return Object.assign(copy, day, { rank, precedence });
+  return Object.assign(copy, day, { rank, precedence, isOptional: true });
 }

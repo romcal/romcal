@@ -19,8 +19,8 @@ import {
   Season,
   SeasonNumbering,
   SeasonNumberingInput,
+  asOptionalOccurrence,
   dateDifference,
-  withOccurrenceRank,
 } from '@internal/generator';
 
 import { Roman1969Vocabulary } from './vocabulary';
@@ -243,7 +243,7 @@ const isSolemnityOfAPatron = (day: LiturgicalDay<Roman1969Vocabulary>): boolean 
  * rule of UNLY #60 (the closest day) for these two celebrations.
  *
  * List rulings that transfer a celebration here. For a change of rank on the same date,
- * see resolveImmaculateHeart.
+ * see resolveMemorialCoincidence.
  */
 interface Coincidence {
   /** The document that publishes the ruling. */
@@ -378,26 +378,45 @@ const keepOverSunday = (
   return kept ? [kept, ...others.filter((day) => day !== kept)] : days;
 };
 
-// When the Immaculate Heart coincides with another obligatory memorial, both are optional
-// for that year. The weekday then takes precedence (CDW, 8 December 1998, Prot. n. 2671/98/L).
-// https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20000630_memoria-immaculati-cordis-mariae-virginis_lt.html
-const resolveImmaculateHeart = (
+const resolveMemorialCoincidence = (
   days: LiturgicalDay<Roman1969Vocabulary>[]
 ): LiturgicalDay<Roman1969Vocabulary>[] => {
-  if (days[0]?.rank !== Ranks.Memorial) return days;
+  if (days[0]?.rank !== Ranks.Memorial || days[0].isOptional) return days;
 
   const memorials = days.filter((day) => day.rank === Ranks.Memorial && !day.isOptional);
-  if (memorials.length < 2 || !memorials.some((day) => day.id === 'immaculate_heart_of_mary')) return days;
+  if (memorials.length < 2) return days;
 
-  const weekday = days.find((day) => day.precedence === Precedences.Weekday_13);
-  if (!weekday) return days;
+  const prevailing = memorials.filter((day) => day.memorialCoincidence === 'prevails');
+  const triggers = memorials.filter((day) => day.memorialCoincidence === 'makeAllOptional');
+  if (!prevailing.length && !triggers.length) return days;
+
+  const others = days.filter((day) => !memorials.includes(day));
+  // Use the identifier only to order equivalent options for display.
+  const byId = (a: LiturgicalDay<Roman1969Vocabulary>, b: LiturgicalDay<Roman1969Vocabulary>): number => {
+    if (a.id === b.id) return 0;
+    return a.id < b.id ? -1 : 1;
+  };
+  let options: LiturgicalDay<Roman1969Vocabulary>[];
+  if (prevailing.length) {
+    // The input order can favour allowSimilarRankItems over the table of precedence.
+    const best = Math.min(...prevailing.map((day) => precedenceIndex(day.precedence)));
+    options = prevailing.filter((day) => precedenceIndex(day.precedence) === best);
+    if (options.length === 1) return [...options, ...others];
+
+    // By convention, only the tied winners become optional.
+    options.sort(byId);
+  } else {
+    // List the memorials that call for the change first.
+    options = [...triggers.sort(byId), ...memorials.filter((day) => !triggers.includes(day))];
+  }
+
+  const weekday = others.find((day) => day.precedence === Precedences.Weekday_13);
+  if (!weekday) throw new Error(`Resolving optional memorials on ${days[0].date} requires the weekday.`);
 
   return [
     weekday,
-    ...days.filter((day) => day !== weekday).map((day) => {
-      if (!memorials.includes(day) && day.rank !== Ranks.OptionalMemorial) return day;
-      return withOccurrenceRank(day, Ranks.OptionalMemorial, Precedences.OptionalMemorial_12);
-    }),
+    ...options.map((day) => asOptionalOccurrence(day, Ranks.OptionalMemorial, Precedences.OptionalMemorial_12)),
+    ...others.filter((day) => day !== weekday),
   ];
 };
 
@@ -469,7 +488,7 @@ const resolveOccurrences = (
   // Memorials.
   // If several Optional Memorials are inscribed in the Calendar on the same day, only one may be
   // celebrated, the others being omitted.
-  dates = resolveImmaculateHeart(dates);
+  dates = resolveMemorialCoincidence(dates);
   const defaultLiturgicalDay = dates[0];
   if (!defaultLiturgicalDay) {
     return { onDate: thursdayOfTheLordsSupper ? [thursdayOfTheLordsSupper] : [], transfers };
@@ -563,7 +582,10 @@ const resolveOccurrences = (
             ].some((p) => p === d.precedence) || d.isOptional
         )
         .map((d) => {
-          if (!d.isOptional) d.isOptional = true;
+          if (d.isOptional) return d;
+          // Standalone callers can supply frozen days or resolve the same input more than once.
+          if (!context) return asOptionalOccurrence(d);
+          d.isOptional = true;
           return d;
         })
     );

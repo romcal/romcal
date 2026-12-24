@@ -30,7 +30,7 @@ Each rite resolves the days of a date with its own rubrics; for the Roman Rite o
 
 - The day that holds the highest place in the table of liturgical days (UNLY no. 59) is kept. Romcal sorts optional celebrations last. Within the same memorial rank (obligatory or optional), `allowSimilarRankItems` puts a memorial ahead of its peers. It does not change the order of feasts or solemnities.
 - The other celebrations are omitted that year (UNLY no. 60), or kept after the first day as optional celebrations, e.g. an optional memorial on a weekday, or an obligatory memorial on a weekday of Lent (UNLY no. 14).
-- When the obligatory memorial of the Immaculate Heart of Mary coincides with another obligatory memorial, Romcal keeps the weekday and lists both as `OPTIONAL_MEMORIAL` with `isOptional: true` for that year. Their definitions retain their usual rank ([notification of 8 December 1998, Prot. n. 2671/98/L](https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20000630_memoria-immaculati-cordis-mariae-virginis_lt.html)).
+- [Coinciding obligatory memorials](#coinciding-obligatory-memorials) can have a specific rule in their calendar definitions.
 - An impeded solemnity normally moves to the closest day outside nos. 1–8 of the table (UNLY no. 60). Romcal searches both sides of the conflict date within the generated year. It skips days already taken by another transferred solemnity and prefers the later date by convention when both are equally close.
 - When a Sunday of Advent, Lent or Easter impedes a solemnity, the first candidate is the following Monday (UNLY no. 5). If Monday is unavailable, Romcal searches forward for the next eligible day by convention. On Palm Sunday and Easter Sunday, Romcal uses the closest-day rule unless a specific exception applies.
 - In the General Roman Calendar, date exceptions apply when St Joseph or the Annunciation falls between Palm Sunday and the Second Sunday of Easter, inclusive. For St Joseph, Romcal tries the Saturday before Palm Sunday and [searches backwards](https://www.liturgyoffice.org.uk/Calendar/Sunday/OT2Solemnities.shtml) if it is occupied by a day in nos. 1–8. For example, in Ireland in 2035 and 2046, Romcal keeps St Patrick on Saturday 17 March and places St Joseph on Friday 16 March. The Annunciation is assigned to the Monday after the Second Sunday of Easter and takes its usual precedence there (UNLY no. 60).
@@ -51,6 +51,23 @@ By default, you will only get one liturgical day per date, followed by the optio
 
 Output conforms to the revised liturgical calendar as approved by Paul VI in [Mysterii Paschalis](http://w2.vatican.va/content/paul-vi/en/motu_proprio/documents/hf_p-vi_motu-proprio_19690214_mysterii-paschalis.html) for the Roman Rite (post-Vatican II).
 Rules followed by romcal are defined in the [_General Instruction on the Roman Missal_](https://www.catholicculture.org/culture/library/view.cfm?recnum=337) (GIRM) and the [_General Norms for the Liturgical Year and the Calendar_](https://www.catholicculture.org/culture/library/view.cfm?id=10842).
+
+### Coinciding obligatory memorials
+
+In the 1969 rite, `memorialCoincidence` applies when two or more obligatory memorials fall on the same day and no higher-ranking celebration takes precedence. A particular calendar can replace an inherited value. Omitting the property keeps the inherited value. There is no separate setting to clear it.
+
+- `makeAllOptional` keeps the weekday first, followed by the memorial that triggers the rule and the other memorials. The obligatory memorials become `OPTIONAL_MEMORIAL` with precedence `OPTIONAL_MEMORIAL_12` and `isOptional: true` for that occurrence. Their definitions retain their usual rank.
+- `prevails` keeps the marked memorial obligatory and omits competing obligatory memorials without that value. It takes priority over `makeAllOptional`.
+
+If several memorials have `prevails`, Romcal compares their positions in the table of precedence, ignoring `allowSimilarRankItems`. If the highest position is shared, Romcal keeps only the tied memorials as optional alongside the weekday and any existing optional memorials. This tie-break is a Romcal convention. Romcal lists tied winners or multiple `makeAllOptional` triggers in identifier order.
+
+When calling `resolveOccurrences` directly, include the weekday if the memorials become optional. For plain JSON input, `rankName` uses the rank code when the rank changes.
+
+The General Roman Calendar uses `makeAllOptional` for the Immaculate Heart of Mary ([notification of 8 December 1998, Prot. n. 2671/98/L](https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20000630_memoria-immaculati-cordis-mariae-virginis_lt.html)).
+
+The [notification of 24 March 2018](https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20180324_notificazione-mater-ecclesiae_en.html) gives Mary, Mother of the Church, priority over a memorial of a saint or blessed, as with St Justin on 1 June 2020. Romcal uses `prevails` for this memorial. The setting also applies to other obligatory memorials, a broader scope than the notification explicitly covers.
+
+The French national calendar uses `prevails` for the Immaculate Heart. The French ordos omit St Irenaeus in [2025](https://liturgie.catholique.fr/wp-content/uploads/sites/11/2024/02/Juin-2025.pdf#page=8), St Anthony of Padua in [2026](https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf#page=54) and St Boniface in [2027](https://liturgie.catholique.fr/wp-content/uploads/sites/11/2025/11/JUIN-2027.pdf#page=2). Applying this practice to other years and diocesan calendars is an extrapolation.
 
 ## Particular calendars
 
