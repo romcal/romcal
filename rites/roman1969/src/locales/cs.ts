@@ -818,7 +818,7 @@ export const locale: Locale = {
     thomas_of_villanova_bishop: 'Sv. Tomáše z Villanovy, biskupa',
     thorfinn_of_hamar_bishop: 'Sv. Torfina, biskupa',
     thorlac_of_iceland_bishop: 'Sv. Torlaka, biskupa',
-    thursday_of_the_lords_supper: '$(names:holy_thursday)',
+    thursday_of_the_lords_supper: 'Zelený čtvrtek',
     timothy_of_ephesus_and_titus_of_crete_bishops: 'Sv. Timoteje a Tita, biskupů',
     transfiguration_of_the_lord: 'Proměnění Páně',
     translation_of_the_relics_of_odile_of_alsace_abbess: 'Přesunu ostatků sv. Otýlie',

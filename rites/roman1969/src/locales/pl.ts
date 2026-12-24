@@ -441,7 +441,7 @@ export const locale: Locale = {
     thomas_aquinas_priest: 'Św. Tomasza z Akwinu, prezbitera i doktora Kościoła',
     thomas_becket_bishop: 'Św. Tomasza Becketa, biskupa i męczennika',
     thomas_jean_georges_rehm_priest: 'Bł. Tomasza Jana Jerzego Rehma, prezbitera i męczennika',
-    thursday_of_the_lords_supper: '$(names:holy_thursday)',
+    thursday_of_the_lords_supper: 'Wielki Czwartek',
     timothy_of_ephesus_and_titus_of_crete_bishops: 'Świętych biskupów Tymoteusza i Tytusa',
     transfiguration_of_the_lord: 'Przemienienie Pańskie',
     translation_of_the_relics_of_odile_of_alsace_abbess: 'Przeniesienie relikwii św. Otylii',
