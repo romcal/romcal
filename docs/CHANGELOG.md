@@ -8,6 +8,27 @@ The romcal v3 is a major rewrite of the core library, with performance and archi
 As a result, romcal v3 is now up to 10x faster than v2 and v1.
 The new architecture helped to introduce new features without performance and code quality impacts.
 
+### Unreleased
+
+#### Added
+
+- Transferred celebrations now expose their original date in `transfer.from`. When two dates remain equally eligible and equally close to the original date, [`transfer.candidateDates`](data-output.md#transfers) lists both.
+
+#### Fixed
+
+- In the 1969 rite, `allowSimilarRankItems` now changes the order only between memorials of the same rank. A proper memorial can still come before a general memorial, but a flagged memorial no longer displaces a Sunday, feast or solemnity (UNLY nos. 59 and 60).
+- The solemnity of the patron of England (St George) and of Poland (St Adalbert), moved to the Monday after Divine Mercy Sunday when 23 April is in Holy Week or the Octave of Easter, goes to the next available day when a feast or solemnity holds that Monday (Tuesday 30 April 2019, Tuesday 26 April 2022).
+- The weekdays of Holy Week have their own precedence, above the feasts and memorials (UNLY no. 59, 2).
+- A solemnity impeded by a day that takes precedence over it is transferred to the closest day not listed in nos. 1–8 of the table of liturgical days, before or after its date (UNLY no. 60), instead of being omitted.
+- When a Sunday of Advent, Lent or Easter impedes a solemnity (UNLY no. 5), Romcal tries the following Monday, then the next available day. Palm Sunday and Easter Sunday follow the closest-day rule unless a specific exception applies.
+- When the Sacred Heart of Jesus falls on 24 June, the Nativity of St John the Baptist is anticipated to 23 June, except where St John the Baptist is a patron, as ruled by the Holy See for 2022; the later coincidences (2033 and 2044) extrapolate that ruling.
+- A transferred day carries the date and the calendar metadata of the date it is transferred to.
+- In Mexico, Our Lady of Guadalupe is kept on 12 December when it is a Sunday of Advent, instead of being transferred to the Monday, by authorisation of the Congregation for Divine Worship (17 January 2013).
+- In Ireland, St Patrick is kept on 17 March when it is a Sunday of Lent other than Palm Sunday, instead of being transferred to the Monday.
+- When St Joseph falls in Holy Week and the Saturday before Palm Sunday is occupied, Romcal looks for the first available day before that Saturday. In 2035 and 2046 this keeps St Patrick on 17 March and places St Joseph on 16 March in England and Ireland.
+- In Ireland, when 17 March falls in Holy Week (2008), St Patrick is kept on the Saturday before Palm Sunday, as the Irish bishops decided, and St Joseph is anticipated to the Friday before, following the general norms (UNLY no. 60). For St Joseph, `getOneLiturgicalDay` returns the Saturday in isolation and the Friday with `computeInWholeYear: true`.
+- In Poland, when 3 May is a Sunday of Easter, Our Lady Queen of Poland is anticipated to Saturday 2 May, instead of being transferred to the Monday, as the Holy See allowed in 2015 and 2026.
+
 ### v 3.0.0@dev-55
 
 #### Breaking change

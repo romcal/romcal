@@ -3,13 +3,15 @@ import { Ranks } from '../constants/ranks';
 import { BaseCalendar, ByIds, DatesIndex, LiturgicalBuiltData, LiturgicalCalendar } from '../types/calendar';
 import { Id } from '../types/common';
 import { DatesProvider } from '../types/dates';
-import { RomcalCalendarMetadata } from '../types/liturgical-day';
+import { DateDefException, LiturgicalDayTransfer, RomcalCalendarMetadata } from '../types/liturgical-day';
+import { CalendarOccurrenceInput, OccurrenceTransfer } from '../types/rubrics';
 import { Vocabulary } from '../types/vocabulary';
 import { getUtcDateFromString, isValidDate } from '../utils/dates';
+import { compareByPrecedence } from '../utils/precedences';
 
 import { RomcalConfig } from './config';
 import { LiturgicalDay } from './liturgical-day';
-import { LiturgicalDayConfig } from './liturgical-day-config';
+import { LiturgicalDayConfig, buildOccurrence } from './liturgical-day-config';
 import { LiturgicalDayDef } from './liturgical-day-def';
 
 /**
@@ -131,6 +133,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     def: LiturgicalDayDef<V>,
     date: Date,
     builtData: LiturgicalBuiltData<V>,
+    transfer?: LiturgicalDayTransfer,
     onTransfer = false
   ): LiturgicalDay<V> {
     const dateStr = date.toISOString().substr(0, 10);
@@ -167,14 +170,14 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     const weekday: LiturgicalDay<V> | null =
       baseData && [Ranks.Feast, Ranks.Memorial, Ranks.OptionalMemorial].some((r) => r === def.rank) ? baseData : null;
 
-    return new LiturgicalDay<V>(def, date, this.#liturgicalDayConfig, calendar, baseData, weekday);
+    return new LiturgicalDay<V>(def, date, this.#liturgicalDayConfig, calendar, baseData, weekday, transfer);
   }
 
   /**
    * Build the LiturgicalDay data collection, with their dates
    * @private
    */
-  #buildDatesData(): LiturgicalBuiltData<V> {
+  #buildDatesData(exceptions: Map<LiturgicalDay<V>, DateDefException>): LiturgicalBuiltData<V> {
     const builtData: LiturgicalBuiltData<V> = {
       byIds: {} as ByIds<V>,
       datesIndex: {} as DatesIndex,
@@ -191,37 +194,24 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       //   so in this case we don't have to check the previously gregorian year.
       const previousYearDate =
         !isFromProperOfTime && this.#config.scope === 'liturgical'
-          ? this.#liturgicalDayConfig.buildDate(def, -1)
+          ? buildOccurrence(this.#liturgicalDayConfig, def, -1)
           : null;
 
-      const currentYearDate = this.#liturgicalDayConfig.buildDate(def);
+      const currentYearDate = buildOccurrence(this.#liturgicalDayConfig, def);
 
-      [previousYearDate, currentYearDate]
-        // Remove all dates that are null. This can occur when a liturgical day isn't celebrated
-        // because of any general/particular calendar settings.
-        // E.g. The 6th Thursday within the Easter Time can be not celebrated
-        // because in some calendars, the Solemnity of the Ascension is taking precedence.
-        .reduce<Date[]>((acc, d) => {
-          if (d && isValidDate(d)) acc.push(d as Date);
-          return acc;
-        }, [])
-        .forEach((date) => {
-          const dateStr = date.toISOString().substr(0, 10);
+      [previousYearDate, currentYearDate].forEach((occurrence) => {
+        if (!occurrence || !isValidDate(occurrence.date)) return;
+        const { date, transfer } = occurrence;
+        const dateStr = date.toISOString().slice(0, 10);
 
-          // All the dates of the whole year (gregorian or liturgical) are already generated
-          // from the Proper of Time.
-          // Then, all dates from the general/particular calendar(s) that don't match
-          // an existing date from the Proper of Time must be ignored,
-          // because they falls outside the year scope defined by the Proper of Time.
-          if (!isFromProperOfTime && !builtData.datesIndex[dateStr]) {
-            return;
-          }
+        // The Proper of Time defines the date range of the generated year.
+        if (!isFromProperOfTime && !builtData.datesIndex[dateStr]) return;
 
-          builtData.byIds[def.id] = [...(builtData.byIds[def.id] ?? []), this.#liturgicalDay(def, date, builtData)];
-
-          // Also add the corresponding date-ID object.
-          builtData.datesIndex[dateStr] = [...(builtData.datesIndex[dateStr] ?? []), def.id];
-        });
+        const day = this.#liturgicalDay(def, date, builtData, transfer);
+        if (occurrence.appliedException) exceptions.set(day, occurrence.appliedException);
+        builtData.byIds[def.id] = [...(builtData.byIds[def.id] ?? []), day];
+        builtData.datesIndex[dateStr] = [...(builtData.datesIndex[dateStr] ?? []), def.id];
+      });
     });
 
     // Order data by date
@@ -255,14 +245,15 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     const def = this.#config.liturgicalDayDef[id];
 
     // Compute the date of the LiturgicalDayDef
-    const date = this.#liturgicalDayConfig.buildDate(def);
-    if (!date || !isValidDate(date)) return null;
+    const occurrence = buildOccurrence(this.#liturgicalDayConfig, def);
+    if (!occurrence || !isValidDate(occurrence.date)) return null;
+    const { date, transfer } = occurrence;
 
     // Try to compute the calendar metadata with the data we have (without the whole year background)
     const calendar = this.#buildCalendarMetadata(def, date, null);
 
     // Return the LiturgicalDay object
-    return new LiturgicalDay<V>(def, date, this.#liturgicalDayConfig, calendar, null, null);
+    return new LiturgicalDay<V>(def, date, this.#liturgicalDayConfig, calendar, null, null, transfer);
   }
 
   /**
@@ -271,63 +262,106 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
   generateCalendar(): LiturgicalCalendar<V> {
     const finalData: LiturgicalCalendar<V> = {};
 
-    const builtData = this.#buildDatesData();
+    // Only the initial placement carries a date exception. Rebuilt days keep the original
+    // transfer date but must not apply the same exception again.
+    const exceptions = new Map<LiturgicalDay<V>, DateDefException>();
+    const builtData = this.#buildDatesData(exceptions);
 
     // Priority is position in the rite's precedence list, not a property of the value.
-    const { precedences } = this.#config.rubrics;
-    const precedenceIndex = (precedence: string): number => precedences.indexOf(precedence);
-
-    const byPrecedence = (first: LiturgicalDay<V>, next: LiturgicalDay<V>): number => {
-      if (first.isOptional === next.isOptional) {
-        if (first.allowSimilarRankItems === next.allowSimilarRankItems) {
-          const type1 = precedenceIndex(first.precedence);
-          const type2 = precedenceIndex(next.precedence);
-          if (type1 < type2) return -1;
-          if (type1 > type2) return 1;
-          return 0;
-        }
-
-        // Sort definitions marked as allowing similar rank items
-        return first.allowSimilarRankItems ? -1 : 1;
-      }
-      // Sort definitions marked as optional to the end of the list
-      return first.isOptional ? 1 : -1;
-    };
-
-    // Days transferred onto a date not yet resolved; they take part in that date's resolution.
-    const incoming: Record<string, LiturgicalDay<V>[]> = {};
-
-    Object.keys(builtData.datesIndex).forEach((dateStr) => {
-      // Order the LiturgicalDays objects, following the precedence rules defined in the UNLY #49.
-      const dates: LiturgicalDay<V>[] = builtData.datesIndex[dateStr]
-        .reduce<LiturgicalDay<V>[]>((acc, id) => {
-          // Look up for the right LiturgicalDay item, according to its date.
-          // Note: Two LiturgicalDay objects with the same ID can occur within the same liturgical year,
-          // for example, Saint Andrew Apostle (30 November 2011 and 30 November 2012), in liturgical year 2012, which starts on 27 November 2011 and ends 1 December 2012.
-          const item = builtData.byIds[id].find((d) => d.date === dateStr);
-          if (item) acc.push(item);
-          return acc;
-        }, [])
-        .concat(incoming[dateStr] ?? [])
-        .sort(byPrecedence);
-
-      const { onDate, transfers } = this.#config.rubrics.resolveOccurrences({ date: dateStr, days: dates });
-      finalData[dateStr] = [...onDate];
-
-      for (const { date, day } of transfers ?? []) {
-        if (date <= dateStr) {
-          throw new Error(`Transfers must move forward: "${day.id}" from ${dateStr} to ${date}.`);
-        }
-        // A date outside the generated range is not part of this calendar.
-        if (!builtData.datesIndex[date]) continue;
-        // Rebuild onto the destination. A Proper of Time definition keeps the weekday
-        // and season coordinates it was appointed to; the landing date may differ.
-        const dest = getUtcDateFromString(date);
-        (incoming[date] ??= []).push(this.#liturgicalDay(day.definition, dest, builtData, true));
-      }
+    const byPrecedence = compareByPrecedence<V>(this.#config.rubrics.precedences, {
+      precedenceFirst: this.#config.rubrics.precedenceFirst ?? false,
+      similarRankItemRanks: this.#config.rubrics.similarRankItemRanks,
     });
 
-    if (this.#config?.outputOptions?.calculateProperties) {
+    const dates = Object.keys(builtData.datesIndex);
+
+    // Transfers sent by each date. A transferred day takes part in the resolution of its destination.
+    const sent: Record<string, OccurrenceTransfer<V>[]> = {};
+    let placements: OccurrenceTransfer<V>[] = [];
+
+    // A day can only be transferred as many times as there are dates: more means that the rite
+    // keeps sending it back and forth.
+    // A transferred day is rebuilt on each destination, so the count follows its definition.
+    const transferCounts = new Map<LiturgicalDayDef<V>, number>();
+
+    // Order the date's celebrations and incoming transfers by precedence. During a lookup,
+    // exclude the transfers that the source date is reconsidering.
+    const daysOf = (dateStr: string, exclude?: readonly OccurrenceTransfer<V>[]): LiturgicalDay<V>[] => {
+      // The same id can occur twice in one liturgical year, once in each Gregorian year.
+      const days = builtData.datesIndex[dateStr].map(
+        (id) => builtData.byIds[id].find((day) => day.date === dateStr) as LiturgicalDay<V>
+      );
+      for (const transfer of placements) {
+        if (transfer.date === dateStr && !exclude?.includes(transfer)) days.push(transfer.day);
+      }
+
+      // A previous resolution may have made a memorial optional. Reset both native and
+      // transferred days before sorting them against a new arrival.
+      for (const day of days) day.isOptional = day.definition.isOptional;
+      return days.sort(byPrecedence);
+    };
+
+    // Resolve a date, and return the dates already resolved that received a transferred day, or that held one this
+    // date sent before: they are resolved again, so that a day sent elsewhere by this resolution is not left on its
+    // former destination as well.
+    const resolve = (dateStr: string): string[] => {
+      const previous = sent[dateStr] ?? [];
+      // A date must not block its own transfers when it is resolved again. Keep the rite's
+      // decision on a destination unless the winner is one of the transfers being reconsidered.
+      const dayOn = (candidate: string): LiturgicalDay<V> | undefined => {
+        if (!builtData.datesIndex[candidate]) return undefined;
+        const resolved = finalData[candidate];
+        if (resolved && !previous.some(({ day }) => day === resolved[0])) return resolved[0];
+        return daysOf(candidate, previous)[0];
+      };
+      const input: CalendarOccurrenceInput<V> = {
+        date: dateStr,
+        days: daysOf(dateStr),
+        dayOn,
+        exceptionOf: (day) => exceptions.get(day),
+      };
+      const { onDate, transfers = [] } = this.#config.rubrics.resolveOccurrences(input);
+      finalData[dateStr] = [...onDate];
+
+      sent[dateStr] = transfers.filter(({ date, day }) => {
+        if (date === dateStr) throw new Error(`Transfers must move to another date: "${day.id}" on ${dateStr}.`);
+        const count = (transferCounts.get(day.definition) ?? 0) + 1;
+        transferCounts.set(day.definition, count);
+        if (count > dates.length) throw new Error(`The transfers of "${day.id}" do not settle.`);
+        // A date outside the generated range is not part of this calendar.
+        return builtData.datesIndex[date] !== undefined;
+      }).map(({ date, day, candidateDates }) => ({
+        date,
+        // Only report tied dates for the first transfer. Later searches may start from an intermediate date.
+        candidateDates: day.transfer ? undefined : candidateDates,
+        // Rebuild onto the destination. A Proper of Time definition keeps the weekday
+        // and season coordinates it was appointed to; the landing date may differ.
+        day: this.#liturgicalDay(day.definition, getUtcDateFromString(date), builtData, {
+          from: day.transfer?.from ?? day.date,
+        }, true),
+      }));
+
+      // Most dates send nothing. Refresh the list only when a date adds or withdraws transfers.
+      if (!previous.length && !sent[dateStr].length) return [];
+      placements = Object.values(sent).flat();
+      const destinations = new Set([...previous, ...sent[dateStr]].map(({ date }) => date));
+      return [...destinations].filter((date) => finalData[date] !== undefined);
+    };
+
+    dates.forEach((dateStr) => {
+      const queue = [dateStr];
+      for (let i = 0; i < queue.length; i += 1) queue.push(...resolve(queue[i]));
+    });
+
+    // A later transfer can take the other candidate. Publish ties only once all transfers have settled.
+    const occupied = new Set(placements.map(({ date }) => date));
+    for (const { date, day, candidateDates } of placements) {
+      if (!day.transfer || !candidateDates) continue;
+      const [earlier, later] = candidateDates;
+      if (!occupied.has(date === later ? earlier : later)) Object.assign(day.transfer, { candidateDates });
+    }
+
+    if (this.#config.outputOptions.calculateProperties) {
       const calculatedData: LiturgicalCalendar<V> = {};
       // run toJson on each liturgical day and set it on the map
       Object.keys(finalData).forEach((dateStr) => {

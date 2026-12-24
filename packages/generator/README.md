@@ -38,6 +38,49 @@ registerBaseCalendar(GeneralRoman);
 `RomcalConfig` then asks for it by role. Constructing a config before any rite has
 registered one throws, rather than silently producing a calendar with nothing in it.
 
+## The rubrics
+
+The engine knows that some days outrank others; which ones, and what happens to the
+days that lose, is the rite's `Rubrics` object:
+
+- `precedences` lists the precedence values most important first; the engine compares
+  two days by their position in it;
+- `precedenceFirst` says how that list is read. When true (1969 and 1962), two days of
+  different ranks are compared by precedence, and a day allowing similar rank items comes
+  first only against a day of the same rank listed in `similarRankItemRanks`. When false
+  or omitted, a day allowing similar rank items comes first whatever its precedence;
+- `similarRankItemRanks` (optional, none by default) lists the ranks whose days can allow
+  similar rank items: the memorials of 1969. For any other rank the flag has no effect,
+  because it would make the order circular (a proper feast, flagged, before a feast of the
+  Lord that outranks a Sunday that outranks that proper feast);
+- `resolveOccurrences` receives the days of one date, already sorted, and returns the
+  days kept on it (`onDate`, winner first) and the days it moves to other dates
+  (`transfers`).
+
+Calling `Unly1969Rubrics.resolveOccurrences({ date, days })` directly resolves only that date.
+During calendar generation, the engine also supplies two internal lookups. `exceptionOf(day)`
+returns the date exception that moved the initial occurrence. A later transfer keeps
+`transfer.from` and no longer carries that exception. A wrapper that delegates to the
+rite should forward the original input or use `{ ...input, days }` to keep this context.
+
+To find a transfer destination, `dayOn` looks up the first
+day kept on a resolved date or the first day in precedence order on an unresolved date.
+When resolving a date again, `dayOn` ignores its previous outgoing transfers. If one
+of them held the destination, it returns the first remaining day in precedence order,
+including transfers from other dates. It returns `undefined` outside the generated
+range or when the rite kept no celebration on that date.
+
+The engine then:
+
+- adds a transferred day to the days of its destination, before or after the date being
+  resolved, and resolves that date again when it was resolved already, so the same policy
+  decides whether the day wins there, stays as an optional, or moves on again;
+- builds the day again on its destination, so it carries that date and its calendar
+  metadata;
+- drops a day transferred outside the generated range;
+- throws when a transfer targets the date it comes from, or when a day keeps being sent
+  back and forth.
+
 ## Build
 
 The repository sets `importHelpers`, which the rite gets away with because its release

@@ -10,6 +10,7 @@ import {
   DateDefException,
   FromCalendarId,
   FullDateDefinition,
+  LiturgicalDayTransfer,
   LiturgyDayDiff,
   RomcalCalendarMetadata,
   RomcalTitles,
@@ -33,6 +34,8 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
   readonly id: Id;
 
   readonly date: string;
+
+  declare readonly transfer?: LiturgicalDayTransfer;
 
   readonly dateDef: DateDef;
 
@@ -116,12 +119,14 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
     liturgicalDayConfig: LiturgicalDayConfig<V>,
     calendar: RomcalCalendarMetadata<V>,
     baseData: LiturgicalDay<V> | null,
-    weekday: LiturgicalDay<V> | null
+    weekday: LiturgicalDay<V> | null,
+    transfer?: LiturgicalDayTransfer
   ) {
     this.#liturgicalDayDef = def;
     this.#liturgicalDayConfig = liturgicalDayConfig;
     this.id = def.id;
     this.date = date.toISOString().substring(0, 10);
+    if (transfer && transfer.from !== this.date) this.transfer = transfer;
     this.dateDef = def.dateDef;
     this.dateExceptions = def.dateExceptions;
     this.alternativeTransferDateDefs = def.alternativeTransferDateDefs;

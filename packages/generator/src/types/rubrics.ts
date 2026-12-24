@@ -1,6 +1,7 @@
 import { LiturgicalDay } from '../models/liturgical-day';
 
 import { DatesProvider } from './dates';
+import { DateDefException, LiturgicalDayTransfer } from './liturgical-day';
 import { LiturgicalSources } from './liturgical-source';
 import { Vocabulary } from './vocabulary';
 
@@ -71,10 +72,31 @@ export interface OccurrenceInput<V extends Vocabulary = Vocabulary> {
   readonly days: readonly LiturgicalDay<V>[];
 }
 
+/** Additional information available only while generating a calendar. */
+export interface CalendarOccurrenceInput<V extends Vocabulary = Vocabulary> extends OccurrenceInput<V> {
+  /** The last matching exception that moved this occurrence to its initial date. */
+  readonly exceptionOf: (day: LiturgicalDay<V>) => DateDefException | undefined;
+
+  /**
+   * The celebration that holds another date, or `undefined` if the date is outside
+   * the generated range or the rite kept no celebration there.
+   *
+   * A resolved date gives its first kept day. When resolving a date again, the engine
+   * ignores its previous outgoing transfers. If one of them held the destination,
+   * the engine treats that destination as unresolved.
+   *
+   * For an unresolved date the engine uses the first day in precedence order, including
+   * transfers from other dates. A ruling that would keep a lower-ranked day only takes
+   * effect when the rite resolves that date.
+   */
+  readonly dayOn: (date: string) => LiturgicalDay<V> | undefined;
+}
+
 /**
- * A day moved onto another date (e.g. 1962 forward transfer).
+ * A celebration that the rite moves to another date.
  *
- * `date` must be later than the date being resolved; the calendar throws otherwise.
+ * `date` may be earlier or later than the date being resolved, but not the same: the calendar
+ * throws otherwise. A date already resolved is resolved again with the transferred day.
  * A target outside the generated range is dropped.
  *
  * The engine rebuilds `day` onto `date` before the destination is resolved, so the
@@ -83,6 +105,8 @@ export interface OccurrenceInput<V extends Vocabulary = Vocabulary> {
 export interface OccurrenceTransfer<V extends Vocabulary = Vocabulary> {
   readonly date: string;
   readonly day: LiturgicalDay<V>;
+  /** Tied dates at this step. Another transfer may still take the alternative before the calendar settles. */
+  readonly candidateDates?: LiturgicalDayTransfer['candidateDates'];
 }
 
 /**
@@ -96,7 +120,7 @@ export interface OccurrenceTransfer<V extends Vocabulary = Vocabulary> {
 export interface OccurrenceOutcome<V extends Vocabulary = Vocabulary> {
   /** Days kept on this date, winner first. */
   readonly onDate: readonly LiturgicalDay<V>[];
-  /** Forward (or other) transfers; omit or leave empty when none. */
+  /** Transfers, forward or backward; omit or leave empty when none. */
   readonly transfers?: readonly OccurrenceTransfer<V>[];
 }
 
@@ -109,9 +133,13 @@ export interface OccurrenceOutcome<V extends Vocabulary = Vocabulary> {
  * between the 1969 reform and the Rubricae of 1960 in ways that no single table can
  * express. A rite supplies this object; the engine asks it.
  *
- * Everything here is data or a pure function of the days on one date. Anything that
- * needs to reach across dates (1962's forward transfer) is expressed by the outcome a
- * policy returns, not by reaching into the calendar.
+ * During calendar generation, the engine passes a `CalendarOccurrenceInput` to the rite.
+ * The rite can use `dayOn` to check other dates and `exceptionOf` to identify the date
+ * exception that moved a celebration.
+ * The rite returns its transfers in the occurrence outcome. The engine applies them.
+ *
+ * Each revision supplies its own table of precedences and says how that table is read
+ * (`precedenceFirst`), so that a revision never depends on the rules of another.
  */
 export interface Rubrics<V extends Vocabulary = Vocabulary> {
   /**
@@ -144,6 +172,21 @@ export interface Rubrics<V extends Vocabulary = Vocabulary> {
 
   /** How the year is divided, and how a day is numbered within its season. */
   readonly seasons: SeasonRules<V>;
+
+  /**
+   * Optional celebrations always sort last. Among celebrations with the same optional status,
+   * `true` limits the priority given to `allowSimilarRankItems` to pairs that share a rank listed
+   * in `similarRankItemRanks`. With `false`, the flag takes priority over precedence across all ranks.
+   *
+   * Defaults to false. Both 1969 (UNLY nos. 59 and 60) and 1962 (Rubricae 1960, §91) set it to true.
+   */
+  readonly precedenceFirst?: boolean;
+
+  /**
+   * Ranks in which `allowSimilarRankItems` affects the order when `precedenceFirst` is true.
+   * The 1969 rite lists obligatory and optional memorials. The default is an empty list.
+   */
+  readonly similarRankItemRanks?: readonly V['rank'][];
 
   /**
    * What to keep on a date when several celebrations occur, and what to transfer.

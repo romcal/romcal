@@ -1,3 +1,4 @@
+import { England_En } from '@dist/rite-roman1969/bundles/england';
 import { OccurrenceInput, OccurrenceOutcome, Rite, registerRite } from '@internal/generator';
 import {
   LiturgicalCalendar,
@@ -58,6 +59,17 @@ const riteTransferring = (id: string, from: string, to: string): Rite<Roman1969V
 describe('Occurrence transfers', () => {
   afterEach(() => {
     registerRite(Roman1969Rite);
+  });
+
+  test('a later transfer keeps the origin without reapplying the initial date exception', async () => {
+    // The exception proposes 25 April. Send George on to another feast by a separate ruling.
+    const id = 'george_of_lydda_martyr';
+    registerRite(riteTransferring(id, '2022-04-25', '2022-05-03'));
+    const calendar = await new Romcal({ localizedCalendar: England_En }).generateCalendar(2022);
+
+    expect(calendar['2022-04-25'][0].id).toBe('mark_evangelist');
+    expect(calendar['2022-05-03'][0].id).toBe(id);
+    expect(calendar['2022-05-03'][0].transfer).toStrictEqual({ from: '2022-04-23' });
   });
 
   test('a transferred solemnity takes part in the resolution of its destination', async () => {
@@ -150,6 +162,19 @@ describe('Occurrence transfers', () => {
     expect(joseph?.weekday).toBeUndefined();
   });
 
+  test('a transferred memorial loses its optional status when a solemnity arrives later', async () => {
+    const target = '2024-03-08';
+    const memorial = 'perpetua_of_carthage_and_felicity_of_carthage_martyrs';
+    const first = riteTransferring(memorial, '2024-03-07', target);
+    const second = riteTransferring('joseph_spouse_of_mary', '2024-03-19', target);
+    const resolveOccurrences: Policy = (input) =>
+      (input.date === '2024-03-19' ? second : first).rubrics.resolveOccurrences(input);
+    registerRite({ ...Roman1969Rite, rubrics: { ...Unly1969Rubrics, resolveOccurrences } });
+
+    const calendar = await new Romcal().generateCalendar(2024);
+    expect(calendar[target].map((d) => d.id)).toEqual(['joseph_spouse_of_mary']);
+  });
+
   test('a memorial transferred onto a privileged weekday drops its colors', async () => {
     const { calendar, days } = await daysReceivedOn('francis_de_sales_bishop', '2021-01-24', '2021-02-18');
     const francis = days.find((d) => d.id === 'francis_de_sales_bishop');
@@ -184,11 +209,78 @@ describe('Occurrence transfers', () => {
     expect(patrick?.weekday?.date).toBe('2021-04-05');
   });
 
-  test('a transfer onto an earlier date is rejected', async () => {
+  test('a transfer onto an earlier date is resolved again with the transferred day', async () => {
     registerRite(riteTransferring('joseph_spouse_of_mary', '2021-03-19', '2021-03-18'));
 
+    const calendar = (await new Romcal().generateCalendar(2021)) as LiturgicalCalendar;
+    const [day] = calendar['2021-03-18'];
+
+    expect(calendar['2021-03-19'].map((d) => d.id)).not.toContain('joseph_spouse_of_mary');
+    expect(day.id).toBe('joseph_spouse_of_mary');
+    expect(day.date).toBe('2021-03-18');
+    expect(day.calendar.dayOfWeek).toBe(4);
+  });
+
+  test('a policy may leave out the transfers when it has none', async () => {
+    const resolveOccurrences: Policy = (input) => ({ onDate: Unly1969Rubrics.resolveOccurrences(input).onDate });
+    registerRite({ ...Roman1969Rite, rubrics: { ...Unly1969Rubrics, resolveOccurrences } });
+
+    const calendar = (await new Romcal().generateCalendar(2021)) as LiturgicalCalendar;
+
+    expect(calendar['2021-03-19'][0].id).toBe('joseph_spouse_of_mary');
+  });
+
+  test('a transfer outside the generated range is dropped', async () => {
+    registerRite(riteTransferring('joseph_spouse_of_mary', '2021-03-19', '2025-03-19'));
+
+    const calendar = (await new Romcal().generateCalendar(2021)) as LiturgicalCalendar;
+
+    expect(calendar['2025-03-19']).toBeUndefined();
+    expect(
+      Object.values(calendar)
+        .flat()
+        .map((d) => d.id)
+    ).not.toContain('joseph_spouse_of_mary');
+  });
+
+  test('a date resolved again can transfer a day onto another date already resolved', async () => {
+    // The Annunciation is sent back onto St Joseph (Friday 19 March 2021), both resolved already: the 1969
+    // policy keeps one of the two solemnities and transfers the other to the following day, resolved again.
+    registerRite(riteTransferring('annunciation_of_the_lord', '2021-03-25', '2021-03-19'));
+
+    const calendar = (await new Romcal().generateCalendar(2021)) as LiturgicalCalendar;
+
+    expect(calendar['2021-03-25'].map((d) => d.id)).not.toContain('annunciation_of_the_lord');
+    expect([calendar['2021-03-19'][0].id, calendar['2021-03-20'][0].id].sort()).toEqual([
+      'annunciation_of_the_lord',
+      'joseph_spouse_of_mary',
+    ]);
+    expect(calendar['2021-03-20'][0].date).toBe('2021-03-20');
+  });
+
+  test('a transfer onto the same date is rejected', async () => {
+    registerRite(riteTransferring('joseph_spouse_of_mary', '2021-03-19', '2021-03-19'));
+
     await expect(new Romcal().generateCalendar(2021)).rejects.toThrow(
-      'Transfers must move forward: "joseph_spouse_of_mary" from 2021-03-19 to 2021-03-18.'
+      'Transfers must move to another date: "joseph_spouse_of_mary" on 2021-03-19.'
+    );
+  });
+
+  test('a day sent back and forth is rejected', async () => {
+    // Sent to the next date, which sends it back, which is resolved again...
+    const resolveOccurrences: Policy = (input) => {
+      const base = Unly1969Rubrics.resolveOccurrences(input);
+      const moved = input.days.find((d) => d.id === 'joseph_spouse_of_mary');
+      if (!moved) return base;
+      const day = new Date(`${input.date}T00:00:00Z`);
+      day.setUTCDate(day.getUTCDate() + (input.date === '2021-03-19' ? 1 : -1));
+      const { onDate } = Unly1969Rubrics.resolveOccurrences({ ...input, days: input.days.filter((d) => d !== moved) });
+      return { onDate, transfers: [{ date: day.toISOString().substring(0, 10), day: moved }] };
+    };
+    registerRite({ ...Roman1969Rite, rubrics: { ...Unly1969Rubrics, resolveOccurrences } });
+
+    await expect(new Romcal().generateCalendar(2021)).rejects.toThrow(
+      'The transfers of "joseph_spouse_of_mary" do not settle.'
     );
   });
 });

@@ -69,9 +69,22 @@ export class Ireland extends CalendarDef {
       dateDef: { month: 3, date: 11 },
     },
 
+    // When 17 March falls in Holy Week (2008 is the only such year between 1990 and 2100), St Patrick is kept on the
+    // Saturday before Palm Sunday, as the Irish bishops decided in 2008 (statement of the Irish Catholic Bishops'
+    // Conference, March 2008: https://www.catholicbishops.ie/?p=3528).
     patrick_of_ireland_bishop: {
       customLocaleId: 'patrick_of_ireland_bishop_patron_of_ireland',
       precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
+      dateExceptions: [
+        {
+          ifIsBetween: {
+            from: { dateFn: 'palmSunday' },
+            to: { dateFn: 'holySaturday' },
+            inclusive: true,
+          },
+          setDate: { dateFn: 'palmSunday', subtractDay: 1 },
+        },
+      ],
       isHolyDayOfObligation: true,
       titles: { append: [PatronTitle.PatronOfIreland] },
     },

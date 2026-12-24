@@ -588,6 +588,14 @@ export type LiturgicalDayProperOfTimeInput<V extends Vocabulary = Vocabulary> = 
 > &
   Partial<Pick<LiturgicalDayRoot<V>, 'allowSimilarRankItems' | 'isHolyDayOfObligation' | 'isOptional'>>;
 
+/** A change of date for one occurrence of a celebration. */
+export interface LiturgicalDayTransfer {
+  /** Date given by the local calendar's dateDef before date exceptions or conflicts (YYYY-MM-DD). */
+  readonly from: string;
+  /** Equally close eligible dates in chronological order, including the chosen date. */
+  readonly candidateDates?: readonly [string, string];
+}
+
 /**
  * Generated object with computed date within a specific year
  */
@@ -599,6 +607,8 @@ export type BaseLiturgicalDay<V extends Vocabulary = Vocabulary> = Omit<
    * An ID of the liturgical day.
    */
   id: Id;
+  /** Present only when this occurrence moved from its original date. */
+  readonly transfer?: LiturgicalDayTransfer;
 };
 
 /**
