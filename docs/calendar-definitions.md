@@ -56,6 +56,8 @@ Rules followed by romcal are defined in the [_General Instruction on the Roman M
 
 In the 1969 rite, `memorialCoincidence` applies when two or more obligatory memorials fall on the same day and no higher-ranking celebration takes precedence. A particular calendar can replace an inherited value. Omitting the property keeps the inherited value. There is no separate setting to clear it.
 
+If none of the coinciding memorials defines or inherits `memorialCoincidence`, the usual rules of precedence apply.
+
 - `makeAllOptional` keeps the weekday first, followed by the memorial that triggers the rule and the other memorials. The obligatory memorials become `OPTIONAL_MEMORIAL` with precedence `OPTIONAL_MEMORIAL_12` and `isOptional: true` for that occurrence. Their definitions retain their usual rank.
 - `prevails` keeps the marked memorial obligatory and omits competing obligatory memorials without that value. It takes priority over `makeAllOptional`.
 

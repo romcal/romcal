@@ -350,6 +350,7 @@ export type LiturgicalDayRoot<V extends Vocabulary = Vocabulary> = FullDateDefin
   /**
    * When obligatory memorials coincide in the 1969 rite, `makeAllOptional` makes them optional for that day.
    * A memorial marked `prevails` takes priority over those without that value.
+   * When omitted, the inherited value is retained, if any.
    */
   memorialCoincidence?: 'makeAllOptional' | 'prevails';
 
