@@ -828,7 +828,7 @@ export const locale: Locale = {
     thomas_of_villanova_bishop: 'S. Thomæ a Villanova, episcopi',
     thorfinn_of_hamar_bishop: 'S. Thorfinni, episcopi',
     thorlac_of_iceland_bishop: 'S. Thorlaci, episcopi',
-    thursday_of_the_lords_supper: '$(names:holy_thursday), in Cena Domini',
+    thursday_of_the_lords_supper: 'Feria V Hebdomadæ Sanctæ, in Cena Domini',
     timothy_of_ephesus_and_titus_of_crete_bishops: 'Ss. Timothei et Titi, episcoporum',
     transfiguration_of_the_lord: 'In Transfiguratione Domini',
     translation_of_the_relics_of_odile_of_alsace_abbess: 'In Translatione reliquiarum S. Odiliæ',

@@ -388,7 +388,7 @@ export const locale: Locale = {
     thomas_aquinas_priest: 'São Tomás de Aquino, presbítero e doutor da Igreja',
     thomas_becket_bishop: 'São Tomás de Cantuária, bispo',
     thomas_jean_georges_rehm_priest: 'Beato Tomás João Jorge Rehm, presbítero e mártir',
-    thursday_of_the_lords_supper: '$(names:holy_thursday)',
+    thursday_of_the_lords_supper: 'Quinta-feira Santa',
     timothy_of_ephesus_and_titus_of_crete_bishops: 'Santos Timóteo e Tito, bispos',
     transfiguration_of_the_lord: 'Transfiguração do Senhor',
     translation_of_the_relics_of_odile_of_alsace_abbess: 'Trasladação dos restos mortais da Santa Odília',

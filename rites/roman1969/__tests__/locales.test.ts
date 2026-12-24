@@ -3,6 +3,7 @@ import { France_Fr } from '@dist/rite-roman1969/bundles/france';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_De } from '@dist/rite-roman1969/bundles/germany';
 import { Italy_It } from '@dist/rite-roman1969/bundles/italy';
+import { Poland_Pl } from '@dist/rite-roman1969/bundles/poland';
 import { Romcal } from '@src/rite-roman1969';
 
 import { laOrdinalNumberGenderFixture } from './fixtures/la-ordinal-number-gender.fixture';
@@ -27,6 +28,14 @@ describe('Testing localization functionality', () => {
     test('If the locale is set to "De", romcal should output text in German', async () => {
       const date = await new Romcal({ localizedCalendar: Germany_De }).generateCalendar(2024);
       expect(date['2024-12-02'][0].name).toBe('Montag der 1. Adventswoche');
+    });
+  });
+
+  describe('Test the Polish locale', () => {
+    test('The Thursday of the Lord’s Supper has a Polish name (#1273)', async () => {
+      const calendar = await new Romcal({ localizedCalendar: Poland_Pl }).generateCalendar(2026);
+      const day = calendar['2026-04-02'].find((d) => d.id === 'thursday_of_the_lords_supper');
+      expect(day?.name).toBe('Wielki Czwartek');
     });
   });
 
@@ -93,6 +102,12 @@ describe('Testing whether celebration names from `.names` object with seasonal w
         expect((await r.getOneLiturgicalDay(d.key))?.name).toBe(d.value);
       });
     });
+  });
+});
+
+describe('All locales', () => {
+  test.each(Object.values(Romcal.LOCALES))('$id has no `$(…)` reference, which i18next would print as is', (locale) => {
+    expect(JSON.stringify(locale)).not.toContain('$(');
   });
 });
 
