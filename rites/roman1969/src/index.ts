@@ -87,9 +87,9 @@ class Romcal {
   }
 
   /**
-   * By default, return the first matching occurrence without applying precedence.
-   * Some metadata may be incomplete. Set `computeInWholeYear` to return the first
-   * occurrence retained after applying precedence.
+   * Look up a celebration without applying precedence. Some metadata may be incomplete.
+   * For a recurring definition, return the first matching occurrence.
+   * Set `computeInWholeYear` to return the first occurrence retained after applying precedence.
    *
    * Return `undefined` for an unknown ID and `null` if no date matches.
    * If precedence excludes every occurrence, the whole-year lookup returns
