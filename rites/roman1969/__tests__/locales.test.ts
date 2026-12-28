@@ -1,6 +1,6 @@
 import { Brazil_PtBr } from '@dist/rite-roman1969/bundles/brazil';
 import { France_Es, France_Fr } from '@dist/rite-roman1969/bundles/france';
-import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
+import { GeneralRoman_En, GeneralRoman_Es } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_De } from '@dist/rite-roman1969/bundles/germany';
 import { Italy_It } from '@dist/rite-roman1969/bundles/italy';
 import { Poland_Pl } from '@dist/rite-roman1969/bundles/poland';
@@ -149,5 +149,12 @@ describe('English Locale', () => {
       );
     }
     expect(missing.length).toEqual(0);
+  });
+});
+
+describe('Spanish locale', () => {
+  test('names St Joseph as the Spanish Missal does', async () => {
+    const day = await new Romcal({ localizedCalendar: GeneralRoman_Es }).getOneLiturgicalDay('joseph_spouse_of_mary');
+    expect(day?.name).toBe('San José, esposo de la Bienaventurada Virgen María');
   });
 });

@@ -291,7 +291,10 @@ export const locale: Locale = {
     josemaria_escriva_de_balaguer_priest: 'San Josemaría Escrivá de Balaguer, presbítero',
     joseph_de_anchieta_priest: 'San José de Anchieta, presbítero',
     joseph_of_calasanz_priest: 'San José de Calasanz, presbítero',
-    joseph_spouse_of_mary: 'José, Esposo de María',
+    // src:
+    // - https://www.conferenciaepiscopal.es/wp-content/uploads/2026/11/Calendario%20Liturgico%202026-2027.pdf#page=128
+    // - https://bible.usccb.org/es/bible/lecturas/031926.cfm
+    joseph_spouse_of_mary: 'San José, esposo de la Bienaventurada Virgen María',
     joseph_spouse_of_mary_patron_of_canada: 'San José, Esposo de la Santísima Virgen María, Patrono de Canadá',
     joseph_the_worker: 'San José Obrero',
     josephine_bakhita_virgin: 'Santa Josefina Bakhita, virgen',
