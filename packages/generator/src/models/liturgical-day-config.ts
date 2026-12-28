@@ -168,7 +168,7 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
     if (this.config.scope === 'gregorian') return year;
 
     // The next liturgical year begins on the first Sunday of Advent.
-    return now >= this.config.dates.firstSundayOfAdvent(year + 1) ? year + 1 : year;
+    return now >= this.config.dates.firstSundayOfAdvent(year) ? year + 1 : year;
   }
 
   /** Resolve a single date including exceptions. Recurrences require a calendar and return null here. */

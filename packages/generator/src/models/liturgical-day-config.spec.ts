@@ -1,7 +1,7 @@
 import { LiturgicalDayConfig, buildOccurrence } from './liturgical-day-config';
 
 class StubDates {
-  static firstSundayOfAdvent = (year: number): Date => new Date(Date.UTC(year - 1, 11, 1));
+  static firstSundayOfAdvent = (year: number): Date => new Date(Date.UTC(year, 11, 1));
 }
 
 describe('LiturgicalDayConfig', () => {

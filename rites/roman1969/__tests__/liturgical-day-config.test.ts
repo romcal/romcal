@@ -240,6 +240,9 @@ describe('LiturgicalDayConfig.buildDate', () => {
       ['gregorian', '2026-10-09', 2026],
       ['gregorian', '2026-12-15', 2026],
       ['liturgical', '2026-10-09', 2026],
+      ['liturgical', '2026-11-28', 2026],
+      ['liturgical', '2026-11-29', 2027],
+      ['liturgical', '2026-12-15', 2027],
     ] as const)('uses the current %s year when no year is provided (today: %s)', (scope, today, expected) => {
       jest.useFakeTimers().setSystemTime(new Date(`${today}T12:00:00Z`));
       expect(new LiturgicalDayConfig(new RomcalConfig({ scope })).year).toBe(expected);
