@@ -171,8 +171,9 @@ type DateExceptionCondition = AllXOR<
 >;
 
 /**
- * An exception matches the original date. `ifIsYear` selects its civil year,
- * either on its own or together with one other condition.
+ * Date exceptions are evaluated against the original date.
+ * `ifIsYear` matches its UTC calendar year and can be used
+ * alone or combined with one other condition.
  */
 export type DateDefException = XOR<DateExceptionCondition & { ifIsYear?: number }, { ifIsYear: number }> & {
   /** The replacement date or a day offset from the original date. */
@@ -308,7 +309,8 @@ export type FullDateDefinition<D extends PlacementDateDef = DateDef> = {
   dateDef: D;
 
   /**
-   * Date definition exception
+   * Rules that override the original date when their conditions match.
+   * The last matching rule wins.
    */
   dateExceptions?: DateDefException[];
 };
@@ -548,7 +550,8 @@ export type LiturgicalDayInput<V extends Vocabulary = Vocabulary> = Partial<
   >
 > & {
   /**
-   * Date definition exception
+   * Rules that override the original date when their conditions match.
+   * The last matching rule wins.
    */
   dateExceptions?: DateDefException | DateDefException[];
 

@@ -102,7 +102,9 @@ dateDef: { month: 3, date: 1 },
 dateExceptions: { ifIsYear: 2017, setDate: { month: 2, date: 28 } },
 ```
 
-The calendar definition accepts integers from 0 to 9999 for `ifIsYear`. You can combine it with one of `ifIsDayOfWeek`, `ifIsSameAsDate` or `ifIsBetween`. Both conditions must match. In a list, each rule tests the original date and the last matching rule determines the date. The usual rules of precedence apply on that date.
+`ifIsYear` takes an integer and can be combined with one of `ifIsDayOfWeek`, `ifIsSameAsDate` or `ifIsBetween`. Both conditions must match.
+
+When several exceptions are defined, Romcal evaluates each one against the original date. The last matching exception wins. The usual rules of precedence still apply.
 
 A relative offset such as `{ addDay: 1 }` starts from the original date. A full date in a condition or in `setDate` uses its own `yearOffset`, independently of the one in `dateDef`.
 
