@@ -1,7 +1,7 @@
 import { Color, Colors } from '../constants/colors';
 import { CommonDefinition } from '../constants/commons';
 import { ProperCycles } from '../constants/cycles';
-import { GENERAL_ROMAN_ID, GENERAL_ROMAN_NAME, PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
+import { GENERAL_ROMAN_ID, GENERAL_ROMAN_NAME } from '../constants/general-calendar-names';
 import { isMartyr } from '../constants/martyrology-metadata';
 import { Precedence, Precedences } from '../constants/precedences';
 import { Rank } from '../constants/ranks';
@@ -28,6 +28,7 @@ import {
 import { MartyrologyItem } from '../types/martyrology';
 import { Vocabulary } from '../types/vocabulary';
 import { safeWrapArray } from '../utils/arrays';
+import { isFromProperOfTime } from '../utils/proper-of-time';
 
 import { getRite } from './active-rite';
 import { RomcalConfig } from './config';
@@ -39,6 +40,12 @@ function isValidRecurrence(rule: RecurringDateDef): boolean {
   if (!Number.isInteger(rule.dayOfWeek) || rule.dayOfWeek < 0 || rule.dayOfWeek > 6) return false;
   return Object.keys(rule).every((key) => ['recurring', 'dayOfWeek', 'season'].includes(key));
 }
+
+// Date definitions have scalar fields and an optional array of numeric arguments.
+const dateKey = (date: PlacementDateDef): string => {
+  const normalized = 'recurring' in date ? date : { ...date, yearOffset: date.yearOffset ?? 0 };
+  return JSON.stringify(normalized, Object.keys(normalized).sort());
+};
 
 export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements BaseLiturgicalDayDef<V> {
   readonly #config: RomcalConfig<V>;
@@ -139,7 +146,9 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
       : undefined;
 
     if (input.dateDef) {
-      this.dateDef = input.dateDef;
+      const sameTemporalDate =
+        previousDef && isFromProperOfTime(previousDef) && dateKey(input.dateDef) === dateKey(previousDef.dateDef);
+      this.dateDef = sameTemporalDate ? previousDef.dateDef : input.dateDef;
     } else if (previousDef?.dateDef) {
       this.dateDef = previousDef.dateDef;
     } else {
@@ -171,7 +180,7 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
     const rule = this.dateDef;
     if (rule.recurring !== undefined) {
-      if (fromCalendarId === PROPER_OF_TIME_NAME || previousDef?.input[0]?.fromCalendarId === PROPER_OF_TIME_NAME) {
+      if (isFromProperOfTime({ fromCalendarId, input: previousDef?.input ?? [] })) {
         throw new Error(`The Proper of Time cannot use a recurring date for '${id}'.`);
       }
       if (!isValidRecurrence(rule)) {
@@ -205,19 +214,14 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     }
 
     if (isLiturgicalDayProperOfTimeInput(input)) {
-      const data = input as LiturgicalDayProperOfTimeInput;
-      this.seasons = data.seasons ?? [];
-      this.periods = data.periods ?? [];
+      this.seasons = input.seasons ?? [];
+      this.periods = input.periods ?? [];
+      this.calendarMetadata = input.calendarMetadata;
     } else {
       this.seasons = previousDef?.seasons ?? [];
       this.periods = previousDef?.periods ?? [];
-    }
-
-    if (isLiturgicalDayProperOfTimeInput(input)) {
-      const data = input as LiturgicalDayProperOfTimeInput;
-      this.calendarMetadata = data.calendarMetadata;
-    } else {
-      this.calendarMetadata = {};
+      // Declared season coordinates belong to the original date, including day 1 of Easter.
+      this.calendarMetadata = previousDef?.dateDef === this.dateDef ? previousDef.calendarMetadata : {};
     }
 
     this.martyrology = this.#retrieveMartyrologyData(id, input, fromCalendarId, previousDef);
@@ -254,7 +258,7 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
         throw new Error(
           `In the '${fromCalendarId}' calendar, trying to drop a LiturgicalDay that doesn't exists: '${id}'.`
         );
-      } else if (previousDef.fromCalendarId === PROPER_OF_TIME_NAME) {
+      } else if (isFromProperOfTime(previousDef)) {
         throw new Error(
           `In the '${fromCalendarId}' calendar, you can't drop a LiturgicalDay from the Proper of Time: '${id}'.`
         );

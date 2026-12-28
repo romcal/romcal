@@ -216,7 +216,7 @@ describe('Calendar', () => {
         def('w1', { dates: { current: at('2020-01-01') } }),
         def('extended', {
           fromCalendarId: 'Local',
-          fromExtendedCalendars: [{ fromCalendarId: PROPER_OF_TIME_NAME }],
+          input: [{ fromCalendarId: PROPER_OF_TIME_NAME }, { fromCalendarId: 'Local' }],
           seasons: [],
           dates: { current: at('2020-03-01') },
         }),

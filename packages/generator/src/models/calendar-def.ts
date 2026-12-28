@@ -1,3 +1,4 @@
+import { PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
 import {
   BaseCalendarDef,
   BundleInputs,
@@ -8,7 +9,7 @@ import {
 import { Id } from '../types/common';
 import { RomcalConfigInput } from '../types/config';
 import { DatesConstructor } from '../types/dates';
-import { LiturgicalDayBundleInput } from '../types/liturgical-day';
+import { LiturgicalDayBundleInput, isLiturgicalDayProperOfTimeInput } from '../types/liturgical-day';
 import { Vocabulary } from '../types/vocabulary';
 import { cloneTemporalOverrides, omitTemporalOverrideAnchor } from '../utils/temporal-overrides';
 
@@ -126,7 +127,19 @@ export class CalendarDef<V extends Vocabulary = Vocabulary> implements BaseCalen
       const inputValues: LiturgicalDayBundleInput[] = Array.isArray(this.inputs[id])
         ? (this.inputs[id] as LiturgicalDayBundleInput[])
         : [this.inputs[id] as LiturgicalDayBundleInput];
-      inputValues.forEach((input) => this.#buildDefinition(id, input));
+      inputValues.forEach((input, index) => {
+        // Bundles include the original temporal definition in liturgical scope.
+        // Keep the one built for the requested scope and apply only its overrides.
+        if (
+          index === 0 &&
+          input.fromCalendarId === PROPER_OF_TIME_NAME &&
+          isLiturgicalDayProperOfTimeInput(input) &&
+          this.#config.liturgicalDayDef[id]?.fromCalendarId === PROPER_OF_TIME_NAME
+        ) {
+          return;
+        }
+        this.#buildDefinition(id, input);
+      });
     });
 
     this.#definitionsBuilt = true;

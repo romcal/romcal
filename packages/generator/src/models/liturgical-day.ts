@@ -1,6 +1,5 @@
 import { Color } from '../constants/colors';
 import { CommonDefinition } from '../constants/commons';
-import { PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
 import { Precedences } from '../constants/precedences';
 import { Ranks } from '../constants/ranks';
 import { Id } from '../types/common';
@@ -20,6 +19,7 @@ import { LiturgicalDayConfigOutput } from '../types/liturgical-day-config';
 import { MartyrologyItem } from '../types/martyrology';
 import { Vocabulary } from '../types/vocabulary';
 import { getUtcDateFromString } from '../utils/dates';
+import { isFromProperOfTime } from '../utils/proper-of-time';
 
 import { CyclesMetadata } from './cycles-metadata';
 import { LiturgicalDayConfig } from './liturgical-day-config';
@@ -157,7 +157,7 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
     // Some periods cannot be read off the definition, only off where the date landed
     // in the year being generated. Which those are is the rite's business.
     const { periodsOf } = liturgicalDayConfig.config.rubrics;
-    if (def.fromCalendarId === PROPER_OF_TIME_NAME && periodsOf) {
+    if (periodsOf && isFromProperOfTime(def)) {
       this.periods.unshift(
         ...periodsOf({
           date,
