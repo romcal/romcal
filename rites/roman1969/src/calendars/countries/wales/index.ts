@@ -39,6 +39,8 @@ export class Wales extends CalendarDef {
       customLocaleId: 'david_of_wales_bishop_patron_of_wales',
       precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
       dateDef: { month: 3, date: 1 },
+      // src: https://www.liturgyoffice.org.uk/Calendar/2017/Ordo-2017.pdf#page=1
+      dateExceptions: { ifIsYear: 2017, setDate: { month: 2, date: 28 } },
       titles: { append: [PatronTitle.PatronOfWales] },
     },
 
