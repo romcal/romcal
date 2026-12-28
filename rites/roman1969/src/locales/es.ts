@@ -70,7 +70,7 @@ export const locale: Locale = {
     ash_wednesday: 'Miércoles de Ceniza',
     assumption_of_the_blessed_virgin_mary: 'La Asunción de la Santísima Virgen María',
     /**
-     * based on: https://www.vatican.va/archive/aas/documents/AAS-14-1922-ocr.pdf#page=187
+     * based on: https://www.vatican.va/content/leo-xiv/es/speeches/2026/september/documents/20260925-francia-autorita.html
      */
     assumption_of_the_blessed_virgin_mary_patroness_of_france:
       'La Asunción de la Santísima Virgen María, Patrona Principal de Francia',
