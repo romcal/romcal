@@ -15,7 +15,7 @@ export class GeneralRoman extends CalendarDef {
   };
 
   inputs: Inputs = {
-    // Universal Norms on the Liturgical Year and the Calendar, no. 15.
+    // src: UNLY no. 15
     saturday_memorial_of_the_blessed_virgin_mary: {
       precedence: Precedences.OptionalMemorial_12,
       dateDef: { recurring: 'weekly', dayOfWeek: 6, season: Season.OrdinaryTime },
