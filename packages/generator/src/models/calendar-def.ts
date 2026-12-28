@@ -148,6 +148,7 @@ export class CalendarDef<V extends Vocabulary = Vocabulary> implements BaseCalen
         alternativeTransferDateDefs: input.alternativeTransferDateDefs,
         precedence: input.precedence,
         allowSimilarRankItems: input.allowSimilarRankItems,
+        memorialCoincidence: input.memorialCoincidence,
         customLocaleId: input.customLocaleId,
         isHolyDayOfObligation: input.isHolyDayOfObligation,
         commonsDef: input.commonsDef,

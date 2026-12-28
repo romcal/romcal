@@ -52,6 +52,8 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
   readonly allowSimilarRankItems: boolean;
 
+  declare readonly memorialCoincidence?: BaseLiturgicalDayDef<V>['memorialCoincidence'];
+
   readonly isOptional: boolean;
 
   readonly i18nDef: i18nDef;
@@ -158,6 +160,8 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     this.rank = this.#config.rubrics.rankOf(this.precedence, id);
 
     this.allowSimilarRankItems = input.allowSimilarRankItems ?? previousDef?.allowSimilarRankItems ?? false;
+    const coincidence = input.memorialCoincidence ?? previousDef?.memorialCoincidence;
+    if (coincidence) this.memorialCoincidence = coincidence;
 
     if (isLiturgicalDayProperOfTimeInput(input)) {
       this.commonsDef = previousDef?.commonsDef || [];
@@ -405,6 +409,10 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
       // rank
       ...(dayA.rank !== dayB.rank ? { rank: dayA.rank } : {}),
+
+      ...(dayA.memorialCoincidence !== undefined && dayA.memorialCoincidence !== dayB.memorialCoincidence
+        ? { memorialCoincidence: dayA.memorialCoincidence }
+        : {}),
 
       // commonsDef
       ...(JSON.stringify(dayA.commonsDef) !== JSON.stringify(dayB.commonsDef) ? { commonsDef: dayA.commonsDef } : {}),

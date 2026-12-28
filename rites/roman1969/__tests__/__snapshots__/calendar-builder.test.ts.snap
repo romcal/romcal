@@ -14599,6 +14599,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 1`]
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "prevails",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -16243,7 +16244,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 1`]
   ],
   "2020-06-20": [
     LiturgicalDay {
-      "allowSimilarRankItems": true,
+      "allowSimilarRankItems": false,
       "alternativeTransferDateDefs": [],
       "calendar": {
         "dayOfSeason": 64,
@@ -16284,6 +16285,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 1`]
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "makeAllOptional",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -50542,6 +50544,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 2`]
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "prevails",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -52687,7 +52690,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 2`]
   ],
   "2021-06-12": [
     LiturgicalDay {
-      "allowSimilarRankItems": true,
+      "allowSimilarRankItems": false,
       "alternativeTransferDateDefs": [],
       "calendar": {
         "dayOfSeason": 57,
@@ -52728,6 +52731,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 2`]
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "makeAllOptional",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -89558,6 +89562,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "prevails",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -91197,7 +91202,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
   ],
   "2022-06-25": [
     LiturgicalDay {
-      "allowSimilarRankItems": true,
+      "allowSimilarRankItems": false,
       "alternativeTransferDateDefs": [],
       "calendar": {
         "dayOfSeason": 71,
@@ -91238,6 +91243,7 @@ exports[`Testing calendar snapshots General Roman Calendar in gregorian year 3`]
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "makeAllOptional",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -129571,6 +129577,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "prevails",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -131215,7 +131222,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
   ],
   "2020-06-20": [
     LiturgicalDay {
-      "allowSimilarRankItems": true,
+      "allowSimilarRankItems": false,
       "alternativeTransferDateDefs": [],
       "calendar": {
         "dayOfSeason": 64,
@@ -131256,6 +131263,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 1`
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "makeAllOptional",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -165514,6 +165522,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 2`
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "prevails",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -167659,7 +167668,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 2`
   ],
   "2021-06-12": [
     LiturgicalDay {
-      "allowSimilarRankItems": true,
+      "allowSimilarRankItems": false,
       "alternativeTransferDateDefs": [],
       "calendar": {
         "dayOfSeason": 57,
@@ -167700,6 +167709,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 2`
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "makeAllOptional",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -204530,6 +204540,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "prevails",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
@@ -206169,7 +206180,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
   ],
   "2022-06-25": [
     LiturgicalDay {
-      "allowSimilarRankItems": true,
+      "allowSimilarRankItems": false,
       "alternativeTransferDateDefs": [],
       "calendar": {
         "dayOfSeason": 71,
@@ -206210,6 +206221,7 @@ exports[`Testing calendar snapshots General Roman Calendar in liturgical year 3`
       "isHolyDayOfObligation": false,
       "isOptional": false,
       "martyrology": [],
+      "memorialCoincidence": "makeAllOptional",
       "periods": [
         "LATE_ORDINARY_TIME",
       ],
