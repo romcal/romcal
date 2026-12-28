@@ -4,6 +4,8 @@ export type EasterDate = {
   day: number;
 };
 
+export const MIN_JULIAN_EASTER_YEAR = 326;
+
 const GREGORIAN_EPOCH = 1721425.5;
 
 /**
@@ -149,8 +151,10 @@ export const calculateJulianEasterDate = (year: number): Date => {
  * @param year
  */
 export const calculateJulianEasterDateToGregorianDate = (year: number): EasterDate => {
-  if (year < 326) {
-    throw new Error('Easter date calculation within the Julian calendar is not valid for years before 326 AD');
+  if (year < MIN_JULIAN_EASTER_YEAR) {
+    throw new Error(
+      `Easter date calculation within the Julian calendar is not valid for years before ${MIN_JULIAN_EASTER_YEAR} AD`
+    );
   }
 
   const date = julianToGregorian(calculateJulianEasterDate(year));

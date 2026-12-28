@@ -111,12 +111,8 @@ each liturgical day is depending on the proper of seasons or the sanctorale, and
 
 ### `year`
 
-An `integer` that defines the calendar year to compute.
-
-Note: if the output `scope` is defined as a `liturgical` calendar, the `year` property refer to the main period of the liturgical calendar.
-See just below for more details.
-
-Default: current system year.
+An integer specifying the year to compute. If omitted, Romcal uses the current Gregorian or liturgical year according to `scope`.
+The liturgical year advances at 00:00 UTC on the first Sunday of Advent.
 
 ### `scope`
 
