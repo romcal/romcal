@@ -22,6 +22,7 @@ The new architecture helped to introduce new features without performance and co
 
 #### Fixed
 
+- In liturgical scope, the current year now changes on the first Sunday of Advent. `getOneLiturgicalDay` also looks up celebrations across both Gregorian years covered by the liturgical year.
 - Mary, Mother of the Church, takes precedence over coinciding memorials of saints and blesseds regardless of definition order, including St Philip Neri on 26 May 2042.
 - When the Immaculate Heart of Mary coincides with another obligatory memorial, the General Roman Calendar lists the weekday first and both memorials as optional. The French national calendar keeps the Immaculate Heart alone ([#1275](https://github.com/romcal/romcal/issues/1275)).
 - When a calendar adds martyrology entries to a celebration, `fromExtendedCalendars` records the previous list of IDs.
