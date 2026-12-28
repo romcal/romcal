@@ -10,7 +10,6 @@ import { PartialCyclesDef } from '../types/cycles-metadata';
 import {
   BaseLiturgicalDayDef,
   CalendarMetadata,
-  DateDef,
   DateDefException,
   FromCalendarId,
   FullDateDefinition,
@@ -18,6 +17,8 @@ import {
   LiturgicalDayInput,
   LiturgicalDayProperOfTimeInput,
   LiturgyDayDiff,
+  PlacementDateDef,
+  RecurringDateDef,
   MartyrologyItemRedefined,
   RomcalTitles,
   TitlesDef,
@@ -31,12 +32,19 @@ import { safeWrapArray } from '../utils/arrays';
 import { getRite } from './active-rite';
 import { RomcalConfig } from './config';
 
+// Calendar bundles can also come from untyped JavaScript or JSON.
+function isValidRecurrence(rule: RecurringDateDef): boolean {
+  if (rule.recurring !== 'weekly' || typeof rule.season !== 'string' || !rule.season) return false;
+  if (!Number.isInteger(rule.dayOfWeek) || rule.dayOfWeek < 0 || rule.dayOfWeek > 6) return false;
+  return Object.keys(rule).every((key) => ['recurring', 'dayOfWeek', 'season'].includes(key));
+}
+
 export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements BaseLiturgicalDayDef<V> {
   readonly #config: RomcalConfig<V>;
 
   readonly id: Id;
 
-  readonly dateDef: DateDef;
+  readonly dateDef: PlacementDateDef<V>;
 
   readonly dateExceptions: DateDefException[];
 
@@ -158,6 +166,19 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     }
 
     this.rank = this.#config.rubrics.rankOf(this.precedence, id);
+
+    const rule = this.dateDef;
+    if (rule.recurring !== undefined) {
+      if (fromCalendarId === PROPER_OF_TIME_NAME || previousDef?.input[0]?.fromCalendarId === PROPER_OF_TIME_NAME) {
+        throw new Error(`The Proper of Time cannot use a recurring date for '${id}'.`);
+      }
+      if (!isValidRecurrence(rule)) {
+        throw new Error(`Invalid recurring date for '${id}'.`);
+      }
+      if (this.dateExceptions.length || this.alternativeTransferDateDefs.length) {
+        throw new Error(`Recurring dates cannot have date exceptions or alternative transfer dates ('${id}').`);
+      }
+    }
 
     this.allowSimilarRankItems = input.allowSimilarRankItems ?? previousDef?.allowSimilarRankItems ?? false;
     const coincidence = input.memorialCoincidence ?? previousDef?.memorialCoincidence;

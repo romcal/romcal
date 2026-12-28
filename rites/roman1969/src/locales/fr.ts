@@ -984,6 +984,7 @@ export const locale: Locale = {
     rusticus_of_narbonne_bishop: 'Saint Rustique de Narbonne, évêque († 461)',
     salome_disciple: 'Sainte Marie Salomé, disciple du Seigneur', // src: mr_fr_1984_ed1_nimes
     salvius_of_albi_bishop: 'Saint Salvi, évêque († 584)', // src: https://albi.catholique.fr/wp-content/uploads/sites/24/2026/04/calendrier-liturgique-propre-du-diocese-dalbi.pdf
+    saturday_memorial_of_the_blessed_virgin_mary: 'Sainte Marie le samedi', // src: mr_fr_2021_ed3, https://liturgie.catholique.fr/wp-content/uploads/sites/11/2024/04/import-PRESENTATION_GENERALE_DE_LA_LITURGIE_DES_HEURES.pdf#page=41
     saturnin_of_toulouse_bishop: 'Saint Saturnin, évêque et martyr († v. 257)', // src: mr_fr_1974_ed1_region_apostolique_du_midi
     savin_of_lavedan_hermit: 'Saint Savin, ermite († Ve s.)',
     schetzel_of_grunewald_hermit: 'Bienheureux Schecelin ou Schetzel, ermite († 1138 ou 1139)', // src: mr_fr_2021_ed3

@@ -10,6 +10,8 @@ import {
   LiturgicalDayDefinitions as GenericLiturgicalDayDefinitions,
   LiturgicalDayInput as GenericLiturgicalDayInput,
   LiturgyDayDiff as GenericLiturgyDayDiff,
+  PlacementDateDef as GenericPlacementDateDef,
+  RecurringDateDef as GenericRecurringDateDef,
   RomcalCalendarMetadata as GenericRomcalCalendarMetadata,
   RomcalConfig as GenericRomcalConfig,
 } from '@internal/generator';
@@ -48,4 +50,6 @@ export type LiturgicalCalendar = GenericLiturgicalCalendar<Roman1969Vocabulary>;
 export type LiturgicalDayDefinitions = GenericLiturgicalDayDefinitions<Roman1969Vocabulary>;
 export type LiturgicalDayInput = GenericLiturgicalDayInput<Roman1969Vocabulary>;
 export type LiturgyDayDiff = GenericLiturgyDayDiff<Roman1969Vocabulary>;
+export type PlacementDateDef = GenericPlacementDateDef<Roman1969Vocabulary>;
+export type RecurringDateDef = GenericRecurringDateDef<Roman1969Vocabulary>;
 export type RomcalCalendarMetadata = GenericRomcalCalendarMetadata<Roman1969Vocabulary>;

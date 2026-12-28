@@ -822,6 +822,7 @@ export const locale: Locale = {
     salomea_of_poland_religious: 'Sel. Salomea von Polen, Ordensfrau',
     sancha_of_portugal_and_mafalda_of_portugal_virgins: 'Sel.n Sancha und Mafalda, Jungfrauen',
     sara_salkahazi_virgin: 'Sel. Sára Salkaházi, Jungfrau und Märtyrerin',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Marien-Samstag', // src: https://www.erzdioezese-wien.at/dl/unnqJKJKLLNoKJqx4KJK/direktorium_gesamt_2025_26_final_web_pdf#page=137
     schetzel_of_grunewald_hermit: 'Sel. Schetzel, Einsiedler im Grünewald',
     scholastica_of_nursia_virgin: 'Hl. Scholastika, Jungfrau',
     sebastian_de_aparicio_religious: 'Sel. Sebastian de Aparicio, Ordensmann',

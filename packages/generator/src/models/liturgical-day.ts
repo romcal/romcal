@@ -6,12 +6,12 @@ import { Ranks } from '../constants/ranks';
 import { Id } from '../types/common';
 import {
   BaseLiturgicalDay,
-  DateDef,
   DateDefException,
   FromCalendarId,
   FullDateDefinition,
   LiturgicalDayTransfer,
   LiturgyDayDiff,
+  PlacementDateDef,
   RomcalCalendarMetadata,
   RomcalTitles,
   i18nDef,
@@ -38,7 +38,7 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
 
   declare readonly transfer?: LiturgicalDayTransfer;
 
-  readonly dateDef: DateDef;
+  readonly dateDef: PlacementDateDef<V>;
 
   readonly dateExceptions: DateDefException[];
 

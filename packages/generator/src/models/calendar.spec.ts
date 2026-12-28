@@ -85,6 +85,7 @@ const def = (id: string, extra: Overrides = {}): Overrides => ({
   precedence: 'low',
   isOptional: false,
   allowSimilarRankItems: false,
+  dateDef: { month: 1, date: 1 },
   dates: {},
   ...extra,
 });
@@ -134,6 +135,26 @@ const idsOf = (days: Record<string, FakeDay[]>): Record<string, string[]> =>
 
 describe('Calendar', () => {
   describe('generateCalendar', () => {
+    test('places each matching weekday once before the rite resolves the day', () => {
+      const { generate, buildDate } = setup([
+        // The declared weekday can differ from the civil date after a date exception.
+        def('second', { dates: { current: at('2020-01-11') }, calendarMetadata: { dayOfWeek: 5 } }),
+        def('first', { dates: { current: at('2020-01-04') } }),
+        def('other', { dates: { current: at('2020-01-05') } }),
+        sanctoral('weekly', { dateDef: { recurring: 'weekly', dayOfWeek: 6, season: 'advent' }, rank: Ranks.OptionalMemorial }),
+      ]);
+
+      const days = generate();
+      expect(Object.keys(days)).toEqual(['2020-01-04', '2020-01-05', '2020-01-11']);
+      expect(idsOf(days)).toEqual({
+        '2020-01-04': ['weekly', 'first'],
+        '2020-01-05': ['other'],
+        '2020-01-11': ['weekly', 'second'],
+      });
+      expect(days['2020-01-11'][0].weekday).toBe(days['2020-01-11'][1]);
+      expect(buildDate).toHaveBeenCalledTimes(3);
+    });
+
     test('orders the days of a date by precedence, and gives a feast or a memorial its weekday', () => {
       const { generate } = setup([
         def('w1', { dates: { current: at('2020-01-01') }, calendarMetadata: { dayOfWeek: 3 } }),

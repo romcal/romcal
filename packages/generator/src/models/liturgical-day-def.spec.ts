@@ -52,6 +52,24 @@ describe('LiturgicalDayDef', () => {
     });
   });
 
+  describe('recurring dates', () => {
+    const dateDef = { recurring: 'weekly', dayOfWeek: 6, season: 'advent' };
+
+    it('rejects a recurring definition in the Proper of Time, including a local override', () => {
+      const config = makeConfig();
+      expect(() => build('day', base({ dateDef }), PROPER_OF_TIME_NAME, config)).toThrow('The Proper of Time');
+      build('day', base(), PROPER_OF_TIME_NAME, config);
+      expect(() => build('day', { dateDef }, 'france', config)).toThrow('The Proper of Time');
+    });
+
+    it('checks inherited exceptions when a local calendar changes a single date to a recurrence', () => {
+      const config = makeConfig();
+      build('day', base({ dateExceptions: [EXCEPTION] }), GENERAL_ROMAN_ID, config);
+      expect(() => build('day', { dateDef }, 'france', config)).toThrow('Recurring dates cannot have');
+      expect(build('day', { dateDef, dateExceptions: [] }, 'france', config).dateDef).toEqual(dateDef);
+    });
+  });
+
   describe('a new definition with minimal input', () => {
     it('fills every property with its default and registers itself', () => {
       const config = makeConfig();

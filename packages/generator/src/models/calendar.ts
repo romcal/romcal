@@ -44,6 +44,10 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     this.dates = new config.dates(config, liturgicalDayConfig.year);
   }
 
+  #startOfSeasons(year: number): Record<string, Date> {
+    return (this.#startOfSeasonsDic[year] ??= this.#liturgicalDayConfig.dates.startOfSeasons(year));
+  }
+
   /**
    * Build calendar metadata when no base day is available, including standalone lookups.
    * @param def
@@ -61,9 +65,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       currentYear += 1;
     }
 
-    const startOfSeasonsDic =
-      this.#startOfSeasonsDic[currentYear] ||
-      (this.#startOfSeasonsDic[currentYear] = this.#liturgicalDayConfig.dates.startOfSeasons(currentYear));
+    const startOfSeasonsDic = this.#startOfSeasons(currentYear);
 
     const endOfSeasonsDic =
       this.#endOfSeasonsDic[currentYear] ||
@@ -132,9 +134,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     // generated for each day of the year. A Proper of Time definition has no base.
     let baseData: LiturgicalDay<V> | null = null;
     if (!isFromProperOfTime) {
-      // Two LiturgicalDay objects with the same ID can occur within the same liturgical
-      // year, for example Saint Andrew Apostle (30 November 2011 and 30 November 2012)
-      // in liturgical year 2012.
+      // The same ID can occur on several dates in a liturgical year.
       baseData = builtData.byIds[builtData.datesIndex[dateStr][0]].find((d) => d.date === dateStr) ?? null;
     }
 
@@ -162,14 +162,24 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
    * Build the LiturgicalDay data collection, with their dates
    * @private
    */
-  #buildDatesData(exceptions: Map<LiturgicalDay<V>, DateDefException>): LiturgicalBuiltData<V> {
+  #buildDatesData(
+    exceptions: Map<LiturgicalDay<V>, DateDefException>,
+    lookup?: LiturgicalDayDef<V>
+  ): LiturgicalBuiltData<V> {
     const builtData: LiturgicalBuiltData<V> = {
       byIds: {} as ByIds<V>,
       datesIndex: {} as DatesIndex,
     };
 
+    const recurring: LiturgicalDayDef<V>[] = [];
     Object.values(this.#config.liturgicalDayDef).forEach((def) => {
       const isFromProperOfTime = this.#fromProperOfTime(def);
+      // A standalone lookup only needs the Proper of Time and the requested definition.
+      if (lookup && !isFromProperOfTime && def !== lookup) return;
+      if (def.dateDef.recurring) {
+        recurring.push(def);
+        return;
+      }
 
       // In a Liturgical Calendar scope:
       // - Because a Liturgical Year is straddling 2 Gregorian year,
@@ -199,27 +209,40 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       });
     });
 
-    // Order data by date
-    builtData.datesIndex = Object.keys(builtData.datesIndex)
-      .sort()
-      .reduce(
-        (obj: DatesIndex, id) => ({
-          ...obj,
-          [id]: builtData.datesIndex[id],
-        }),
-        {}
-      );
+    const dates = Object.keys(builtData.datesIndex).sort();
+    builtData.datesIndex = Object.fromEntries(dates.map((date) => [date, builtData.datesIndex[date]]));
+
+    // The Proper of Time already spans the requested year, including discontinuous
+    // seasons. Add recurring candidates after annual ones, before applying the rubrics.
+    for (const def of recurring) {
+      const rule = def.dateDef;
+      const seasons = this.#startOfSeasons(this.#liturgicalDayConfig.year);
+      if (!rule.season || !Object.prototype.hasOwnProperty.call(seasons, rule.season)) {
+        throw new Error(`Unknown season '${rule.season}' for '${def.id}'.`);
+      }
+
+      for (const dateStr of dates) {
+        const date = getUtcDateFromString(dateStr);
+        if (date.getUTCDay() !== rule.dayOfWeek) continue;
+
+        const ids = builtData.datesIndex[dateStr];
+        const base = builtData.byIds[ids[0]].find((d) => d.date === dateStr);
+        if (!base?.seasons.includes(rule.season)) continue;
+
+        const day = this.#liturgicalDay(def, date, builtData);
+        (builtData.byIds[def.id] ??= []).push(day);
+        ids.push(def.id);
+        if (lookup) break;
+      }
+    }
 
     return builtData;
   }
 
   /**
-   * Get one LiturgicalDay by its ID.
-   * Return undefined if not found, or null if the LiturgicalDay do not occur in the provided year.
-   * Note: this function compute only one LiturgicalDay without the liturgical whole year background,
-   * so some metadata may be missing, and the precedence rules between different LiturgicalDay
-   * objects are ignored.
-   * @param id
+   * Look up a celebration without applying precedence. Some metadata may be incomplete.
+   * For a recurring definition, return the first matching occurrence in the requested scope.
+   * Return `undefined` for an unknown ID and `null` if no date matches.
    */
   getOneLiturgicalDay(id: Id): LiturgicalDay<V> | null | undefined {
     // Return undefined if not found
@@ -228,6 +251,8 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     }
 
     const def = this.#config.liturgicalDayDef[id];
+
+    if (def.dateDef.recurring) return this.#buildDatesData(new Map(), def).byIds[id]?.[0] ?? null;
 
     // Compute the date of the LiturgicalDayDef
     const occurrence = buildOccurrence(this.#liturgicalDayConfig, def);
@@ -272,7 +297,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     // Order the date's celebrations and incoming transfers by precedence. During a lookup,
     // exclude the transfers that the source date is reconsidering.
     const daysOf = (dateStr: string, exclude?: readonly OccurrenceTransfer<V>[]): LiturgicalDay<V>[] => {
-      // The same id can occur twice in one liturgical year, once in each Gregorian year.
+      // Recurring celebrations and some annual dates can occur more than once in a liturgical year.
       const days = builtData.datesIndex[dateStr].map(
         (id) => builtData.byIds[id].find((day) => day.date === dateStr) as LiturgicalDay<V>
       );

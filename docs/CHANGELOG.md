@@ -12,8 +12,13 @@ The new architecture helped to introduce new features without performance and co
 
 #### Added
 
+- [Weekly recurrences within a liturgical season](calendar-definitions.md#recurring-weekdays) in `dateDef`, including the optional memorial of the Blessed Virgin Mary on Saturdays of Ordinary Time. The `dateDef` field now accepts `PlacementDateDef`, which includes both `DateDef` and `RecurringDateDef`. Update or rebuild localized calendar bundles to include the Saturday memorial.
 - Calendar definitions can specify [`memorialCoincidence`](calendar-definitions.md#coinciding-obligatory-memorials) for coinciding obligatory memorials in the 1969 rite. Update the calendar packages or rebuild custom bundles to include these rules.
 - Transferred celebrations now expose their original date in `transfer.from`. When two dates remain equally eligible and equally close to the original date, [`transfer.candidateDates`](data-output.md#transfers) lists both.
+
+#### Changed
+
+- The same celebration ID can occur on multiple dates even in a Gregorian year. Use the date and ID together when indexing occurrences.
 
 #### Fixed
 

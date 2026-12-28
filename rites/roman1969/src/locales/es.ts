@@ -461,6 +461,7 @@ export const locale: Locale = {
     rosalie_jeanne_marie_rendu_virgin: 'Beata Rosalía Rendu, virgen',
     rose_of_lima_virgin: 'Santa Rosa de Lima, virgen',
     rose_philippine_duchesne_virgin: 'Santa Rosa Filipina Duchesne, virgen',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Santa María en sábado', // src: https://www.conferenciaepiscopal.es/wp-content/uploads/2026/11/Calendario%20Liturgico%202026-2027.pdf#page=75
     scholastica_of_nursia_virgin: 'Santa Escolástica, virgen',
     sebastian_de_aparicio_religious: 'Beato Sebastián de Aparicio, religioso',
     sebastian_of_milan_martyr: 'San Sebastián, mártir',

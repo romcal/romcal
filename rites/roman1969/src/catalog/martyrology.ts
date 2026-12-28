@@ -6945,6 +6945,10 @@ export const Martyrology: { catalog: MartyrologyCatalog } = {
       name: 'Sára Salkaházi',
       titles: [Title.Virgin, Title.Martyr],
     },
+    // src: mr_la_2008_ed3
+    saturday_memorial_of_the_blessed_virgin_mary: {
+      name: 'The Blessed Virgin Mary on Saturday',
+    },
     // src:
     // - mr_fr_1974_ed1_region_apostolique_du_midi
     // - https://en.wikipedia.org/wiki/Saturnin

@@ -412,6 +412,7 @@ export const locale: Locale = {
     rosalie_jeanne_marie_rendu_virgin: 'Bł. Rozalii Rendu, dziewicy',
     rose_of_lima_virgin: 'Św. Róży z Limy, dziewicy',
     salomea_of_poland_religious: 'Bł. Salomei, zakonnicy',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Najświętszej Maryi Panny w sobotę', // src: https://archidiecezjakatowicka.pl/images/ordo/2020/objasnienia2020.pdf#page=10
     scholastica_of_nursia_virgin: 'Św. Scholastyki, dziewicy',
     sebastian_of_milan_martyr: 'Św. Sebastiana, męczennika',
     seven_holy_founders_of_the_servite_order: 'Świętych Siedmiu Założycieli Zakonu Serwitów Najświętszej Maryi Panny',

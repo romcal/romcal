@@ -87,18 +87,13 @@ class Romcal {
   }
 
   /**
-   * Get one LiturgicalDay by its ID.
-   * Return undefined if not found, or null if the LiturgicalDay do not occur in the provided year.
-   * Note: this function compute only one LiturgicalDay without the liturgical whole year background,
-   * so some metadata may be missing, and the precedence rules between different LiturgicalDay
-   * objects are ignored.
+   * By default, return the first matching occurrence without applying precedence.
+   * Some metadata may be incomplete. Set `computeInWholeYear` to return the first
+   * occurrence retained after applying precedence.
    *
-   * Optionally, you can set the `computeInWholeYear` option to `true`,
-   * so all the liturgical calendar will be computed before returning the desired liturgical day.
-   * With this option enabled, all the metadata and precedence rules are correctly computed.
-   *
-   * @param id
-   * @param options
+   * Return `undefined` for an unknown ID and `null` if no date matches.
+   * If precedence excludes every occurrence, the whole-year lookup returns
+   * `null` for a recurring definition and `undefined` for a single-date definition.
    */
   getOneLiturgicalDay(
     id: Id,
@@ -112,17 +107,16 @@ class Romcal {
         const ldConfig = new LiturgicalDayConfig(this.#config, y);
 
         this.getAllDefinitions()
-          .then(() => {
-            const partialLd = new Calendar(this.#config, ldConfig).getOneLiturgicalDay(id);
-            if (!options.computeInWholeYear) return resolve(partialLd);
+          .then((definitions) => {
+            const recurring = definitions[id]?.dateDef?.recurring;
+            if (!options.computeInWholeYear || !recurring) {
+              const partialLd = new Calendar(this.#config, ldConfig).getOneLiturgicalDay(id);
+              if (!options.computeInWholeYear || !partialLd) return resolve(partialLd);
+            }
 
-            if (!partialLd) resolve(partialLd);
             return this.generateCalendar(ldConfig.year).then((value) => {
-              resolve(
-                Object.values(value)
-                  .flat()
-                  .find((d) => d.id === id)
-              );
+              const first = Object.values(value).flat().find((d) => d.id === id);
+              resolve(recurring && !first ? null : first);
             });
           })
           .catch(reject);
@@ -331,6 +325,7 @@ class Romcal {
 }
 
 export type { LiturgicalDayTransfer } from '@internal/generator';
+export type { PlacementDateDef, RecurringDateDef } from './models';
 
 export {
   Romcal,

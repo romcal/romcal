@@ -360,6 +360,7 @@ export const locale: Locale = {
     roch_of_montpellier: '圣洛克', // src: mr_zh_2017_ed3
     romuald_of_ravenna_abbot: '圣罗慕铎，院长', // src: mr_zh_2017_ed3
     rose_of_lima_virgin: '圣女罗撒，童贞', // src: mr_zh_2017_ed3
+    saturday_memorial_of_the_blessed_virgin_mary: '星期六圣母纪念',
     scholastica_of_nursia_virgin: '圣女斯高拉蒂加，童贞', // src: mr_zh_2017_ed3
     sebastian_of_milan_martyr: '圣巴斯弟盎，殉道', // src: mr_zh_2017_ed3
     seven_holy_founders_of_the_servite_order: '圣母忠仆会七位会祖', // src: mr_zh_2017_ed3
