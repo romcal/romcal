@@ -216,12 +216,9 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
     this.fromCalendarId = fromCalendarId;
 
-    // Check object differences between the previously inherited object
-    // and the new one
-    this.fromExtendedCalendars = previousDef?.fromExtendedCalendars ?? [];
+    this.fromExtendedCalendars = previousDef?.fromExtendedCalendars.slice() ?? [];
     if (previousDef) {
       const diff = LiturgicalDayDef.#getLiturgicalDayDiff(previousDef, this);
-      // Store object diffs in the new LiturgicalDay object
       if (diff) this.fromExtendedCalendars.push(diff);
     }
 
@@ -276,14 +273,14 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     fromCalendarId: Id,
     previousDef?: LiturgicalDayDef<V>
   ): MartyrologyItem[] {
-    // Retrieve the Martyrology items from the inherited LiturgicalDay object,
-    // or create a new empty list.
-    const martyrology: MartyrologyItem[] = previousDef?.martyrology ?? [];
+    // Apply overrides to copies so the parent still holds the original values for the diff.
+    const martyrology: MartyrologyItem[] = previousDef?.martyrology.map((item) => ({ ...item })) ?? [];
 
-    // [1] Then, check if Martyrology data exists from the date definition;
-    // [2] if martyrology data do not exist, but an inherited LiturgicalDay exists: do nothing more;
-    // [3] if martyrology no not exists, and there is no inheritance: take the def ID as the martyrology item ID.
-    (input.martyrology ?? (previousDef && []) ?? [id]).forEach((martyrologyId: string | MartyrologyItemRedefined) => {
+    // Initial definitions use catalog titles. Extensions build on overrides already applied to the working list.
+    const titleSources = previousDef ? martyrology : undefined;
+
+    // Only an initial definition defaults to the celebration's own ID.
+    (input.martyrology ?? (previousDef ? [] : [id])).forEach((martyrologyId: string | MartyrologyItemRedefined) => {
       const pointer = typeof martyrologyId === 'string' ? { id: martyrologyId } : martyrologyId;
 
       // Add the matching Martyrology item in the Martyrology list defined above this forEach loop.
@@ -313,7 +310,7 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
         // Combine specific martyrology item `titles`, if provided.
         if (pointer.titles) {
-          martyrologyItem.titles = this.#combineTitles(pointer.titles, pointer.id, previousDef);
+          martyrologyItem.titles = this.#combineTitles(pointer.titles, pointer.id, titleSources);
         }
 
         // If the Martyrology item is not found, it means this item is badly referenced in the date definition.
@@ -339,7 +336,7 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     const titles = input.titles;
     if (titles) {
       martyrology.forEach((m) => {
-        m.titles = this.#combineTitles(titles, m.id, previousDef);
+        m.titles = this.#combineTitles(titles, m.id, titleSources);
       });
       if (martyrology.length === 0) {
         throw new Error(
@@ -351,27 +348,13 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     return martyrology;
   }
 
-  /**
-   * Helper function to combine defined martyrology titles
-   * @param titlesDef
-   * @param martyrologyId
-   * @param previousDef
-   */
-  #combineTitles(titlesDef: TitlesDef, martyrologyId: Id, previousDef?: LiturgicalDayDef<V>): RomcalTitles {
+  #combineTitles(titlesDef: TitlesDef, id: Id, titleSources?: MartyrologyItem[]): RomcalTitles {
     if (Array.isArray(titlesDef)) return titlesDef;
     // Untyped calendar bundles may contain a single string instead of a list.
     if (typeof titlesDef !== 'object') return [];
 
-    return [
-      // Use a [...new Set(array)] to remove duplicates in the array
-      ...new Set([
-        ...(titlesDef.prepend ?? []),
-        ...(previousDef?.martyrology.find((m) => m.id === martyrologyId)?.titles ??
-          this.#config.martyrologyCatalog[martyrologyId].titles ??
-          []),
-        ...(titlesDef.append ?? []),
-      ]),
-    ];
+    const base = titleSources?.find((item) => item.id === id)?.titles ?? this.#config.martyrologyCatalog[id].titles;
+    return [...new Set([...(titlesDef.prepend ?? []), ...(base ?? []), ...(titlesDef.append ?? [])])];
   }
 
   /**
@@ -439,7 +422,8 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
       ...(JSON.stringify(dayA.titles) !== JSON.stringify(dayB.titles) ? { titles: dayA.titles } : {}),
 
       // martyrology
-      ...(JSON.stringify(dayA.martyrology) !== JSON.stringify(dayB.martyrology)
+      ...(dayA.martyrology.length !== dayB.martyrology.length ||
+      dayA.martyrology.some((item, index) => item.id !== dayB.martyrology[index].id)
         ? { martyrology: dayA.martyrology.map((m) => m.id) }
         : {}),
 
