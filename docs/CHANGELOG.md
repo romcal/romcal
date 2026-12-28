@@ -27,6 +27,7 @@ The new architecture helped to introduce new features without performance and co
 - When a Sunday of Advent, Lent or Easter impedes a solemnity (UNLY no. 5), Romcal tries the following Monday, then the next available day. Palm Sunday and Easter Sunday follow the closest-day rule unless a specific exception applies.
 - When the Sacred Heart of Jesus falls on 24 June, the Nativity of St John the Baptist is anticipated to 23 June, except where St John the Baptist is a patron, as ruled by the Holy See for 2022; the later coincidences (2033 and 2044) extrapolate that ruling.
 - A transferred day carries the date and the calendar metadata of the date it is transferred to.
+- `toJson()` and `calculateProperties: true` now use the season and color names of the day as celebrated. The nested `weekday`, when present, is a plain object with its own localized names.
 - In Mexico, Our Lady of Guadalupe is kept on 12 December when it is a Sunday of Advent, instead of being transferred to the Monday, by authorisation of the Congregation for Divine Worship (17 January 2013).
 - In Ireland, St Patrick is kept on 17 March when it is a Sunday of Lent other than Palm Sunday, instead of being transferred to the Monday.
 - When St Joseph falls in Holy Week and the Saturday before Palm Sunday is occupied, Romcal looks for the first available day before that Saturday. In 2035 and 2046 this keeps St Patrick on 17 March and places St Joseph on 16 March in England and Ireland.

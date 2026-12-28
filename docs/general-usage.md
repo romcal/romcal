@@ -214,9 +214,9 @@ console.log(laCalendar[today]);
 
 ### outputOptions
 
-Defines a set of options to customize the output of the calendar.
+With `calculateProperties` set to `false` (the default), `generateCalendar()` returns `LiturgicalDay` instances that compute localized names on demand.
 
-- `calculateProperties`: Calculate properties ahead of time so that localized fields like `name` are serialized in the output. This is `false` by default.
+Use `day.toJson()` for a single day or set `outputOptions: { calculateProperties: true }` for the whole calendar. Both return the day and its `weekday`, when present, as plain objects with their own `name`, `rankName`, `seasonNames` and `colorNames`. Calling `toJson()` leaves the original instances unchanged.
 
 ## Refines and filter results by criteria
 

@@ -229,6 +229,13 @@ describe('liturgical-day.ts', () => {
   });
 
   describe('toJson', () => {
+    it('preserves a weekday that has already been serialized', () => {
+      const weekday = make({ def: makeDef({ id: 'weekday' }) }).day.toJson();
+      const { day } = make({ weekday });
+
+      expect(day.toJson().weekday).toEqual(weekday);
+    });
+
     it('includes the name and rank name in the serialized copy of the day', () => {
       const { day } = make();
       const json = day.toJson();

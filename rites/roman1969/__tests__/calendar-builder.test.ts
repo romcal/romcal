@@ -401,6 +401,49 @@ describe('Testing calendar generation functions', () => {
   });
 
   describe('Calendar Output Options', () => {
+    it.each([false, true])('serializes day and weekday names (calculateProperties=%s)', async (calculateProperties) => {
+      const calendar = await new Romcal({
+        localizedCalendar: GeneralRoman_En,
+        outputOptions: { calculateProperties },
+      }).generateCalendar(2025);
+
+      const [memorial] = calendar['2025-01-02'];
+      const [weekday, patrick] = calendar['2025-03-17'];
+      const output = (day: LiturgicalDay) => (calculateProperties ? day : day.toJson());
+      const serialized = output(patrick);
+
+      expect(output(memorial)).toMatchObject({
+        id: 'basil_the_great_and_gregory_nazianzen_bishops',
+        seasonNames: ['Christmas Time'],
+        colorNames: ['white'],
+      });
+      expect(output(weekday)).not.toHaveProperty('weekday');
+      expect(serialized.weekday).not.toHaveProperty('toJson');
+      expect(JSON.parse(JSON.stringify(serialized))).toMatchObject({
+        id: 'patrick_of_ireland_bishop',
+        seasonNames: ['Lent'],
+        colors: [],
+        colorNames: [],
+        weekday: {
+          id: 'lent_2_monday',
+          name: 'Monday of the second week of Lent',
+          rankName: 'weekday',
+          seasonNames: ['Lent'],
+          colorNames: ['purple'],
+        },
+      });
+    });
+
+    it('keeps the original weekday instance when serializing a memorial', async () => {
+      const calendar = await new Romcal({ localizedCalendar: GeneralRoman_En }).generateCalendar(2025);
+      const [weekday, patrick] = calendar['2025-03-17'];
+      const serialized = patrick.toJson();
+
+      expect(patrick.weekday).toBe(weekday);
+      expect(serialized.weekday).not.toBe(weekday);
+      expect(JSON.parse(JSON.stringify(patrick)).weekday).not.toHaveProperty('name');
+    });
+
     it('should calculate localized fields', async () => {
       const calendar = Object.values(
         await new Romcal({
