@@ -105,11 +105,11 @@ describe('Solemnities moved by a date exception', () => {
     expect((await generate(bundle, 2024))[expected][0].transfer).toStrictEqual({ from: '2024-04-21' });
   });
 
-  test('a movable solemnity proposed for Monday moves on when a feast holds that date', async () => {
+  test.each([{}, { ifIsYear: 2024 }])('a Monday proposed by a Sunday exception skips a feast (%j)', async (rule) => {
     const bundle = withInputs(GeneralRoman_En, {
       solemnity: [{
         dateDef: { dateFn: 'divineMercySunday', addDay: 14 },
-        dateExceptions: [{ ifIsDayOfWeek: 0, setDate: { addDay: 1 } }],
+        dateExceptions: [{ ...rule, ifIsDayOfWeek: 0, setDate: { addDay: 1 } }],
         precedence: Romcal.Precedences.GeneralSolemnity_3,
       }],
       feast: [{ dateDef: { month: 4, date: 22 }, precedence: Romcal.Precedences.GeneralFeast_7 }],
@@ -117,6 +117,19 @@ describe('Solemnities moved by a date exception', () => {
     expect(await idsOn(bundle, '2024-04-22')).toEqual(['feast']);
     expect(await datesOf(bundle, 2024, 'solemnity')).toEqual(['2024-04-23']);
     expect((await generate(bundle, 2024))['2024-04-23'][0].transfer).toStrictEqual({ from: '2024-04-21' });
+  });
+
+  test('only the targeted civil year moves within a liturgical year', async () => {
+    const localizedCalendar = withInputs(GeneralRoman_En, {
+      andrew_apostle: [
+        ...GeneralRoman_En.inputs.andrew_apostle,
+        { dateExceptions: { ifIsYear: 2011, setDate: { subtractDay: 1 } } },
+      ],
+    });
+    const calendar = await new Romcal({ localizedCalendar, scope: 'liturgical' }).generateCalendar(2012);
+    expect(calendar['2011-11-29'][0]).toMatchObject({ id: 'andrew_apostle', transfer: { from: '2011-11-30' } });
+    expect(calendar['2012-11-30'][0].id).toBe('andrew_apostle');
+    expect(calendar['2012-11-30'][0]).not.toHaveProperty('transfer');
   });
 
   test('two occurrences of the same solemnity in a liturgical year keep their own exceptions', async () => {

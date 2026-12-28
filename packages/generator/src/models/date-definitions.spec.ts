@@ -125,6 +125,53 @@ describe('liturgical-day-config.ts', () => {
     const day = (date: number): Loose => ({ month: 3, date });
     const run = (exception: Loose) => make().buildDate(defOf(base, [{ setDate: moved, ...exception }]));
 
+    it('matches the civil year of the original date, including offsets', () => {
+      const rule = { ifIsYear: 2026, setDate: { addDay: 1 } };
+      expect(make(2026).buildDate(defOf(base, [rule]))).toEqual(utc(2026, 3, 16));
+      expect(make().buildDate(defOf(base, [rule]))).toEqual(utc(2027, 3, 15));
+      expect(make().buildDate(defOf(base, [rule]), -1)).toEqual(utc(2026, 3, 16));
+      expect(make().buildDate(defOf({ ...base, yearOffset: -1 }, [rule]))).toEqual(utc(2026, 3, 16));
+    });
+
+    it('checks the year after computing an offset that crosses New Year', () => {
+      const original = { dateFn: 'easter', subtractDay: 110 };
+      const rule = { ifIsYear: 2026, setDate: { addDay: 1 } };
+      expect(make().buildDate(defOf(original, [rule]))).toEqual(utc(2027, 1, 1));
+    });
+
+    it('uses the year offset of each full date independently', () => {
+      const original = { ...base, yearOffset: -1 };
+      const rule = { ifIsYear: 2026, ifIsSameAsDate: original, setDate: moved };
+      expect(make().buildDate(defOf(original, [rule]))).toEqual(utc(2027, 4, 1));
+      expect(make().buildDate(defOf(original, [{ ...rule, setDate: { ...moved, yearOffset: -1 } }]))).toEqual(
+        utc(2026, 4, 1)
+      );
+    });
+
+    it.each([
+      { ifIsDayOfWeek: 1 },
+      { ifIsSameAsDate: day(15) },
+      { ifIsBetween: { from: day(14), to: day(16), inclusive: false } },
+    ])('requires both the year and the additional condition (%j)', (condition) => {
+      expect(run({ ifIsYear: 2027, ...condition })).toEqual(utc(2027, 4, 1));
+      expect(run({ ifIsYear: 2026, ...condition })).toEqual(utc(2027, 3, 15));
+    });
+
+    it('does not apply an annual exception when the other condition fails', () => {
+      expect(run({ ifIsYear: 2027, ifIsDayOfWeek: 0 })).toEqual(utc(2027, 3, 15));
+      expect(run({ ifIsYear: 2027, ifIsSameAsDate: day(16) })).toEqual(utc(2027, 3, 15));
+      expect(run({ ifIsYear: 2027, ifIsBetween: { from: day(1), to: day(10), inclusive: true } })).toEqual(
+        utc(2027, 3, 15)
+      );
+    });
+
+    it('uses the last matching exception without giving the year priority', () => {
+      const annual = { ifIsYear: 2027, setDate: { subtractDay: 1 } };
+      const monday = { ifIsDayOfWeek: 1, setDate: { addDay: 1 } };
+      expect(make().buildDate(defOf(base, [monday, annual]))).toEqual(utc(2027, 3, 14));
+      expect(make().buildDate(defOf(base, [annual, monday]))).toEqual(utc(2027, 3, 16));
+    });
+
     it('moves the date when it is within an inclusive range, boundaries included', () => {
       expect(run({ ifIsBetween: { from: day(15), to: day(20), inclusive: true } })).toEqual(utc(2027, 4, 1));
       expect(run({ ifIsBetween: { from: day(10), to: day(15), inclusive: true } })).toEqual(utc(2027, 4, 1));

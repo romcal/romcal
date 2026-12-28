@@ -31,6 +31,7 @@ import { safeWrapArray } from '../utils/arrays';
 
 import { getRite } from './active-rite';
 import { RomcalConfig } from './config';
+import { validateYearException } from './date-exception';
 
 // Calendar bundles can also come from untyped JavaScript or JSON.
 function isValidRecurrence(rule: RecurringDateDef): boolean {
@@ -145,7 +146,8 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
       throw new Error(`In the '${fromCalendarId}' calendar, the property 'dateDef' for '${id}' must be defined.`);
     }
 
-    this.dateExceptions = safeWrapArray(input.dateExceptions) ?? (previousDef ? previousDef.dateExceptions : []);
+    this.dateExceptions = safeWrapArray(input.dateExceptions) ?? previousDef?.dateExceptions ?? [];
+    this.dateExceptions.forEach((rule) => validateYearException(rule, id));
 
     // `concat` always returns an array, so no fallback is needed after it.
     this.alternativeTransferDateDefs = isLiturgicalDayProperOfTimeInput(input)

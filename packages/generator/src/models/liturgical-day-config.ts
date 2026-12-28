@@ -110,7 +110,10 @@ function resolveDate<V extends Vocabulary>(
     }
   };
 
+  // The last matching exception wins. All conditions use the original date.
   def.dateExceptions.forEach((exception) => {
+    if (exception.ifIsYear !== undefined && exception.ifIsYear !== date.getUTCFullYear()) return;
+
     // ifIsBetween
     if (typeof exception.ifIsBetween === 'object') {
       const from = dateLookup(config, exception.ifIsBetween.from, yearOffset);
@@ -140,6 +143,8 @@ function resolveDate<V extends Vocabulary>(
       if (date.getUTCDay() === exception.ifIsDayOfWeek) {
         setDate(exception);
       }
+    } else if (exception.ifIsYear !== undefined) {
+      setDate(exception);
     }
   });
 
