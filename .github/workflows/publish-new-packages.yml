@@ -24,6 +24,11 @@ jobs:
   publish_new_packages:
     runs-on: ubuntu-latest
 
+    # Same lock as dev_branch_publishing: one npm write at a time.
+    concurrency:
+      group: npm-publish
+      cancel-in-progress: false
+
     environment: npm-publish
 
     if: github.repository == 'romcal/romcal'
