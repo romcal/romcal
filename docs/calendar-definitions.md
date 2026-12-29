@@ -52,6 +52,27 @@ By default, you will only get one liturgical day per date, followed by the optio
 Output conforms to the revised liturgical calendar as approved by Paul VI in [Mysterii Paschalis](http://w2.vatican.va/content/paul-vi/en/motu_proprio/documents/hf_p-vi_motu-proprio_19690214_mysterii-paschalis.html) for the Roman Rite (post-Vatican II).
 Rules followed by romcal are defined in the [_General Instruction on the Roman Missal_](https://www.catholicculture.org/culture/library/view.cfm?recnum=337) (GIRM) and the [_General Norms for the Liturgical Year and the Calendar_](https://www.catholicculture.org/culture/library/view.cfm?id=10842).
 
+### Recurring weekdays
+
+Use `recurring: 'weekly'` to place a celebration on the same weekday throughout a liturgical season. Both `dayOfWeek` (0 for Sunday through 6 for Saturday) and `season` are required.
+
+```ts
+// Every Saturday of Ordinary Time
+{ recurring: 'weekly', dayOfWeek: 6, season: Romcal.Seasons.OrdinaryTime }
+```
+
+The season is that of the underlying weekday, even when an evening celebration starts a new season.
+
+The General Roman Calendar offers the Blessed Virgin Mary as an optional memorial on Saturdays of Ordinary Time when no obligatory memorial or higher celebration takes precedence ([Universal Norms, no. 15](https://www.liturgyoffice.org.uk/Calendar/Info/GNLY.pdf#page=6)). The weekday remains first. Other optional memorials remain available.
+
+Only sanctoral definitions can recur. The usual rules of precedence apply to each occurrence.
+
+Recurring definitions cannot have `dateExceptions` or `alternativeTransferDateDefs`. When replacing a date that has inherited exceptions, clear them with `dateExceptions: []`. Adding the ID to `elevatedMemorialIds` affects every occurrence of an optional memorial.
+
+For a recurring definition, `getOneLiturgicalDay` returns the `LiturgicalDay` for the first matching date. With `computeInWholeYear: true`, it returns the first occurrence that remains after applying precedence. Both lookups return `null` if they find no occurrence.
+
+Use `generateCalendar` to get all occurrences. The single-date helper `buildDate` returns `null` for recurring definitions.
+
 ### Coinciding obligatory memorials
 
 In the 1969 rite, `memorialCoincidence` applies when two or more obligatory memorials fall on the same day and no higher-ranking celebration takes precedence. A particular calendar can replace an inherited value. Omitting the property keeps the inherited value. There is no separate setting to clear it.

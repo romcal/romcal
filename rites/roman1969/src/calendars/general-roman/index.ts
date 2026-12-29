@@ -1,4 +1,4 @@
-import { Colors, CommonDefinition as Common, ProperCycles, Precedences, Inputs, ParticularConfig } from '@internal/generator';
+import { Colors, CommonDefinition as Common, ProperCycles, Precedences, Inputs, ParticularConfig, Season } from '@internal/generator';
 
 import { CalendarDef } from '../../calendar-def';
 
@@ -15,6 +15,14 @@ export class GeneralRoman extends CalendarDef {
   };
 
   inputs: Inputs = {
+    // src: UNLY no. 15
+    saturday_memorial_of_the_blessed_virgin_mary: {
+      precedence: Precedences.OptionalMemorial_12,
+      dateDef: { recurring: 'weekly', dayOfWeek: 6, season: Season.OrdinaryTime },
+      colors: Colors.White,
+      commonsDef: Common.BlessedVirginMary,
+    },
+
     // src: mr_la_2008_ed3
     basil_the_great_and_gregory_nazianzen_bishops: {
       precedence: Precedences.GeneralMemorial_10,

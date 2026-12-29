@@ -78,6 +78,7 @@ const def = (id: string, extra: Overrides = {}): Overrides => ({
   precedence: 'low',
   isOptional: false,
   allowSimilarRankItems: false,
+  dateDef: { month: 1, date: 1 },
   dates: {},
   ...extra,
 });

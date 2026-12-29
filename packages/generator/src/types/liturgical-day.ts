@@ -26,6 +26,16 @@ export type DateDef = AllXOR<
   ]
 >;
 
+/** Every occurrence of a weekday within a liturgical season. */
+export type RecurringDateDef<V extends Vocabulary = Vocabulary> = {
+  recurring: 'weekly';
+  dayOfWeek: DayOfWeek;
+  season: V['season'];
+};
+
+/** Only the initial placement of a celebration can recur. */
+export type PlacementDateDef<V extends Vocabulary = Vocabulary> = XOR<DateDef, RecurringDateDef<V>>;
+
 export type DateDefMonthDate = {
   /**
    * The month of this liturgical day.
@@ -296,11 +306,11 @@ export type MartyrologyItemRedefined = {
 /**
  * Date definition of a liturgical day
  */
-export type FullDateDefinition = {
+export type FullDateDefinition<D extends PlacementDateDef = DateDef> = {
   /**
    * Date definition
    */
-  dateDef: DateDef;
+  dateDef: D;
 
   /**
    * Date definition exception
@@ -311,7 +321,7 @@ export type FullDateDefinition = {
 /**
  * Base object extended by other derived Liturgical Day objects
  */
-export type LiturgicalDayRoot<V extends Vocabulary = Vocabulary> = FullDateDefinition & {
+export type LiturgicalDayRoot<V extends Vocabulary = Vocabulary> = FullDateDefinition<PlacementDateDef<V>> & {
   /**
    * Optional alternative transfer dates for this liturgical day.
    *
@@ -592,9 +602,9 @@ export type LiturgicalDayProperOfTimeInput<V extends Vocabulary = Vocabulary> = 
   | 'seasons'
   | 'customLocaleId'
   | 'precedence'
-  | 'dateDef'
   | 'dateExceptions'
 > &
+  { dateDef: DateDef } &
   Partial<
     Pick<LiturgicalDayRoot<V>, 'allowSimilarRankItems' | 'memorialCoincidence' | 'isHolyDayOfObligation' | 'isOptional'>
   >;

@@ -793,6 +793,7 @@ export const locale: Locale = {
     salomea_of_poland_religious: 'போலந்தின் முத்திப்பேறுபெற்ற சாலோமியா - துறவி',
     sancha_of_portugal_and_mafalda_of_portugal_virgins: 'முத்திப்பேறுபெற்றவர்களான சன்சா, மபல்டா - கன்னியர்கள்',
     sara_salkahazi_virgin: 'முத்திப்பேறுபெற்ற சாரா சல்கஹசி - கன்னி, மறைசாட்சி',
+    saturday_memorial_of_the_blessed_virgin_mary: 'சனிக்கிழமையில் புனித கன்னி மரியா',
     scholastica_of_nursia_virgin: 'புனித ஸ்கொலஸ்டிகா - கன்னி',
     sebastian_de_aparicio_religious: 'முத்திப்பேறுபெற்ற செபஸ்தியன் டி அபரிச்சியோ - துறவி',
     sebastian_of_milan_martyr: 'புனித செபஸ்தியன் - மறைசாட்சி',

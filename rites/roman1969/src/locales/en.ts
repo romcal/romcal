@@ -1341,6 +1341,7 @@ export const locale: Locale = {
     salvius_of_albi_bishop: 'Saint Salvius of Albi, Bishop',
     sancha_of_portugal_and_mafalda_of_portugal_virgins: 'Blessed Sancha and Mafalda, Virgins',
     sara_salkahazi_virgin: 'Blessed Sára Salkaházi, Virgin and Martyr',
+    saturday_memorial_of_the_blessed_virgin_mary: 'The Blessed Virgin Mary on Saturday', // src: mr_en_2011_ed3_us
     saturnin_of_toulouse_bishop: 'Saint Saturnin of Toulouse, Bishop and Martyr',
     savin_of_lavedan_hermit: 'Saint Savin of Lavedan, Hermit',
     schetzel_of_grunewald_hermit: 'Blessed Schetzel of Grünewald, Hermit',

@@ -18,6 +18,8 @@
 
 ## JSON Structure
 
+In Romcal v3, [recurring celebrations](calendar-definitions.md#recurring-weekdays) share an `id` across dates. For example, each eligible Saturday uses `saturday_memorial_of_the_blessed_virgin_mary`. To distinguish occurrences, use both `date` and `id`.
+
 romcal returns an array of liturgical date objects in the following structure
 
 ```json5

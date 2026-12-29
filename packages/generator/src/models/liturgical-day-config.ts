@@ -81,6 +81,7 @@ function resolveDate<V extends Vocabulary>(
   def: LiturgicalDayDef<V>,
   yearOffset: number
 ): OccurrenceDate | null {
+  if (def.dateDef.recurring) return null;
   const date = dateLookup(config, def.dateDef, yearOffset);
   if (!date) return null;
   let updatedDate: Date | null = date;
@@ -170,7 +171,7 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
     return now >= this.config.dates.firstSundayOfAdvent(year + 1) ? year + 1 : year;
   }
 
-  /** Resolve the date of a definition, including any date exceptions. */
+  /** Resolve a single date including exceptions. Recurrences require a calendar and return null here. */
   buildDate(def: LiturgicalDayDef<V>, yearOffset = 0): Date | null {
     return resolveDate(this, def, yearOffset)?.date ?? null;
   }

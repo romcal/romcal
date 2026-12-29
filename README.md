@@ -256,33 +256,24 @@ For further information: :books: [Output data and JSON schema](docs/data-output.
 
 ### Get one liturgical day `.getOneLiturgicalDay(key, options)`
 
-Instead of returning `LitugicalDay` objects for the whole year, you can try to retrieve only one object by its `key`.
+By default, `getOneLiturgicalDay` looks up a celebration in the current year without applying precedence. Some metadata may be incomplete. Pass `year` to select another year.
+
+For [recurring weekdays](docs/calendar-definitions.md#recurring-weekdays), the default lookup returns the `LiturgicalDay` for the first matching date. Set `computeInWholeYear: true` to get the first occurrence that remains after applying precedence.
+
+In the General Roman Calendar, the first Saturday of Ordinary Time in 2026 falls on the memorial of Saint Anthony, Abbot. The first Saturday available for the optional memorial of the Blessed Virgin Mary is 7 February.
 
 ```ts
-const data = romcal.getOneLiturgicalDay('easter_sunday');
+const romcal = new Romcal();
+const id = 'saturday_memorial_of_the_blessed_virgin_mary';
+
+const first = await romcal.getOneLiturgicalDay(id, { year: 2026 });
+const available = await romcal.getOneLiturgicalDay(id, { year: 2026, computeInWholeYear: true });
+
+console.log(first?.date); // '2026-01-17'
+console.log(available?.date); // '2026-02-07'
 ```
 
-It will return:
-
-- The corresponding `LiturgicalDay` found in the calendar.
-- Or `null` if the `LiturgicalDay` exists in the calendar definitions, but do not occur in this specific year.
-- Or `undefined` if the desired `LiturgicalYear` do not exist in the calendar.
-
-By default, romcal compute this `LiturgicalDay` in the context of the current year.
-You can set a specific year in the options: `{ year: 2030 }`.
-
-:warning: **Important:** from this method, romcal do not compute the whole year for performance reasons.
-Some metadata (especially the `seasons` and the `periods` in Christmas Time, and the `precedence` rules) might be incomplete or not accurate.
-
-If this is an issue for your requirements, you can tell Romcal to compute first the whole year to ensure data integrity, by setting this option: `{ computeInWholeYear: true }`.
-
-```ts
-const data = romcal.getOneLiturgicalDay('ordinary_time_12_sunday', {
-  year: 2022,
-  computeInWholeYear: true,
-});
-// Will return `null`, because `corpus_christi` is taking precedence over `ordinary_time_12_sunday` in 2022
-```
+The method returns `undefined` for an unknown ID and `null` if a known definition has no matching date. If precedence excludes every occurrence, the whole-year lookup returns `null` for a recurring definition and `undefined` for a single-date definition.
 
 ### Get all liturgical day definitions `.getAllDefinitions()`
 

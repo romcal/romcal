@@ -366,6 +366,7 @@ export const locale: Locale = {
     rosalie_jeanne_marie_rendu_virgin: 'Beata Rosália Rendu, virgem',
     rose_of_lima_virgin: 'Santa Rosa de Lima, virgem', // based on: https://arquidiocesemilitar.org.br/wp-content/uploads/2025/01/DIRETORIO-LITURGICO-OMB-2025-1_compressed.pdf#page=94
     sancha_of_portugal_and_mafalda_of_portugal_virgins: 'Beatas Sancha e Mafalda, virgens, e Teresa, religiosa',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Santa Maria no sábado', // src: https://arquidiocesedeteresina.org.br/wp-content/uploads/2025/05/Diretorio-Pastoral-e-Liturgico-Arquidiocesano-2025-Arquidiocese-de-Teresina.pdf#page=151
     scholastica_of_nursia_virgin: 'Santa Escolástica, virgem',
     sebastian_of_milan_martyr: 'São Sebastião, mártir',
     seven_holy_founders_of_the_servite_order: 'Santos Sete Fundadores da Ordem dos Servitas',

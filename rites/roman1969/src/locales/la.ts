@@ -774,6 +774,7 @@ export const locale: Locale = {
     salomea_of_poland_religious: 'B. Salomeæ, religiosæ',
     sancha_of_portugal_and_mafalda_of_portugal_virgins: 'B. Sanchæ et Maphaldæ, virginum',
     sara_salkahazi_virgin: 'B. Saræ Salkaházi, virginis et martyris',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Sanctæ Mariæ in sabbato', // src: Liturgia Horarum, vol. III, p. 1475
     scholastica_of_nursia_virgin: 'S. Scholasticæ, virginis',
     sebastian_de_aparicio_religious: 'B. Sebastiani ab Apparitio, religiosi',
     sebastian_of_milan_martyr: 'S. Sebastiani, martyris',

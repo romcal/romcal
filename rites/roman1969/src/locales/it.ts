@@ -346,6 +346,7 @@ export const locale: Locale = {
     romuald_of_ravenna_abbot: 'San Romualdo, abate',
     rosalie_jeanne_marie_rendu_virgin: 'Beata Rosalia Rendu, vergine',
     rose_of_lima_virgin: 'Santa Rosa da Lima, vergine',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Santa Maria in sabato', // src: mr_it_2020_ed3
     scholastica_of_nursia_virgin: 'Santa Scolastica, vergine',
     sebastian_of_milan_martyr: 'San Sebastiano, martire',
     seven_holy_founders_of_the_servite_order: 'Santi Sette Fondatori dei Servi della Beata Vergine Maria',

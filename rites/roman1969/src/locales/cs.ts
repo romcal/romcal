@@ -764,6 +764,7 @@ export const locale: Locale = {
     salomea_of_poland_religious: 'Bl. Salomey Polské, řeholnice',
     sancha_of_portugal_and_mafalda_of_portugal_virgins: 'Bl. Sanchi a Mafaldy, panen',
     sara_salkahazi_virgin: 'Bl. Sáry Salkaháziové, panny a mučednice',
+    saturday_memorial_of_the_blessed_virgin_mary: 'Sobotní památka Panny Marie', // src: https://misal.liturgie.cz/misal/2026-11-07
     scholastica_of_nursia_virgin: 'Sv. Scholastiky, panny',
     sebastian_de_aparicio_religious: 'Bl. Šebestiána de Aparicio, řeholníka',
     sebastian_of_milan_martyr: 'Sv. Šebestiána, mučedníka',

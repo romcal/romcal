@@ -503,12 +503,13 @@ describe('Testing specific liturgical date functions', () => {
       }
     });
 
-    test('On 13 June 2015, the weekday is kept with two optional memorials', async () => {
+    test('On 13 June 2015, the weekday is kept with three optional memorials', async () => {
       const calendar = await new Romcal().generateCalendar(2015);
       expect(calendar['2015-06-13'].map((d) => d.id)).toEqual([
         'ordinary_time_10_saturday',
         'immaculate_heart_of_mary',
         'anthony_of_padua_priest',
+        'saturday_memorial_of_the_blessed_virgin_mary',
       ]);
     });
 

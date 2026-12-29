@@ -13,7 +13,8 @@ import { type Bundle, generate, idsOn, withInputs } from './helpers/calendar';
 
 const { Precedences, Ranks } = Romcal;
 const heart = 'immaculate_heart_of_mary';
-const june13Options = ['ordinary_time_10_saturday', heart, 'anthony_of_padua_priest'];
+const saturday = 'saturday_memorial_of_the_blessed_virgin_mary';
+const june13Options = ['ordinary_time_10_saturday', heart, 'anthony_of_padua_priest', saturday];
 
 const reverseDefinitions = (bundle: Bundle): Bundle => ({
   ...bundle,
@@ -26,6 +27,7 @@ describe('Coinciding obligatory memorials', () => {
     ['2026-06-13', GeneralRoman_En, 'ordinary_time_10_saturday', 'anthony_of_padua_priest'],
     ['2027-06-05', GeneralRoman_En, 'ordinary_time_9_saturday', 'boniface_of_mainz_bishop'],
     ['2026-06-13', Poland_En, 'ordinary_time_10_saturday', 'anthony_of_padua_priest'],
+    ['2026-06-13', UnitedStates_En, 'ordinary_time_10_saturday', 'anthony_of_padua_priest'],
     ['2027-06-05', UnitedStates_En, 'ordinary_time_9_saturday', 'boniface_of_mainz_bishop'],
     ['2020-06-20', Ireland_En, 'ordinary_time_11_saturday', 'irish_martyrs'],
   ] as const)('keeps the weekday and makes both memorials optional on %s (#%#)', async (date, localizedCalendar, weekday, saint) => {
@@ -43,6 +45,7 @@ describe('Coinciding obligatory memorials', () => {
       { id: weekday, rank: Ranks.Weekday, isOptional: false },
       { id: heart, ...optional },
       { id: saint, ...optional },
+      { id: saturday, ...optional },
     ]);
   });
 
@@ -65,7 +68,7 @@ describe('Coinciding obligatory memorials', () => {
     const calendar = await generate(GeneralRoman_Fr, 2026);
     const days = calendar['2026-06-13'];
     expect(days.map((day) => day.id)).toEqual(june13Options);
-    expect(days.slice(1).map((day) => day.rankName)).toEqual(['mémoire facultative', 'mémoire facultative']);
+    expect(days.slice(1).map((day) => day.rankName)).toEqual(['mémoire facultative', 'mémoire facultative', 'mémoire facultative']);
   });
 
   test('applies the inherited French rule to the three memorials in Toulouse in 2026', async () => {
@@ -97,6 +100,7 @@ describe('Coinciding obligatory memorials', () => {
         { id: heart, ...option },
         { id: 'aventin_of_larboust_martyr', ...option },
         { id: 'anthony_of_padua_priest', ...option },
+        { id: saturday, ...option },
       ]);
     }
   });
@@ -161,7 +165,7 @@ describe('Coinciding obligatory memorials', () => {
     const local = withInputs(GeneralRoman_En, {
       anthony_of_padua_priest: [...GeneralRoman_En.inputs.anthony_of_padua_priest, { memorialCoincidence: 'makeAllOptional' }],
     });
-    const expected = ['ordinary_time_10_saturday', 'anthony_of_padua_priest', heart];
+    const expected = ['ordinary_time_10_saturday', 'anthony_of_padua_priest', heart, saturday];
     expect(await idsOn(local, '2026-06-13')).toEqual(expected);
     expect(await idsOn(reverseDefinitions(local), '2026-06-13')).toEqual(expected);
   });
@@ -231,6 +235,7 @@ describe('Coinciding obligatory memorials', () => {
       heart,
       'columba_of_iona_abbot',
       'ephrem_the_syrian_deacon',
+      saturday,
     ]);
   });
 
@@ -281,13 +286,14 @@ describe('Coinciding obligatory memorials', () => {
   });
 
   test.each([bothPrevail, reverseDefinitions(bothPrevail)])(
-    'keeps only the equally preferred memorials as options after the weekday (#%#)',
+    'keeps the equally preferred memorials alongside the Saturday option (#%#)',
     async (bundle) => {
       const calendar = await generate(bundle, 2026);
       expect(calendar['2026-06-13']).toMatchObject([
         { rank: Ranks.Weekday, isOptional: false },
         { id: 'anthony_of_padua_priest', rank: Ranks.OptionalMemorial, isOptional: true },
         { id: heart, rank: Ranks.OptionalMemorial, isOptional: true },
+        { id: saturday, rank: Ranks.OptionalMemorial, isOptional: true },
       ]);
     }
   );
