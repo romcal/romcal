@@ -104,9 +104,14 @@ export default [
       ],
       // Keep authored multiline arrays/calls/objects multiline. `--fix` must not flatten a
       // readable spread onto one line just because it fits in 120 characters.
-      '@stylistic/array-element-newline': ['error', 'consistent'],
-      '@stylistic/function-call-argument-newline': ['error', 'consistent'],
-      '@stylistic/object-curly-newline': ['error', { consistent: true, multiline: true }],
+      // `list-style` replaces the deprecated array/call/object newline rules.
+      '@stylistic/list-style': [
+        'error',
+        {
+          empty: 'ignore',
+          multiLine: { minItems: 0 },
+        },
+      ],
       // Prettier kept binary, assignment and intersection (`&`) operators at the end of a line, but
       // broke ternaries before `?` / `:` and multi-line union types before `|`.
       '@stylistic/operator-linebreak': [
