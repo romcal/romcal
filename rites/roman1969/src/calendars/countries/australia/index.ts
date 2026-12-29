@@ -1,6 +1,5 @@
 import { ProperCycles, PatronTitle, Title, Precedences, Inputs, ParticularConfig } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 
 export class Australia extends CalendarDef {
   // In Australia, the only holy days of obligation besides Sundays are Christmas and the Assumption

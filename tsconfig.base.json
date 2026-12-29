@@ -18,9 +18,11 @@
     "baseUrl": ".",
     "paths": {
       "@internal/rite-roman1962": ["./rites/roman1962"],
+      "@internal/rite-roman1962/*": ["./rites/roman1962/src/*"],
       "@dist/rite-roman1962/*": ["./rites/roman1962/dist/*"],
       "@src/rite-roman1962": ["./rites/roman1962/src"],
       "@internal/rite-roman1969": ["./rites/roman1969"],
+      "@internal/rite-roman1969/*": ["./rites/roman1969/src/*"],
       "@dist/rite-roman1969/*": ["./rites/roman1969/dist/*"],
       "@src/rite-roman1969": ["./rites/roman1969/src"],
       "@internal/builder": ["./packages/builder"],

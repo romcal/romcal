@@ -1,6 +1,5 @@
 import { Precedences, Inputs } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 
 export class Japan extends CalendarDef {
   inputs: Inputs = {

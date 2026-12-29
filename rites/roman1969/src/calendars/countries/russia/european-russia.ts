@@ -1,5 +1,5 @@
-import { CalendarDef } from '../../../calendar-def';
-import { Europe } from '../../regions/europe';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
+import { Europe } from '@internal/rite-roman1969/calendars/regions/europe';
 
 import { Russia } from '.';
 

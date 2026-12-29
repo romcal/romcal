@@ -1,7 +1,12 @@
-import { CommonDefinition as Common, PatronTitle, Precedences, Inputs, ParticularConfig } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
-import { Europe } from '../../regions/europe';
+import {
+  CommonDefinition as Common,
+  PatronTitle,
+  Precedences,
+  Inputs,
+  ParticularConfig,
+} from '@internal/generator';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
+import { Europe } from '@internal/rite-roman1969/calendars/regions/europe';
 
 // src:
 // - mr_fr_2021_ed3

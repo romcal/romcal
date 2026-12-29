@@ -1,8 +1,7 @@
 import { CommonDefinition as Common, PatronTitle, Precedences } from '@internal/generator';
 import type { Inputs } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
-import { Europe } from '../../regions/europe';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
+import { Europe } from '@internal/rite-roman1969/calendars/regions/europe';
 
 import { England } from '.';
 

@@ -89,6 +89,8 @@ export default [
       // operands of a multi-line intersection type flush left where Prettier indented them.
       '@stylistic/indent-binary-ops': 'off',
       // `printWidth` has no lint equivalent: @stylistic reports long lines, it cannot reflow them.
+      // `ignoreStrings` skips a whole line that contains a string, including long imports
+      // (`from '@internal/generator'`). Keep it for locale tables, and wrap long imports by hand.
       '@stylistic/max-len': [
         'error',
         {
@@ -100,6 +102,11 @@ export default [
           ignoreUrls: true,
         },
       ],
+      // Keep authored multiline arrays/calls/objects multiline. `--fix` must not flatten a
+      // readable spread onto one line just because it fits in 120 characters.
+      '@stylistic/array-element-newline': ['error', 'consistent'],
+      '@stylistic/function-call-argument-newline': ['error', 'consistent'],
+      '@stylistic/object-curly-newline': ['error', { consistent: true, multiline: true }],
       // Prettier kept binary, assignment and intersection (`&`) operators at the end of a line, but
       // broke ternaries before `?` / `:` and multi-line union types before `|`.
       '@stylistic/operator-linebreak': [
@@ -119,6 +126,8 @@ export default [
         { line: { exceptions: ['-', '+', '='], markers: ['=', '/'] } },
       ],
       'arrow-body-style': 'off',
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': 'error',
       'import/first': 'error',
       'import/newline-after-import': 'error',
       'import/no-cycle': 'off',
@@ -320,6 +329,10 @@ export default [
             {
               group: ['@internal/builder', '@internal/builder/*'],
               message: 'The builder is build-time tooling. Importing it from a rite would bundle it for consumers.',
+            },
+            {
+              group: ['../*', '../**'],
+              message: 'Import rite internals through @internal/rite-* instead of a parent-relative path.',
             },
           ],
         },

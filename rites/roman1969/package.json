@@ -4,9 +4,12 @@
   "description": "Liturgical calendar for the Roman Rite according to the 1969 reform",
   "license": "MIT",
   "exports": {
-    "types": "./dist/index.d.ts",
-    "import": "./dist/esm/romcal.js",
-    "require": "./dist/cjs/romcal.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/esm/romcal.js",
+      "require": "./dist/cjs/romcal.js"
+    },
+    "./*": "./src/*"
   },
   "main": "dist/cjs/romcal.js",
   "module": "dist/esm/romcal.js",

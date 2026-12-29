@@ -1,7 +1,13 @@
-import { CommonDefinition as Common, ProperCycles, PatronTitle, Precedences, Inputs, ParticularConfig } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
-import { Europe } from '../../regions/europe';
+import {
+  CommonDefinition as Common,
+  ProperCycles,
+  PatronTitle,
+  Precedences,
+  Inputs,
+  ParticularConfig,
+} from '@internal/generator';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
+import { Europe } from '@internal/rite-roman1969/calendars/regions/europe';
 
 import { England_Westminster } from './archdiocese-of-westminster';
 import { England_ArundelBrighton } from './diocese-of-arundel-and-brighton';
