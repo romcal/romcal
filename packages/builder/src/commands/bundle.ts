@@ -178,7 +178,7 @@ export const RomcalBundler = (options: ResolvedOptions, log: Logger): void => {
       const celebrationNameIds = Object.values<LiturgicalDayDef>(inputs)
         .filter((def) => def.i18nDef[0].startsWith('names:'))
         .map((def) => def.i18nDef[0].substr(6));
-      const names = expandNameKeys(celebrationNameIds, merge(locales.En?.names ?? {}, locale.names ?? {}))
+      const names = expandNameKeys(celebrationNameIds, mergedLocale.names)
         .reduce((obj: LocaleLiturgicalDayNames, id: string) => {
           const update: LocaleLiturgicalDayNames = { ...obj };
           if (locales.En && !Object.prototype.hasOwnProperty.call(locales.En.names, id)) {
