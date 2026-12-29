@@ -177,6 +177,18 @@ describe('LiturgicalDayDef', () => {
       expect(def.alternativeTransferDateDefs).toEqual([]);
     });
 
+    it('keeps declared coordinates for the same date and clears them for a replacement date', () => {
+      const config = makeConfig();
+      const calendarMetadata = { dayOfSeason: 8 };
+      build('day', base({ periods: [], i18nDef: ['key'], calendarMetadata }), PROPER_OF_TIME_NAME, config);
+      const parent = build('day', { dateDef: { ...DATE_DEF } }, 'local', config);
+      const child = build('day', { dateDef: { month: 1, date: 2 } }, 'child', config);
+
+      expect(parent.calendarMetadata).toEqual(calendarMetadata);
+      expect(parent.fromExtendedCalendars).toEqual([]);
+      expect(child.calendarMetadata).toEqual({});
+    });
+
     it('defaults absent seasons and periods to empty lists', () => {
       const def = build('sunday', base({ periods: undefined, i18nDef: ['key'], calendarMetadata: {} }));
 
@@ -542,6 +554,16 @@ describe('LiturgicalDayDef', () => {
     it('refuses to drop a definition that does not exist', () => {
       expect(() => build('day', base({ drop: true }), 'spain')).toThrow(
         "In the 'spain' calendar, trying to drop a LiturgicalDay that doesn't exists: 'day'."
+      );
+    });
+
+    it('refuses to drop a locally extended day of the Proper of Time', () => {
+      const config = makeConfig();
+      build('day', base({ periods: [], i18nDef: ['key'] }), PROPER_OF_TIME_NAME, config);
+      build('day', {}, 'local', config);
+
+      expect(() => build('day', { drop: true }, 'child', config)).toThrow(
+        "In the 'child' calendar, you can't drop a LiturgicalDay from the Proper of Time: 'day'."
       );
     });
 

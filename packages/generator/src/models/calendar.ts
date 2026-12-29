@@ -1,6 +1,5 @@
 import { MIN_JULIAN_EASTER_YEAR } from '@internal/calendar-dates';
 
-import { PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
 import { Ranks } from '../constants/ranks';
 import { BaseCalendar, ByIds, DatesIndex, LiturgicalBuiltData, LiturgicalCalendar } from '../types/calendar';
 import { Id } from '../types/common';
@@ -10,6 +9,7 @@ import { CalendarOccurrenceInput, OccurrenceTransfer } from '../types/rubrics';
 import { Vocabulary } from '../types/vocabulary';
 import { getUtcDateFromString, isValidDate } from '../utils/dates';
 import { compareByPrecedence } from '../utils/precedences';
+import { isFromProperOfTime } from '../utils/proper-of-time';
 
 import { RomcalConfig } from './config';
 import { LiturgicalDay } from './liturgical-day';
@@ -104,18 +104,6 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
   }
 
   /**
-   * A Proper of Time definition can be extended in a particular calendar. In that case
-   * `fromCalendarId` takes the particular calendar's name, so the first extended
-   * calendar has to be checked as well.
-   */
-  #fromProperOfTime(def: LiturgicalDayDef<V>): boolean {
-    return (
-      def.fromCalendarId === PROPER_OF_TIME_NAME ||
-      (def.fromExtendedCalendars.length > 0 && def.fromExtendedCalendars[0].fromCalendarId === PROPER_OF_TIME_NAME)
-    );
-  }
-
-  /**
    * A celebration as it occurs on `date`.
    *
    * Sanctoral days take the Proper of Time day already built for that date as their
@@ -126,22 +114,21 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     def: LiturgicalDayDef<V>,
     date: Date,
     builtData: LiturgicalBuiltData<V>,
-    transfer?: LiturgicalDayTransfer,
-    onTransfer = false
+    transfer?: LiturgicalDayTransfer
   ): LiturgicalDay<V> {
     const dateStr = date.toISOString().substr(0, 10);
-    const isFromProperOfTime = this.#fromProperOfTime(def);
+    const temporal = isFromProperOfTime(def);
 
     // The first object on a date is always from the Proper of Time, since one is
     // generated for each day of the year. A Proper of Time definition has no base.
     let baseData: LiturgicalDay<V> | null = null;
-    if (!isFromProperOfTime) {
+    if (!temporal) {
       // The same ID can occur on several dates in a liturgical year.
       baseData = builtData.byIds[builtData.datesIndex[dateStr][0]].find((d) => d.date === dateStr) ?? null;
     }
 
     const calendar: RomcalCalendarMetadata<V> =
-      baseData?.calendar ?? this.#buildCalendarMetadata(def, date, onTransfer);
+      baseData?.calendar ?? this.#buildCalendarMetadata(def, date, !!transfer);
 
     /**
      * For Memorial and Feast celebrations only, the weekday property is added
@@ -175,9 +162,9 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
 
     const recurring: LiturgicalDayDef<V>[] = [];
     Object.values(this.#config.liturgicalDayDef).forEach((def) => {
-      const isFromProperOfTime = this.#fromProperOfTime(def);
+      const temporal = isFromProperOfTime(def);
       // A standalone lookup only needs the Proper of Time and the requested definition.
-      if (lookup && !isFromProperOfTime && def !== lookup) return;
+      if (lookup && !temporal && def !== lookup) return;
       if (def.dateDef.recurring) {
         recurring.push(def);
         return;
@@ -190,7 +177,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       // - Note: dates from the Proper of Time are already generated within a liturgical year,
       //   so in this case we don't have to check the previously gregorian year.
       const previousYearDate =
-        !isFromProperOfTime && this.#config.scope === 'liturgical'
+        !temporal && this.#config.scope === 'liturgical'
           ? buildOccurrence(this.#liturgicalDayConfig, def, -1)
           : null;
 
@@ -202,7 +189,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         const dateStr = date.toISOString().slice(0, 10);
 
         // The Proper of Time defines the date range of the generated year.
-        if (!isFromProperOfTime && !builtData.datesIndex[dateStr]) return;
+        if (!temporal && !builtData.datesIndex[dateStr]) return;
 
         const day = this.#liturgicalDay(def, date, builtData, transfer);
         if (occurrence.appliedException) exceptions.set(day, occurrence.appliedException);
@@ -243,7 +230,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
 
   #firstOccurrence(def: LiturgicalDayDef<V>): ReturnType<typeof buildOccurrence> {
     const config = this.#liturgicalDayConfig;
-    if (this.#config.scope === 'gregorian' || this.#fromProperOfTime(def)) return buildOccurrence(config, def);
+    if (this.#config.scope === 'gregorian' || isFromProperOfTime(def)) return buildOccurrence(config, def);
 
     const { year } = config;
     const start = this.#config.dates.firstSundayOfAdvent(year - 1);
@@ -289,7 +276,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     const { date, transfer } = occurrence;
 
     // Try to compute the calendar metadata with the data we have (without the whole year background)
-    const calendar = this.#buildCalendarMetadata(def, date);
+    const calendar = this.#buildCalendarMetadata(def, date, !!transfer);
 
     // Return the LiturgicalDay object
     return new LiturgicalDay<V>(def, date, this.#liturgicalDayConfig, calendar, null, null, transfer);
@@ -377,7 +364,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
         // and season coordinates it was appointed to; the landing date may differ.
         day: this.#liturgicalDay(day.definition, getUtcDateFromString(date), builtData, {
           from: day.transfer?.from ?? day.date,
-        }, true),
+        }),
       }));
 
       // Most dates send nothing. Refresh the list only when a date adds or withdraws transfers.
