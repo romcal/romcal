@@ -25,8 +25,6 @@ import { CyclesMetadata } from './cycles-metadata';
 import { LiturgicalDayConfig } from './liturgical-day-config';
 import { LiturgicalDayDef } from './liturgical-day-def';
 
-const COMPUTED_FIELDS = ['name', 'colorNames', 'seasonNames', 'definition', 'config'];
-
 let configOf: <V extends Vocabulary>(day: LiturgicalDay<V>) => LiturgicalDayConfig<V> | undefined;
 
 export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLiturgicalDay<V> {
@@ -208,17 +206,14 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
   }
 
   toJson(): LiturgicalDay<V> {
-    const temp: LiturgicalDay<V> = {
+    return {
       ...this,
       rankName: this.rankName,
+      name: this.name,
+      colorNames: this.colorNames,
+      seasonNames: this.seasonNames,
+      ...(typeof this.weekday?.toJson === 'function' && { weekday: this.weekday.toJson() }),
     };
-    // add computed fields to the object
-    COMPUTED_FIELDS.forEach((field: string) => {
-      (temp as unknown as Record<string, unknown>)[field] = (
-        this.#liturgicalDayDef as unknown as Record<string, unknown>
-      )[field];
-    });
-    return temp satisfies LiturgicalDay<V>;
   }
 }
 
