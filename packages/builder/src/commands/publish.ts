@@ -129,9 +129,17 @@ export const runPublish = async (
     return { dir, name, version };
   });
 
-  const outcomes = await mapWithConcurrency(targets, PUBLISH_CONCURRENCY, (target) => {
-    return publishTarget(target, onlyNew, dryRun);
-  });
+  // Calendar packages depend on this exact `romcal` version. Publish the library
+  // first so a calendar cannot land on the registry before the version it requires.
+  const [library, ...calendarTargets] = targets;
+  const libraryOutcome = await publishTarget(library, onlyNew, dryRun);
+  const calendarOutcomes =
+    libraryOutcome.kind === 'failed'
+      ? []
+      : await mapWithConcurrency(calendarTargets, PUBLISH_CONCURRENCY, (target) => {
+          return publishTarget(target, onlyNew, dryRun);
+        });
+  const outcomes = [libraryOutcome, ...calendarOutcomes];
 
   let failures = 0;
   let selected = 0;
