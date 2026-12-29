@@ -1,4 +1,4 @@
-import { LiturgicalCalendar, Romcal } from '@src/rite-roman1969';
+import { LiturgicalCalendar, Romcal } from '@internal/rite-roman1969';
 
 describe('Romcal library', () => {
   let data: LiturgicalCalendar;

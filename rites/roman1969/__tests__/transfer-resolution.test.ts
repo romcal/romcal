@@ -1,6 +1,6 @@
 import { England_En } from '@dist/rite-roman1969/bundles/england';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 import { type Bundle, datesOf, generate, idsOn } from './helpers/calendar';
 

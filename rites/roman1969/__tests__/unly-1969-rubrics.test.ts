@@ -1,7 +1,5 @@
 import { CalendarOccurrenceInput, PatronTitle } from '@internal/generator';
-import { Unly1969Rubrics } from '@internal/rite-roman1969/rubrics';
-import { Roman1969Vocabulary } from '@internal/rite-roman1969/vocabulary';
-import { LiturgicalDay, Period, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDay, Period, Romcal, Roman1969Vocabulary, Unly1969Rubrics } from '@internal/rite-roman1969';
 
 const { Precedences, Ranks } = Romcal;
 

@@ -1,5 +1,5 @@
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
-import { LiturgicalDay, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDay, Romcal } from '@internal/rite-roman1969';
 
 // A memorial never takes precedence over a solemnity (UNLY #59: the memorials are no. 10 to 12,
 // the solemnities no. 3 and 4), even a memorial that allows similar rank items.

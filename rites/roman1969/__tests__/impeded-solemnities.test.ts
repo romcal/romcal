@@ -4,7 +4,7 @@ import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Ireland_En } from '@dist/rite-roman1969/bundles/ireland';
 import { Mexico_En } from '@dist/rite-roman1969/bundles/mexico';
 import { Poland_En } from '@dist/rite-roman1969/bundles/poland';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 import { datesOf, generate, idsOn, withInputs } from './helpers/calendar';
 

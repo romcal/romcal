@@ -1,5 +1,5 @@
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
-import { LiturgicalDay, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDay, Romcal } from '@internal/rite-roman1969';
 
 const { Precedences } = Romcal;
 

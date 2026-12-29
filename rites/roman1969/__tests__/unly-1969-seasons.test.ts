@@ -1,6 +1,6 @@
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Period, Season } from '@internal/generator';
-import { LiturgicalCalendar, Romcal } from '@src/rite-roman1969';
+import { LiturgicalCalendar, Romcal } from '@internal/rite-roman1969';
 
 describe('Seasons in the 1969 calendar', () => {
   let calendar: LiturgicalCalendar;

@@ -1,5 +1,5 @@
 import { Philippines_En } from '@dist/rite-roman1969/bundles/philippines';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 describe('Philippines calendar', () => {
   test('keeps the Epiphany, the Ascension and Corpus Christi on Sunday, and the national feasts of 2026', async () => {

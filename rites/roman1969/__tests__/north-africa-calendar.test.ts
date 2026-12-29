@@ -1,6 +1,6 @@
 import { Morocco_Tangier_Fr } from '@dist/rite-roman1969/bundles/morocco.tangier';
 import { NorthAfrica_Fr } from '@dist/rite-roman1969/bundles/north-africa';
-import { LiturgicalDay, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDay, Romcal } from '@internal/rite-roman1969';
 
 describe('Testing North Africa calendar specific date overrides', () => {
   let northAfrica2025: LiturgicalDay[];

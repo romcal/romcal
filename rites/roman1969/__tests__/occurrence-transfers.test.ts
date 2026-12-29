@@ -7,7 +7,7 @@ import {
   Roman1969Rite,
   Roman1969Vocabulary,
   Unly1969Rubrics,
-} from '@src/rite-roman1969';
+} from '@internal/rite-roman1969';
 
 type Policy = (input: OccurrenceInput<Roman1969Vocabulary>) => OccurrenceOutcome<Roman1969Vocabulary>;
 type Day = OccurrenceInput<Roman1969Vocabulary>['days'][number];

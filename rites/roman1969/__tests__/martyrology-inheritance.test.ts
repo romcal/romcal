@@ -1,6 +1,6 @@
 import { France_Lyon_En } from '@dist/rite-roman1969/bundles/france.lyon';
 import { NorthAfrica_Fr } from '@dist/rite-roman1969/bundles/north-africa';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 describe('Martyrology inheritance', () => {
   test.each([

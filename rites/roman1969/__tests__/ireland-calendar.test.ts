@@ -1,5 +1,5 @@
 import { Ireland_En, Ireland_EnIe } from '@dist/rite-roman1969/bundles/ireland';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 const generate = (year: number) => new Romcal({ localizedCalendar: Ireland_En }).generateCalendar(year);
 

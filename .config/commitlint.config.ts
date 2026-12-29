@@ -1,7 +1,6 @@
 import { UserConfig, RuleConfigSeverity } from '@commitlint/types';
-
-import { CALENDAR_IDS } from '../rites/roman1969/src/constants/calendars';
-import { LOCALE_IDS } from '../rites/roman1969/src/constants/locales';
+import { CALENDAR_IDS } from '@internal/rite-roman1969/constants/calendars';
+import { LOCALE_IDS } from '@internal/rite-roman1969/constants/locales';
 
 const empty = [];
 const scopes = [...CALENDAR_IDS, ...LOCALE_IDS, 'calendar', 'l10n', 'util', 'package'];

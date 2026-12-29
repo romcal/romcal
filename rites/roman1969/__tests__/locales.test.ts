@@ -3,7 +3,7 @@ import { France_Es, France_Fr } from '@dist/rite-roman1969/bundles/france';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_De } from '@dist/rite-roman1969/bundles/germany';
 import { Italy_It } from '@dist/rite-roman1969/bundles/italy';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 import { laOrdinalNumberGenderFixture } from './fixtures/la-ordinal-number-gender.fixture';
 import { seasonalWeekNumberLocalisationFixture } from './fixtures/seasonal-week-number-localisation.fixture';

@@ -1,6 +1,6 @@
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { UnitedStates_En } from '@dist/rite-roman1969/bundles/united-states';
-import { Romcal, type LiturgicalDayInput, type RecurringDateDef } from '@src/rite-roman1969';
+import { Romcal, type LiturgicalDayInput, type RecurringDateDef } from '@internal/rite-roman1969';
 
 import { datesOf, generate, idsOn, withInputs } from './helpers/calendar';
 
