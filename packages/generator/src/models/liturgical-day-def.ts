@@ -35,11 +35,11 @@ import { RomcalConfig } from './config';
 import { validateYearException } from './date-exception';
 
 // Calendar bundles can also come from untyped JavaScript or JSON.
-function isValidRecurrence(rule: RecurringDateDef): boolean {
+const isValidRecurrence = (rule: RecurringDateDef): boolean => {
   if (rule.recurring !== 'weekly' || typeof rule.season !== 'string' || !rule.season) return false;
   if (!Number.isInteger(rule.dayOfWeek) || rule.dayOfWeek < 0 || rule.dayOfWeek > 6) return false;
   return Object.keys(rule).every((key) => ['recurring', 'dayOfWeek', 'season'].includes(key));
-}
+};
 
 // Date definitions have scalar fields and an optional array of numeric arguments.
 const dateKey = (date: PlacementDateDef): string => {
@@ -228,7 +228,9 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
 
     // Use a .reverse() twice to ensure that added titles on multiple martyrology items
     // are placed at the end of the array (not between the contained titles).
-    this.titles = [...new Set(this.martyrology.flatMap((m) => m.titles || []).reverse())].reverse();
+    this.titles = [
+      ...new Set(this.martyrology.flatMap((m) => m.titles || []).reverse()),
+    ].reverse();
 
     const martyrColors = isMartyr(this.titles) ? [Colors.Red] : [Colors.White];
     const colors: Color[] | undefined = safeWrapArray<Color>(input.colors);
@@ -381,7 +383,13 @@ export class LiturgicalDayDef<V extends Vocabulary = Vocabulary> implements Base
     if (typeof titlesDef !== 'object') return [];
 
     const base = titleSources?.find((item) => item.id === id)?.titles ?? this.#config.martyrologyCatalog[id].titles;
-    return [...new Set([...(titlesDef.prepend ?? []), ...(base ?? []), ...(titlesDef.append ?? [])])];
+    return [
+      ...new Set([
+        ...(titlesDef.prepend ?? []),
+        ...(base ?? []),
+        ...(titlesDef.append ?? []),
+      ]),
+    ];
   }
 
   /**

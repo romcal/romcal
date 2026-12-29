@@ -370,7 +370,9 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
       // Most dates send nothing. Refresh the list only when a date adds or withdraws transfers.
       if (!previous.length && !sent[dateStr].length) return [];
       placements = Object.values(sent).flat();
-      const destinations = new Set([...previous, ...sent[dateStr]].map(({ date }) => date));
+      const destinations = new Set(
+        [...previous, ...sent[dateStr]].map(({ date }) => date)
+      );
       return [...destinations].filter((date) => finalData[date] !== undefined);
     };
 

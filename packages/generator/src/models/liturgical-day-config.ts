@@ -15,15 +15,14 @@ import { LiturgicalDayDef } from './liturgical-day-def';
  * @param dayOfWeek
  * @private
  */
-function getNextDayOfWeek(date: Date, dayOfWeek: DayOfWeek): Date {
-  return addDays(date, (7 + dayOfWeek - date.getUTCDay()) % 7);
-}
+const getNextDayOfWeek = (date: Date, dayOfWeek: DayOfWeek): Date =>
+  addDays(date, (7 + dayOfWeek - date.getUTCDay()) % 7);
 
-function dateLookup<V extends Vocabulary>(
+const dateLookup = <V extends Vocabulary>(
   config: LiturgicalDayConfig<V>,
   dateDef: DateDef | DateDefExtended,
   yearOffset: number
-): Date | null {
+): Date | null => {
   let date: Date | null = null;
   const year = config.year + (dateDef.yearOffset ?? 0) + yearOffset;
 
@@ -68,7 +67,7 @@ function dateLookup<V extends Vocabulary>(
   }
 
   return date;
-}
+};
 
 interface OccurrenceDate {
   date: Date;
@@ -76,11 +75,11 @@ interface OccurrenceDate {
   appliedException?: DateDefException;
 }
 
-function resolveDate<V extends Vocabulary>(
+const resolveDate = <V extends Vocabulary>(
   config: LiturgicalDayConfig<V>,
   def: LiturgicalDayDef<V>,
   yearOffset: number
-): OccurrenceDate | null {
+): OccurrenceDate | null => {
   if (def.dateDef.recurring) return null;
   const date = dateLookup(config, def.dateDef, yearOffset);
   if (!date) return null;
@@ -152,7 +151,7 @@ function resolveDate<V extends Vocabulary>(
   if (date === updatedDate || isSameDate(date, updatedDate)) return { date: updatedDate };
   const transfer = { from: date.toISOString().slice(0, 10) };
   return { date: updatedDate, transfer, appliedException: applied };
-}
+};
 
 export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements BaseLiturgicalDayConfig {
   readonly config: RomcalConfig<V>;
@@ -195,13 +194,13 @@ export class LiturgicalDayConfig<V extends Vocabulary = Vocabulary> implements B
 const defaultBuildDate = LiturgicalDayConfig.prototype.buildDate;
 
 /** A custom buildDate can supply a date without any information about its origin. */
-export function buildOccurrence<V extends Vocabulary>(
+export const buildOccurrence = <V extends Vocabulary>(
   config: LiturgicalDayConfig<V>,
   def: LiturgicalDayDef<V>,
   yearOffset?: number
-): OccurrenceDate | null {
+): OccurrenceDate | null => {
   if (config.buildDate === defaultBuildDate) return resolveDate(config, def, yearOffset ?? 0);
 
   const date = yearOffset === undefined ? config.buildDate(def) : config.buildDate(def, yearOffset);
   return date && { date };
-}
+};
