@@ -15,6 +15,13 @@ export class Canada extends CalendarDef {
   };
 
   inputs: Inputs = {
+    // In Canada, only 1 January and Christmas are holy days of obligation in addition to Sundays.
+    // src: https://www.cccb.ca/wp-content/uploads/2020/06/184-292.pdf#page=100
+    peter_and_paul_apostles: { isHolyDayOfObligation: false },
+    assumption_of_the_blessed_virgin_mary: { isHolyDayOfObligation: false },
+    all_saints: { isHolyDayOfObligation: false },
+    immaculate_conception_of_the_blessed_virgin_mary: { isHolyDayOfObligation: false },
+
     // src: mr_fr_2021_ed3
     andre_bessette_religious: {
       precedence: Precedences.ProperMemorial_11b,
@@ -34,8 +41,11 @@ export class Canada extends CalendarDef {
       commonsDef: Common.None,
     },
 
-    // src: mr_fr_2021_ed3
+    // src:
+    // - mr_fr_2021_ed3
+    // - https://www.cccb.ca/wp-content/uploads/2020/06/184-292.pdf#page=100
     joseph_spouse_of_mary: {
+      isHolyDayOfObligation: false,
       customLocaleId: 'joseph_spouse_of_mary_patron_of_canada',
       precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
       titles: { append: [PatronTitle.PatronOfCanada] },
