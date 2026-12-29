@@ -640,7 +640,11 @@ export type LiturgyDayDiff<V extends Vocabulary = Vocabulary> = Pick<LiturgicalD
       | 'i18nDef'
       | 'titles'
       | 'colors'
-    > & { cycles: Partial<Pick<BaseCyclesMetadata, 'properCycle'>>; martyrology: Id[] }
+    > & {
+      cycles: Partial<Pick<BaseCyclesMetadata, 'properCycle'>>;
+      /** Previous martyrology IDs, in order, when the list changes. */
+      martyrology: Id[];
+    }
   >;
 
 /**

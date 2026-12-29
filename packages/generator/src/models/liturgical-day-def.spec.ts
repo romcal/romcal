@@ -317,12 +317,67 @@ describe('LiturgicalDayDef', () => {
       ]);
     });
 
-    it('does not add a martyrology item twice when a previous definition already has it', () => {
+    it('updates an inherited item without duplicating it or changing its parent', () => {
       const config = makeConfig({ martyrologyCatalog: catalog() });
-      build('x', base({ martyrology: ['a'] }), 'france', config);
-      const def = build('x', { martyrology: [{ id: 'a', count: 2 }] }, 'spain', config);
+      const parent = build('x', base({ martyrology: ['a'] }), 'parent', config);
+      const child = build('x', { martyrology: [{ id: 'a', count: 2, hideTitles: true }] }, 'child', config);
 
-      expect(def.martyrology).toEqual([{ id: 'a', titles: [Title.Martyr], count: 2 }]);
+      expect(child.martyrology).toEqual([{ id: 'a', titles: [Title.Martyr], count: 2, hideTitles: true }]);
+      expect(parent.martyrology).toEqual([{ id: 'a', titles: [Title.Martyr] }]);
+      expect(child.fromExtendedCalendars).toEqual([]);
+    });
+
+    it('records the previous IDs in order at each level of inheritance', () => {
+      const config = makeConfig({ martyrologyCatalog: { a: {}, b: {}, c: {} } });
+      const parent = build('x', base({ martyrology: ['b'] }), 'parent', config);
+      const child = build('x', { martyrology: ['a'] }, 'child', config);
+      const grandchild = build('x', { martyrology: ['c'] }, 'grandchild', config);
+
+      expect(parent.martyrology).toEqual([{ id: 'b' }]);
+      expect(child.martyrology).toEqual([{ id: 'b' }, { id: 'a' }]);
+      expect(parent.fromExtendedCalendars).toEqual([]);
+      expect(child.fromExtendedCalendars).toEqual([{ fromCalendarId: 'parent', martyrology: ['b'] }]);
+      expect(grandchild.fromExtendedCalendars).toEqual([
+        { fromCalendarId: 'parent', martyrology: ['b'] },
+        { fromCalendarId: 'child', martyrology: ['b', 'a'] },
+      ]);
+    });
+
+    it('records an empty list when an extension adds the first item', () => {
+      const config = makeConfig({ martyrologyCatalog: catalog() });
+      build('x', base(), 'parent', config);
+      const child = build('x', { martyrology: ['c'] }, 'child', config);
+
+      expect(child.fromExtendedCalendars).toEqual([{ fromCalendarId: 'parent', martyrology: [] }]);
+    });
+
+    it('combines day titles with catalog titles initially and with item overrides in extensions', () => {
+      const config = makeConfig({ martyrologyCatalog: catalog() });
+      const martyrology = [{ id: 'a', titles: { prepend: [Title.Bishop] } }];
+      const parent = build('x', base({ martyrology, titles: { append: [Title.Pope] } }), 'parent', config);
+      const child = build('x', { martyrology, titles: { prepend: [Title.DoctorOfTheChurch] } }, 'child', config);
+
+      expect(parent.martyrology[0].titles).toEqual([Title.Martyr, Title.Pope]);
+      expect(child.martyrology[0].titles).toEqual([Title.DoctorOfTheChurch, Title.Bishop, Title.Martyr, Title.Pope]);
+      expect(child.fromExtendedCalendars).toEqual([{ fromCalendarId: 'parent', titles: [Title.Martyr, Title.Pope] }]);
+      expect(config.martyrologyCatalog).toEqual(catalog());
+    });
+
+    it('looks up titles by the pointer key when a catalog entry has its own ID', () => {
+      const config = makeConfig({ martyrologyCatalog: { a: { id: 'other', titles: [Title.Martyr] } } });
+      const martyrology = [{ id: 'a', titles: { append: [Title.Bishop] } }];
+      const def = build('x', base({ martyrology }), 'parent', config);
+
+      expect(def.titles).toEqual([Title.Martyr, Title.Bishop]);
+    });
+
+    it('falls back to catalog titles when the catalog entry exposes them as a non-enumerable property', () => {
+      const entry = Object.defineProperty({}, 'titles', { value: [Title.Martyr] });
+      const config = makeConfig({ martyrologyCatalog: { a: entry } });
+      build('x', base({ martyrology: ['a'] }), 'parent', config);
+      const child = build('x', { titles: { append: [Title.Bishop] } }, 'child', config);
+
+      expect(child.titles).toEqual([Title.Martyr, Title.Bishop]);
     });
 
     it('ignores a badly referenced item in another calendar', () => {
