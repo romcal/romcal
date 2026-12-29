@@ -37,7 +37,6 @@ Each rite resolves the days of a date with its own rubrics; for the Roman Rite o
 - A ruling of the Holy See on the coincidence of two celebrations takes the place of the closest day for these two celebrations: when the Sacred Heart of Jesus falls on 24 June, it is celebrated on that day and the Nativity of St John the Baptist is anticipated to 23 June, except where St John the Baptist is the patron of a nation, a diocese, a city or a religious community, where the Sacred Heart is anticipated instead. The ruling was given for 2022 only; it is extrapolated to the later years in which the two coincide (2033 and 2044).
 - An indult of the Holy See can keep a solemnity on its date over a Sunday that would impede it; the Sunday is then not celebrated that year. In Mexico, Our Lady of Guadalupe is kept on 12 December when it is a Sunday of Advent, in every such year (Congregation for Divine Worship, 17 January 2013, as reported by Desde la Fe and by ACI Prensa on the decree of the Mexican Episcopal Conference of 20 September 2021). The Mass of the Sunday gives its second reading and its collect to the Mass of Our Lady, which romcal does not show apart. In Ireland, St Patrick is kept on 17 March when it is a Sunday of Lent other than Palm Sunday, in every such year: the Holy See agreed to the request of the Irish bishops in 2019 (Universalis, Vatican News), and the solemnity is reported to be always celebrated, even on a Sunday (Aleteia, and the statement of the Irish bishops of 6 March 2024 for Sunday 17 March 2024); no standing indult is published. When 17 March falls in Holy Week (2008 is the only such year between 1990 and 2100), St Patrick is kept on the Saturday before Palm Sunday, 15 March 2008, as the Irish bishops decided (statement of March 2008, catholicbishops.ie). Their statement is silent on St Joseph, so the general norms apply: St Joseph is anticipated to the closest free day, Friday 14 March 2008 (UNLY no. 60). The General Roman Calendar keeps St Joseph on 15 March. In Ireland, `getOneLiturgicalDay` also returns 15 March in isolation and 14 March with `computeInWholeYear: true`. In Poland, Our Lady Queen of Poland is anticipated to Saturday 2 May when 3 May is a Sunday (always a Sunday of Easter), in every such year, instead of being transferred to the Monday: the Holy See allowed it in 2015 (bulletin of the Archdiocese of Gdańsk, May 2015) and in 2026 (communiqué of the Polish Bishops' Conference of 20 May 2025, as reported by Wprost).
 - For other solemnities moved from Holy Week or the Easter Octave by a date exception targeting the Monday after Divine Mercy Sunday, Romcal treats that Monday as the first candidate. Examples include St George in England and St Adalbert in Poland (23 April). If a feast or solemnity already holds that Monday, Romcal tries the next eligible day. Optional celebrations do not block the transfer. In England, the feasts of St Catherine of Siena and St Mark took those Mondays in 2019 and 2022 respectively. The Liturgy Office lists St George on Tuesday 30 April in 2019 and the 2022 Ordo lists him on Tuesday 26 April.
-- For St David in Wales in 2017, 28 February and 2 March were equally close to 1 March. Romcal selects 2 March by convention. The [2017 Ordo](https://www.liturgyoffice.org.uk/Calendar/2017/Ordo-2017.pdf#page=1) gives 28 February. The current `dateExceptions` conditions cannot target a single year.
 - A transferred celebration competes with the other celebrations on its new date. If it has to move again, Romcal normally searches from that intermediate date. When another solemnity such as Pentecost impedes a Sunday celebration and the proposed Monday is occupied, Romcal searches both sides of the original Sunday. The [transfer metadata](data-output.md#transfers) preserves the original date. Romcal omits a solemnity if it cannot find an eligible day in the generated year.
 
 romcal aims to give the calendar that is actually kept, and decides with these principles:
@@ -91,6 +90,27 @@ The General Roman Calendar uses `makeAllOptional` for the Immaculate Heart of Ma
 The [notification of 24 March 2018](https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20180324_notificazione-mater-ecclesiae_en.html) gives Mary, Mother of the Church, priority over a memorial of a saint or blessed, as with St Justin on 1 June 2020. Romcal uses `prevails` for this memorial. The setting also applies to other obligatory memorials, a broader scope than the notification explicitly covers.
 
 The French national calendar uses `prevails` for the Immaculate Heart. The French ordos omit St Irenaeus in [2025](https://liturgie.catholique.fr/wp-content/uploads/sites/11/2024/02/Juin-2025.pdf#page=8), St Anthony of Padua in [2026](https://liturgie.catholique.fr/wp-content/uploads/sites/11/2026/02/33-ORDO-2025-2026-ANNEE-A.pdf#page=54) and St Boniface in [2027](https://liturgie.catholique.fr/wp-content/uploads/sites/11/2025/11/JUIN-2027.pdf#page=2). Applying this practice to other years and diocesan calendars is an extrapolation.
+
+### Year-specific date exceptions
+
+Use `ifIsYear` in `dateExceptions` to limit a date change to one civil year. Romcal checks the year of the original date in UTC, before applying exceptions or resolving conflicts. When generating the liturgical year 2025, for example, 8 December 2024 matches `ifIsYear: 2024`.
+
+In 2017, Ash Wednesday fell on 1 March. The [2017 Ordo](https://www.liturgyoffice.org.uk/Calendar/2017/Ordo-2017.pdf#page=1) lists St David on 28 February in Wales. The Welsh calendar records that decision for 2017 alone.
+
+```ts
+dateDef: { month: 3, date: 1 },
+dateExceptions: { ifIsYear: 2017, setDate: { month: 2, date: 28 } },
+```
+
+`ifIsYear` takes an integer and can be combined with one of `ifIsDayOfWeek`, `ifIsSameAsDate` or `ifIsBetween`. Both conditions must match.
+
+When several exceptions are defined, Romcal evaluates each one against the original date. The last matching exception wins. The usual rules of precedence still apply.
+
+A relative offset such as `{ addDay: 1 }` starts from the original date. A full date in a condition or in `setDate` uses its own `yearOffset`, independently of the one in `dateDef`.
+
+A calendar inherits the list when it omits `dateExceptions`. Providing a new list replaces the inherited rules. Use `[]` to clear them.
+
+Use matching versions of Romcal and the calendar package. Older versions ignore a year-only exception and can apply a combined rule every year the other condition matches.
 
 ## Particular calendars
 

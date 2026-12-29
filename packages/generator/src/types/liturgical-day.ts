@@ -153,34 +153,30 @@ export type DateDefExtended = AllXOR<[DateDef, DateDefAddDay, DateDefSubtractDay
 export type DateDefAddDay = { addDay: number };
 export type DateDefSubtractDay = { subtractDay: number };
 
-/**
- * The liturgical day date exception
- */
-export type DateDefException = AllXOR<
+type DateExceptionCondition = AllXOR<
   [
     {
-      /**
-       * Add an exception if the computed date occur between two dates.
-       */
+      /** Match a range, including its endpoints only when `inclusive` is true. */
       ifIsBetween: { from: DateDef; to: DateDef; inclusive: boolean };
     },
     {
-      /**
-       * Add an exception if the computed date occur the same day as another date.
-       */
+      /** Match the date of another date definition. */
       ifIsSameAsDate: DateDef;
     },
     {
-      /**
-       * Add an exception if the computed date occur on a specific day of week.
-       */
+      /** Match a weekday, from Sunday (0) to Saturday (6). */
       ifIsDayOfWeek: DayOfWeek;
     },
   ]
-> & {
-  /**
-   * Set an updated date from the exception rules
-   */
+>;
+
+/**
+ * Date exceptions are evaluated against the original date.
+ * `ifIsYear` matches its UTC calendar year and can be used
+ * alone or combined with one other condition.
+ */
+export type DateDefException = XOR<DateExceptionCondition & { ifIsYear?: number }, { ifIsYear: number }> & {
+  /** The replacement date or a day offset from the original date. */
   setDate: DateDefExtended;
 };
 
@@ -313,7 +309,8 @@ export type FullDateDefinition<D extends PlacementDateDef = DateDef> = {
   dateDef: D;
 
   /**
-   * Date definition exception
+   * Rules that override the original date when their conditions match.
+   * The last matching rule wins.
    */
   dateExceptions?: DateDefException[];
 };
@@ -553,7 +550,8 @@ export type LiturgicalDayInput<V extends Vocabulary = Vocabulary> = Partial<
   >
 > & {
   /**
-   * Date definition exception
+   * Rules that override the original date when their conditions match.
+   * The last matching rule wins.
    */
   dateExceptions?: DateDefException | DateDefException[];
 

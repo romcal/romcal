@@ -8,21 +8,35 @@ import { Romcal } from '@src/rite-roman1969';
 import { type Bundle, generate } from './helpers/calendar';
 
 describe('Transfer metadata', () => {
+  test.each(['gregorian', 'liturgical'] as const)('uses the Welsh Ordo for St David in 2017 (%s)', async (scope) => {
+    const romcal = new Romcal({ localizedCalendar: Wales_En, scope });
+    const id = 'david_of_wales_bishop';
+    for (const computeInWholeYear of [false, true]) {
+      const david = await romcal.getOneLiturgicalDay(id, { year: 2017, computeInWholeYear });
+      expect(david?.date).toBe('2017-02-28');
+      expect(david?.transfer).toStrictEqual({ from: '2017-03-01' });
+    }
+
+    const calendar = await romcal.generateCalendar(2017);
+    expect(calendar['2017-03-01'][0].id).toBe('ash_wednesday');
+    expect(Object.values(calendar).flat().filter((day) => day.id === id)).toHaveLength(1);
+  });
+
   test.each([false, true])('reports both dates for St David in Wales (calculateProperties=%s)', async (calculateProperties) => {
     const romcal = new Romcal({ localizedCalendar: Wales_En, outputOptions: { calculateProperties } });
     const id = 'david_of_wales_bishop';
-    const original = await romcal.getOneLiturgicalDay(id, { year: 2017 });
-    expect(original?.date).toBe('2017-03-01');
+    const original = await romcal.getOneLiturgicalDay(id, { year: 2028 });
+    expect(original?.date).toBe('2028-03-01');
     expect(original).not.toHaveProperty('transfer');
 
-    const david = await romcal.getOneLiturgicalDay(id, { year: 2017, computeInWholeYear: true });
-    expect(david?.date).toBe('2017-03-02');
+    const david = await romcal.getOneLiturgicalDay(id, { year: 2028, computeInWholeYear: true });
+    expect(david?.date).toBe('2028-03-02');
     expect(david?.transfer).toStrictEqual({
-      from: '2017-03-01',
-      candidateDates: ['2017-02-28', '2017-03-02'],
+      from: '2028-03-01',
+      candidateDates: ['2028-02-29', '2028-03-02'],
     });
     expect(JSON.parse(JSON.stringify(david)).transfer).toEqual(david?.transfer);
-    expect((await romcal.generateCalendar(2017))['2017-03-01'][0]).not.toHaveProperty('transfer');
+    expect((await romcal.generateCalendar(2028))['2028-03-01'][0]).not.toHaveProperty('transfer');
   });
 
   test('keeps the original date through a date exception and a further conflict with St Mark', async () => {

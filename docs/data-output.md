@@ -93,14 +93,16 @@ In Romcal v3, a celebration that moves has a `transfer` object. Its final date i
 
 In England in 2022, a date exception moved St George from 23 to 25 April. St Mark's feast already occupied 25 April, so Romcal moved St George to 26 April. The result has `date: '2022-04-26'` and `transfer: { from: '2022-04-23' }`.
 
-When the two closest eligible dates are equally far from the original date, Romcal chooses the later one by convention. `transfer.candidateDates` lists both dates in chronological order, including the chosen date. For St David in Wales in 2017, the current calendar definitions give this result.
+In Wales, the [date exception for St David in 2017](calendar-definitions.md#year-specific-date-exceptions) sets the celebration on 28 February. The result has `date: '2017-02-28'` and `transfer: { from: '2017-03-01' }`.
+
+When the two closest eligible dates are equally far from the original date, Romcal chooses the later one by convention. `transfer.candidateDates` lists both dates in chronological order, including the chosen date. For St David in Wales in 2028, the current calendar definitions give this result.
 
 ```json
 {
-  "date": "2017-03-02",
+  "date": "2028-03-02",
   "transfer": {
-    "from": "2017-03-01",
-    "candidateDates": ["2017-02-28", "2017-03-02"]
+    "from": "2028-03-01",
+    "candidateDates": ["2028-02-29", "2028-03-02"]
   }
 }
 ```

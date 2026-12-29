@@ -294,6 +294,66 @@ describe('LiturgicalDayDef', () => {
     });
   });
 
+  describe('year-specific date exceptions', () => {
+    it('inherits, replaces or clears the entire list', () => {
+      const config = makeConfig();
+      const rule = { ifIsYear: 2017, setDate: { month: 2, date: 28 } };
+      build('day', base({ dateExceptions: rule }), 'parent', config);
+
+      expect(build('day', {}, 'child', config).dateExceptions).toEqual([rule]);
+      expect(build('day', { dateExceptions: EXCEPTION }, 'local', config).dateExceptions).toEqual([EXCEPTION]);
+      expect(build('day', { dateExceptions: [] }, 'final', config).dateExceptions).toEqual([]);
+    });
+
+    it.each([
+      { dateFn: 'easter', subtractDay: 1 },
+      { month: 3, lastDayOfWeekInMonth: 0 },
+      { month: 3, dayOfWeek: 0, nthWeekInMonth: 2 },
+    ])('accepts a year and a date range with target %j', (setDate) => {
+      const dateExceptions = {
+        ifIsYear: 2017,
+        ifIsBetween: { from: DATE_DEF, to: { dateFn: 'easter' }, inclusive: true },
+        setDate,
+      };
+      expect(build('day', base({ dateExceptions })).dateExceptions).toEqual([dateExceptions]);
+    });
+
+    it('skips empty slots in an existing list of exceptions', () => {
+      const dateExceptions: DateDefException[] = [];
+      dateExceptions[1] = EXCEPTION;
+      expect(build('day', base({ dateExceptions })).dateExceptions).toStrictEqual(dateExceptions);
+    });
+
+    it('treats undefined optional conditions as absent', () => {
+      const rule = { ifIsYear: 2017, ifIsDayOfWeek: undefined, setDate: { addDay: 1 } };
+      const dateExceptions = [rule, { ...rule, ifIsSameAsDate: DATE_DEF }];
+      expect(build('day', base({ dateExceptions })).dateExceptions).toEqual(dateExceptions);
+    });
+
+    it.each([{}, [], { month: 2 }, { month: 2, addDay: 1 }])('rejects an incomplete annual target (%j)', (setDate) => {
+      const dateExceptions = { ifIsYear: 2017, setDate };
+      expect(() => build('day', base({ dateExceptions }))).toThrow(/date exception.*day/);
+    });
+
+    it.each(['2017', null, 2017.5, -1, 10000, NaN])('rejects an invalid year (%s)', (ifIsYear) => {
+      const dateExceptions = { ifIsYear, setDate: { addDay: 1 } };
+      expect(() => build('day', base({ dateExceptions }))).toThrow(/ifIsYear.*day/);
+    });
+
+    it.each([
+      { ifIsDayOfWeek: 7 },
+      { ifIsSameAsDate: { month: 3, lastDayOfWeekInMonth: 7 } },
+      { ifIsSameAsDate: { month: 3, dayOfWeek: -1, nthWeekInMonth: 2 } },
+      { ifIsWeekday: 1 },
+      { ifIsSameAsDate: {} },
+      { ifIsBetween: { from: {}, to: DATE_DEF, inclusive: true } },
+      { ifIsDayOfWeek: 1, ifIsSameAsDate: DATE_DEF },
+    ])('rejects invalid conditions in a year-specific rule (%j)', (condition) => {
+      const dateExceptions = { ifIsYear: 2017, ...condition, setDate: { addDay: 1 } };
+      expect(() => build('day', base({ dateExceptions }))).toThrow(/date exception.*day/);
+    });
+  });
+
   describe('martyrology', () => {
     const catalog = () => ({
       a: { titles: [Title.Martyr] },
