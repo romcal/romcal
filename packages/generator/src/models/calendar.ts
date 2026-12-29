@@ -1,3 +1,5 @@
+import { MIN_JULIAN_EASTER_YEAR } from '@internal/calendar-dates';
+
 import { PROPER_OF_TIME_NAME } from '../constants/general-calendar-names';
 import { Ranks } from '../constants/ranks';
 import { BaseCalendar, ByIds, DatesIndex, LiturgicalBuiltData, LiturgicalCalendar } from '../types/calendar';
@@ -239,6 +241,33 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     return builtData;
   }
 
+  #firstOccurrence(def: LiturgicalDayDef<V>): ReturnType<typeof buildOccurrence> {
+    const config = this.#liturgicalDayConfig;
+    if (this.#config.scope === 'gregorian' || this.#fromProperOfTime(def)) return buildOccurrence(config, def);
+
+    const { year } = config;
+    const start = this.#config.dates.firstSundayOfAdvent(year - 1);
+    const end = this.#config.dates.firstSundayOfAdvent(year);
+
+    // Keep the civil lookup if Date.UTC remaps a year or the previous Julian Easter is out of range.
+    if (
+      start.getUTCFullYear() !== year - 1 ||
+      end.getUTCFullYear() !== year ||
+      (this.#config.easterCalculationType === 'julian' && year - 1 < MIN_JULIAN_EASTER_YEAR)
+    ) {
+      return buildOccurrence(config, def);
+    }
+
+    // A sanctoral date can occur twice or not at all in a liturgical year. Compare dates after exceptions.
+    let first: ReturnType<typeof buildOccurrence> = null;
+    for (const occurrence of [buildOccurrence(config, def, -1), buildOccurrence(config, def)]) {
+      if (!occurrence || !isValidDate(occurrence.date)) continue;
+      const { date } = occurrence;
+      if (date >= start && date < end && (!first || date < first.date)) first = occurrence;
+    }
+    return first;
+  }
+
   /**
    * Look up a celebration without applying precedence. Some metadata may be incomplete.
    * For a recurring definition, return the first matching occurrence in the requested scope.
@@ -255,7 +284,7 @@ export class Calendar<V extends Vocabulary = Vocabulary> implements BaseCalendar
     if (def.dateDef.recurring) return this.#buildDatesData(new Map(), def).byIds[id]?.[0] ?? null;
 
     // Compute the date of the LiturgicalDayDef
-    const occurrence = buildOccurrence(this.#liturgicalDayConfig, def);
+    const occurrence = this.#firstOccurrence(def);
     if (!occurrence || !isValidDate(occurrence.date)) return null;
     const { date, transfer } = occurrence;
 

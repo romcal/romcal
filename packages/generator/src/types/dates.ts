@@ -38,5 +38,7 @@ export interface DatesProvider {
  */
 export interface DatesConstructor<V extends Vocabulary = Vocabulary> {
   new (config: RomcalConfig<V>, year: number): DatesProvider;
+
+  /** The first Sunday of Advent in the given Gregorian year. */
   firstSundayOfAdvent(year: number): Date;
 }

@@ -41,3 +41,4 @@ export {
   startOfWeek,
   subtractsDays,
 } from './primitives';
+export { MIN_JULIAN_EASTER_YEAR } from '@internal/easter';

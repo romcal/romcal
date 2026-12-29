@@ -240,6 +240,9 @@ describe('LiturgicalDayConfig.buildDate', () => {
       ['gregorian', '2026-10-09', 2026],
       ['gregorian', '2026-12-15', 2026],
       ['liturgical', '2026-10-09', 2026],
+      ['liturgical', '2026-11-28', 2026],
+      ['liturgical', '2026-11-29', 2027],
+      ['liturgical', '2026-12-15', 2027],
     ] as const)('uses the current %s year when no year is provided (today: %s)', (scope, today, expected) => {
       jest.useFakeTimers().setSystemTime(new Date(`${today}T12:00:00Z`));
       expect(new LiturgicalDayConfig(new RomcalConfig({ scope })).year).toBe(expected);
@@ -248,5 +251,56 @@ describe('LiturgicalDayConfig.buildDate', () => {
     test('uses the provided year', () => {
       expect(new LiturgicalDayConfig(new RomcalConfig(), 2030).year).toBe(2030);
     });
+  });
+});
+
+describe('getOneLiturgicalDay in a liturgical year', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test('looks up December in the civil year in which Advent begins', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-03T12:00:00Z'));
+    const romcal = new Romcal({ scope: 'liturgical' });
+    const id = 'francis_xavier_priest';
+    expect((await romcal.getOneLiturgicalDay(id))?.date).toBe('2026-12-03');
+    expect((await romcal.getOneLiturgicalDay(id, { computeInWholeYear: true }))?.date).toBe('2026-12-03');
+    expect((await romcal.getOneLiturgicalDay(id, { year: 2026 }))?.date).toBe('2025-12-03');
+    expect((await romcal.getOneLiturgicalDay('joseph_spouse_of_mary'))?.date).toBe('2027-03-19');
+  });
+
+  test('returns the first occurrence of St Andrew when there are two, and null when there is none', async () => {
+    const romcal = new Romcal({ scope: 'liturgical' });
+    expect((await romcal.getOneLiturgicalDay('andrew_apostle', { year: 2012 }))?.date).toBe('2011-11-30');
+    expect((await romcal.getOneLiturgicalDay('andrew_apostle', { year: 2024 }))?.date).toBe('2024-11-30');
+    expect(await romcal.getOneLiturgicalDay('andrew_apostle', { year: 2025 })).toBeNull();
+    expect((await new Romcal().getOneLiturgicalDay('andrew_apostle', { year: 2025 }))?.date).toBe('2025-11-30');
+  });
+
+  test('includes the first Sunday of Advent before applying precedence', async () => {
+    const romcal = new Romcal({ scope: 'liturgical' });
+    const year = 2026;
+    expect((await romcal.getOneLiturgicalDay('advent_1_sunday', { year }))?.date).toBe('2025-11-30');
+    expect((await romcal.getOneLiturgicalDay('andrew_apostle', { year }))?.date).toBe('2025-11-30');
+    expect(await romcal.getOneLiturgicalDay('andrew_apostle', { year, computeInWholeYear: true })).toBeUndefined();
+  });
+
+  test.each([0, 100])('keeps the civil date when Advent bounds span the wrong years (%i)', async (year) => {
+    const id = 'andrew_apostle';
+    const romcal = new Romcal({ scope: 'liturgical' });
+    const civil = await new Romcal().getOneLiturgicalDay(id, { year });
+    expect((await romcal.getOneLiturgicalDay(id, { year }))?.date).toBe(civil?.date);
+  });
+
+  test('looks up St Joseph in the first year supported by the Julian Easter calculation', async () => {
+    const romcal = new Romcal({ scope: 'liturgical', easterCalculationType: 'julian' });
+    expect((await romcal.getOneLiturgicalDay('joseph_spouse_of_mary', { year: 326 }))?.date).toBe('0326-03-19');
+  });
+
+  test('applies date exceptions in the civil year of the occurrence', async () => {
+    const romcal = new Romcal({ scope: 'liturgical' });
+    const mary = await romcal.getOneLiturgicalDay('immaculate_conception_of_the_blessed_virgin_mary', { year: 2025 });
+    expect(mary?.date).toBe('2024-12-09');
+    expect(mary?.transfer).toEqual({ from: '2024-12-08' });
   });
 });
