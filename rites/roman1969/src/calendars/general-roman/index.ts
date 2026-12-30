@@ -1,6 +1,13 @@
-import { Colors, CommonDefinition as Common, ProperCycles, Precedences, Inputs, ParticularConfig, Season } from '@internal/generator';
-
-import { CalendarDef } from '../../calendar-def';
+import {
+  Colors,
+  CommonDefinition as Common,
+  ProperCycles,
+  Precedences,
+  Inputs,
+  ParticularConfig,
+  Season,
+} from '@internal/generator';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 
 // Note: Liturgical colors are added automatically, leaning on the martyrology catalog.
 // But since Romcal can be run without a localized calendar (so without martyrology and title data),

@@ -1,7 +1,12 @@
-import { CommonDefinition as Common, PatronTitle, Precedences, Inputs, ParticularConfig } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
-import { Americas } from '../../regions/americas';
+import {
+  CommonDefinition as Common,
+  PatronTitle,
+  Precedences,
+  Inputs,
+  ParticularConfig,
+} from '@internal/generator';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
+import { Americas } from '@internal/rite-roman1969/calendars/regions/americas';
 
 import { Canada_Quebec } from './quebec';
 

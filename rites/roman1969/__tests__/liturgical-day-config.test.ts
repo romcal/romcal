@@ -1,4 +1,4 @@
-import { LiturgicalDayDef, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDayDef, Romcal } from '@internal/rite-roman1969';
 
 const { RomcalConfig, LiturgicalDayConfig } = Romcal;
 

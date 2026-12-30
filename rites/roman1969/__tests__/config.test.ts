@@ -4,7 +4,7 @@ import {
   Romcal,
   Roman1969Rite,
   TemporalOverrides,
-} from '@src/rite-roman1969';
+} from '@internal/rite-roman1969';
 
 const { CalendarDef, RomcalConfig, LiturgicalDayConfig } = Romcal;
 

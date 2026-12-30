@@ -18,7 +18,7 @@ import {
   Romcal,
   RomcalBundleObject,
   Season,
-} from '@src/rite-roman1969';
+} from '@internal/rite-roman1969';
 
 const { Colors, isMartyr, Titles, Ranks, getUtcDate, getUtcDateFromString, isSameDate, subtractsDays } = Romcal;
 

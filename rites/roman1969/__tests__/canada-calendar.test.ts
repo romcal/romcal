@@ -1,6 +1,6 @@
 import { Canada_En, Canada_Es, Canada_Fr } from '@dist/rite-roman1969/bundles/canada';
 import { Canada_Quebec_Fr } from '@dist/rite-roman1969/bundles/canada.quebec';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 import { generate } from './helpers/calendar';
 

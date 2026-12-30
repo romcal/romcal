@@ -1,6 +1,5 @@
 import { PatronTitle, ProperCycles, Precedences, Inputs, ParticularConfig } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 
 export class Philippines extends CalendarDef {
   // src: https://gcatholic.org/calendar/2026/PH-en

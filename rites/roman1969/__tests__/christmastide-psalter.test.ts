@@ -1,4 +1,4 @@
-import { CalendarScope, Romcal } from '@src/rite-roman1969';
+import { CalendarScope, Romcal } from '@internal/rite-roman1969';
 
 import { liturgical, gregorian } from './fixtures/lh.kbs.sk.fixture';
 

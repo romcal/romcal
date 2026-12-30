@@ -89,6 +89,8 @@ export default [
       // operands of a multi-line intersection type flush left where Prettier indented them.
       '@stylistic/indent-binary-ops': 'off',
       // `printWidth` has no lint equivalent: @stylistic reports long lines, it cannot reflow them.
+      // `ignoreStrings` skips a whole line that contains a string, including long imports
+      // (`from '@internal/generator'`). Keep it for locale tables, and wrap long imports by hand.
       '@stylistic/max-len': [
         'error',
         {
@@ -98,6 +100,16 @@ export default [
           ignoreStrings: true,
           ignoreTemplateLiterals: true,
           ignoreUrls: true,
+        },
+      ],
+      // Keep authored multiline arrays/calls/objects multiline. `--fix` must not flatten a
+      // readable spread onto one line just because it fits in 120 characters.
+      // `list-style` replaces the deprecated array/call/object newline rules.
+      '@stylistic/list-style': [
+        'error',
+        {
+          empty: 'ignore',
+          multiLine: { minItems: 0 },
         },
       ],
       // Prettier kept binary, assignment and intersection (`&`) operators at the end of a line, but
@@ -119,6 +131,8 @@ export default [
         { line: { exceptions: ['-', '+', '='], markers: ['=', '/'] } },
       ],
       'arrow-body-style': 'off',
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': 'error',
       'import/first': 'error',
       'import/newline-after-import': 'error',
       'import/no-cycle': 'off',
@@ -143,6 +157,18 @@ export default [
         },
       ],
       'import/prefer-default-export': 'off',
+      'import/no-relative-packages': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@src', '@src/*'],
+              message: 'Import a rite through @internal/rite-* (package export) or @internal/rite-*/* (internals).',
+            },
+          ],
+        },
+      ],
       'no-await-in-loop': 'off',
       'no-console': 'error',
       'no-return-assign': ['error', 'except-parens'],
@@ -316,16 +342,88 @@ export default [
       'no-restricted-imports': [
         'error',
         {
+          paths: [
+            {
+              name: '@internal/rite-roman1962',
+              message: 'Rite source must import internals through @internal/rite-*/*; the package export is the public API.',
+            },
+            {
+              name: '@internal/rite-roman1969',
+              message: 'Rite source must import internals through @internal/rite-*/*; the package export is the public API.',
+            },
+          ],
           patterns: [
             {
               group: ['@internal/builder', '@internal/builder/*'],
               message: 'The builder is build-time tooling. Importing it from a rite would bundle it for consumers.',
+            },
+            {
+              group: ['@src', '@src/*'],
+              message: 'Import a rite through @internal/rite-* (package export) or @internal/rite-*/* (internals).',
+            },
+            {
+              group: ['../*', '../**'],
+              message: 'Import rite internals through @internal/rite-* instead of a parent-relative path.',
             },
           ],
         },
       ],
     },
   }),
+  ...tseslint.config({
+    files: ['rites/*/__tests__/**/*.ts'],
+    ignores: ['rites/*/__tests__/fixtures/**'],
+    rules: {
+      // Tests import the rite package export; the rite manifest does not list itself.
+      'import/no-extraneous-dependencies': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@src', '@src/*'],
+              message: 'Import a rite through @internal/rite-* (package export) or @internal/rite-*/* (internals).',
+            },
+            {
+              group: ['@internal/rite-*/*'],
+              message: 'Import the rite package export (@internal/rite-*) when the symbol is public.',
+            },
+            {
+              group: ['../*', '../**'],
+              message: 'Import rite internals through @internal/rite-* instead of a parent-relative path.',
+            },
+          ],
+        },
+      ],
+    },
+  }),
+  ...tseslint.config({
+    files: ['rites/*/romcal.build.ts', '.config/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@src', '@src/*'],
+              message: 'Import a rite through @internal/rite-* (package export) or @internal/rite-*/* (internals).',
+            },
+            {
+              group: ['../*', '../**'],
+              message: 'Import rite internals through @internal/rite-* instead of a parent-relative path.',
+            },
+          ],
+        },
+      ],
+    },
+  }),
+  {
+    files: ['**/jest.config.mjs'],
+    rules: {
+      // Package Jest configs re-export the shared `.config/jest.config.mjs`.
+      'import/no-relative-packages': 'off',
+    },
+  },
   {
     files: ['**/*.json'],
     rules: {

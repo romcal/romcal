@@ -17,7 +17,7 @@ import { Russia_En } from '@dist/rite-roman1969/bundles/russia';
 import { Slovakia_Sk } from '@dist/rite-roman1969/bundles/slovakia';
 import { Spain_Es } from '@dist/rite-roman1969/bundles/spain';
 import { Wales_En } from '@dist/rite-roman1969/bundles/wales';
-import { LiturgicalDay, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDay, Romcal } from '@internal/rite-roman1969';
 
 const { Ranks, Periods, Precedences, getUtcDateFromString } = Romcal;
 

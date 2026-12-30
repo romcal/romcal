@@ -1,6 +1,6 @@
 import { Belgium_En } from '@dist/rite-roman1969/bundles/belgium';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
-import { Period, Romcal } from '@src/rite-roman1969';
+import { Period, Romcal } from '@internal/rite-roman1969';
 
 import { withInputs } from './helpers/calendar';
 

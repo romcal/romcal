@@ -1,6 +1,6 @@
 import { England_EnGb } from '@dist/rite-roman1969/bundles/england';
 import { Wales_EnGb } from '@dist/rite-roman1969/bundles/wales';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 describe.each([
   ['England', England_EnGb],

@@ -1,4 +1,4 @@
-import { LiturgicalDay, Romcal } from '@src/rite-roman1969';
+import { LiturgicalDay, Romcal } from '@internal/rite-roman1969';
 
 const { Colors, Seasons, Ranks, addDays, isSameDate, subtractsDays } = Romcal;
 

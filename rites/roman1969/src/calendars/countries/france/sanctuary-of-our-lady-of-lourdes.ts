@@ -1,7 +1,6 @@
 import { Precedences } from '@internal/generator';
 import type { Inputs } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 
 import { France_TarbesLourdes } from './diocese-of-tarbes-and-lourdes';
 

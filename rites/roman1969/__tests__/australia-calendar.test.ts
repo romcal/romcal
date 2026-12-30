@@ -1,5 +1,5 @@
 import { Australia_En } from '@dist/rite-roman1969/bundles/australia';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 const generate = (year: number) => new Romcal({ localizedCalendar: Australia_En }).generateCalendar(year);
 

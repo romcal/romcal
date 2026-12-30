@@ -7,7 +7,7 @@ import { Poland_En } from '@dist/rite-roman1969/bundles/poland';
 import { Portugal_En } from '@dist/rite-roman1969/bundles/portugal';
 import { Scotland_En } from '@dist/rite-roman1969/bundles/scotland';
 import { UnitedStates_En } from '@dist/rite-roman1969/bundles/united-states';
-import { Romcal, Unly1969Rubrics } from '@src/rite-roman1969';
+import { Romcal, Unly1969Rubrics } from '@internal/rite-roman1969';
 
 import { type Bundle, generate, idsOn, withInputs } from './helpers/calendar';
 

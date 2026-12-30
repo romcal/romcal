@@ -2,7 +2,7 @@ import { England_En } from '@dist/rite-roman1969/bundles/england';
 import { France_Fr } from '@dist/rite-roman1969/bundles/france';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { UnitedStates_En } from '@dist/rite-roman1969/bundles/united-states';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 import { annunciationOfTheLord, checkEveryYear, isoDate, josephSpouseOfMary } from './helpers/calendar';
 

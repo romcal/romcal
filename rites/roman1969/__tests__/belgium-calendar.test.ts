@@ -1,5 +1,5 @@
 import { Belgium_En } from '@dist/rite-roman1969/bundles/belgium';
-import { Romcal } from '@src/rite-roman1969';
+import { Romcal } from '@internal/rite-roman1969';
 
 describe('Belgium calendar', () => {
   test('uses the Belgian list of holy days of obligation', async () => {

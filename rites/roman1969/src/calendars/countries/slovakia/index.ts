@@ -1,7 +1,14 @@
-import { Colors, ProperCycles, PatronTitle, Title, Precedences, Inputs, ParticularConfig } from '@internal/generator';
-
-import { CalendarDef } from '../../../calendar-def';
-import { Europe } from '../../regions/europe';
+import {
+  Colors,
+  ProperCycles,
+  PatronTitle,
+  Title,
+  Precedences,
+  Inputs,
+  ParticularConfig,
+} from '@internal/generator';
+import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
+import { Europe } from '@internal/rite-roman1969/calendars/regions/europe';
 
 export class Slovakia extends CalendarDef {
   ParentCalendars = [Europe];
