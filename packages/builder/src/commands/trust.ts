@@ -546,7 +546,10 @@ const scan = async (interactive: boolean, prior?: Entry[]): Promise<Entry[]> => 
   if (interactive && toInspect.length) warmUpAuth(toInspect[0]);
 
   const inspected = await mapWithConcurrency(toInspect, LIST_CONCURRENCY, async (name) => inspect(name));
-  const byName = new Map([...known, ...inspected.map((entry): [string, Entry] => [entry.name, entry])]);
+  const byName = new Map([
+    ...known,
+    ...inspected.map((entry): [string, Entry] => [entry.name, entry]),
+  ]);
 
   return names.map((name, i) => (published[i] ? byName.get(name) : undefined) ?? { name, status: 'unpublished' });
 };

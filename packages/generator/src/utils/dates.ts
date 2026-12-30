@@ -807,7 +807,13 @@ export class Dates<V extends Vocabulary = Vocabulary> {
               ? null
               : item;
 
-          return { ...result, [weekNumber]: { ...(result[weekNumber] || []), [item.getUTCDay()]: date } };
+          return {
+            ...result,
+            [weekNumber]: {
+              ...(result[weekNumber] || []),
+              [item.getUTCDay()]: date,
+            },
+          };
         }, {});
 
       this.#dateOfOrdinaryTime[id] = {

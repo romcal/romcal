@@ -2,11 +2,9 @@ import type { Id } from '../types/common';
 import type { DateDefException, DateDefExtended } from '../types/liturgical-day';
 import { isInteger } from '../utils/numbers';
 
-function isWeekday(value: unknown): boolean {
-  return isInteger(value) && value >= 0 && value <= 6;
-}
+const isWeekday = (value: unknown): boolean => isInteger(value) && value >= 0 && value <= 6;
 
-function hasDateShape(date: DateDefExtended): boolean {
+const hasDateShape = (date: DateDefExtended): boolean => {
   if (!date || typeof date !== 'object') return false;
   if (typeof date.dateFn === 'string') return date.dateFn.length > 0;
   if (!isInteger(date.month) || date.month < 1 || date.month > 12) return false;
@@ -15,10 +13,10 @@ function hasDateShape(date: DateDefExtended): boolean {
     isWeekday(date.lastDayOfWeekInMonth) ||
     (isWeekday(date.dayOfWeek) && isInteger(date.nthWeekInMonth))
   );
-}
+};
 
 // A malformed condition in a calendar bundle could otherwise match on the year alone.
-export function validateYearException(rule: DateDefException, id: Id): void {
+export const validateYearException = (rule: DateDefException, id: Id): void => {
   const { ifIsYear, ifIsDayOfWeek, ifIsBetween, ifIsSameAsDate, setDate } = rule;
   if (ifIsYear === undefined) return;
   if (!isInteger(ifIsYear) || ifIsYear < 0 || ifIsYear > 9999) {
@@ -45,4 +43,4 @@ export function validateYearException(rule: DateDefException, id: Id): void {
     ) return;
   }
   throw new Error(`Invalid year-specific date exception for '${id}'.`);
-}
+};

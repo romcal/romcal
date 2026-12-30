@@ -218,11 +218,11 @@ export class LiturgicalDay<V extends Vocabulary = Vocabulary> implements BaseLit
 }
 
 /** Make one occurrence optional without changing its definition or the original day. */
-export function asOptionalOccurrence<V extends Vocabulary>(
+export const asOptionalOccurrence = <V extends Vocabulary>(
   day: LiturgicalDay<V>,
   rank: V['rank'] = day.rank,
   precedence: V['precedence'] = day.precedence
-): LiturgicalDay<V> {
+): LiturgicalDay<V> => {
   const config = configOf(day);
   if (!config) {
     // Standalone callers may pass plain JSON. It has no translator to localize the new rank.
@@ -239,4 +239,4 @@ export function asOptionalOccurrence<V extends Vocabulary>(
     day.transfer
   );
   return Object.assign(copy, day, { rank, precedence, isOptional: true });
-}
+};
