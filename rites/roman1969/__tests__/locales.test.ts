@@ -3,6 +3,7 @@ import { France_Es, France_Fr } from '@dist/rite-roman1969/bundles/france';
 import { GeneralRoman_En } from '@dist/rite-roman1969/bundles/general-roman';
 import { Germany_De } from '@dist/rite-roman1969/bundles/germany';
 import { Italy_It } from '@dist/rite-roman1969/bundles/italy';
+import { Poland_Pl } from '@dist/rite-roman1969/bundles/poland';
 import { Romcal } from '@internal/rite-roman1969';
 
 import { laOrdinalNumberGenderFixture } from './fixtures/la-ordinal-number-gender.fixture';
@@ -102,6 +103,31 @@ describe('Testing whether celebration names from `.names` object with seasonal w
         expect((await r.getOneLiturgicalDay(d.key))?.name).toBe(d.value);
       });
     });
+  });
+});
+
+describe('Holy Thursday nesting', () => {
+  test('Polish 2026-04-02 resolves thursday_of_the_lords_supper through $t(names:holy_thursday)', async () => {
+    const day = await new Romcal({ localizedCalendar: Poland_Pl }).getOneLiturgicalDay(
+      'thursday_of_the_lords_supper',
+      { year: 2026 }
+    );
+    expect(day?.date).toBe('2026-04-02');
+    expect(day?.name).toBe('Wielki Czwartek');
+  });
+
+  test('no locale string contains the broken $( nesting marker', () => {
+    const collectStrings = (value: unknown): string[] => {
+      if (typeof value === 'string') return [value];
+      if (Array.isArray(value)) return value.flatMap(collectStrings);
+      if (value && typeof value === 'object') return Object.values(value).flatMap(collectStrings);
+      return [];
+    };
+
+    const broken = Object.values(Romcal.LOCALES)
+      .flatMap((locale) => collectStrings(locale))
+      .filter((text) => text.includes('$('));
+    expect(broken).toEqual([]);
   });
 });
 

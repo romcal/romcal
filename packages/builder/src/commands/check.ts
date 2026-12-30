@@ -43,6 +43,7 @@ import { merge } from 'ts-deepmerge';
 
 import { CalendarDefConstructor, ResolvedOptions } from '../types';
 import { Logger } from '../utils/logger';
+import { nestedNameKeys } from '../utils/nested-names';
 
 import { RomcalBuilder } from './bundle';
 
@@ -249,6 +250,13 @@ export const runCheck = (options: ResolvedOptions, log: Logger): void => {
     localeComputedKeys.forEach((key) => allLocalesKeys.add(key));
     martyrologyComputedKeys.forEach((key) => allMartyrologyKeys.add(key));
   }
+
+  // Nested `$t(names:…)` targets are used even when no celebration id matches them.
+  Object.values(locales).forEach((locale) => {
+    Object.values(locale.names ?? {}).forEach((value) => {
+      nestedNameKeys(value).forEach((id) => allLocalesKeys.add(`names:${id}`));
+    });
+  });
 
   /**
    * [1] If there are missing martyrology items.

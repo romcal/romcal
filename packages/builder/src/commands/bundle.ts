@@ -27,6 +27,7 @@ import { merge } from 'ts-deepmerge';
 
 import { CalendarDefConstructor, ResolvedOptions } from '../types';
 import { Logger } from '../utils/logger';
+import { expandNameKeys } from '../utils/nested-names';
 
 /**
  * Class helper, used to build the localized calendar bundles.
@@ -173,10 +174,11 @@ export const RomcalBundler = (options: ResolvedOptions, log: Logger): void => {
       // Merge the current locale with the default English locale
       const mergedLocale = merge(locales.En, locale);
 
-      // Extract required liturgical names
-      const names = Object.values<LiturgicalDayDef>(inputs)
+      // Extract required liturgical names, including keys reached only through `$t(names:…)`.
+      const celebrationNameIds = Object.values<LiturgicalDayDef>(inputs)
         .filter((def) => def.i18nDef[0].startsWith('names:'))
-        .map((def) => def.i18nDef[0].substr(6))
+        .map((def) => def.i18nDef[0].substr(6));
+      const names = expandNameKeys(celebrationNameIds, mergedLocale.names)
         .reduce((obj: LocaleLiturgicalDayNames, id: string) => {
           const update: LocaleLiturgicalDayNames = { ...obj };
           if (locales.En && !Object.prototype.hasOwnProperty.call(locales.En.names, id)) {
