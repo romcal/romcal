@@ -24,6 +24,13 @@ jobs:
   publish_new_packages:
     runs-on: ubuntu-latest
 
+    # Real publishes share the npm-publish lock with dev_branch_publishing.
+    # Dry runs write nothing, so they use a separate group and cannot cancel a
+    # pending dev publish.
+    concurrency:
+      group: ${{ inputs.dry_run && 'npm-publish-dry-run' || 'npm-publish' }}
+      cancel-in-progress: false
+
     environment: npm-publish
 
     if: github.repository == 'romcal/romcal'
