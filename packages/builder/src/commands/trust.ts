@@ -7,6 +7,7 @@ import { toPackageName } from '@internal/generator';
 import { colors } from 'consola/utils';
 
 import { ResolvedOptions } from '../types';
+import { mapWithConcurrency } from '../utils/concurrency';
 
 /**
  * Trusted publisher configuration that every published romcal package must have.
@@ -90,24 +91,6 @@ const packageNames = (resolved: ResolvedOptions, libraryName: string): string[] 
   libraryName,
   ...Object.keys(resolved.manifest.calendars).map((calendar) => toPackageName(calendar, true)),
 ];
-
-/**
- * Run tasks with a bounded concurrency, preserving input order in the output.
- */
-const mapWithConcurrency = async <I, O>(items: I[], limit: number, fn: (item: I) => Promise<O>): Promise<O[]> => {
-  const results: O[] = new Array(items.length);
-  let cursor = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    for (;;) {
-      const index = cursor;
-      cursor += 1;
-      if (index >= items.length) return;
-      results[index] = await fn(items[index]);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-};
 
 const runNpm = (npmArgs: string[]): { code: number; stdout: string; stderr: string } => {
   const result = spawnSync('npm', npmArgs, { encoding: 'utf-8', maxBuffer: 32 * 1024 * 1024 });
