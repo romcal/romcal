@@ -1,11 +1,28 @@
-import { ProperCycles, PatronTitle, Precedences, Inputs } from '@internal/generator';
+import { ProperCycles, PatronTitle, Precedences, Inputs, ParticularConfig } from '@internal/generator';
 import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 import { Europe } from '@internal/rite-roman1969/calendars/regions/europe';
 
 export class Spain extends CalendarDef {
   ParentCalendars = [Europe];
 
+  // Epiphany is a holy day of obligation on 6 January. In 2025 the Ascension was celebrated on
+  // Sunday 1 June and Corpus Christi on Sunday 22 June. Some dioceses keep Corpus Christi on its
+  // Thursday by local custom; that belongs to their diocesan calendars.
+  particularConfig: ParticularConfig = {
+    epiphanyOnSunday: false, // src: https://www.archisevilla.org/fiestas-de-precepto-y-movibles-en-2025/
+    ascensionOnSunday: true, // src: https://www.archisevilla.org/fiestas-de-precepto-y-movibles-en-2025/
+    corpusChristiOnSunday: true, // src: https://www.archisevilla.org/fiestas-de-precepto-y-movibles-en-2025/
+  };
+
   inputs: Inputs = {
+    // The holy days of obligation common to all of Spain, besides Sundays, are 1 January,
+    // 6 January, 19 March, 25 July (St James), 15 August, 1 November, 8 December and 25 December.
+    // Sts Peter and Paul is not one of them.
+    // src:
+    // - https://www.archisevilla.org/fiestas-de-precepto-y-movibles-en-2025/
+    // - https://diocesismalaga.es/conferencia-episcopal-espanola/2013062704/fiestas-de-precepto/
+    peter_and_paul_apostles: { isHolyDayOfObligation: false },
+
     eulogius_of_cordoba_bishop: {
       precedence: Precedences.OptionalMemorial_12,
       dateDef: { month: 1, date: 9 },
@@ -77,10 +94,14 @@ export class Spain extends CalendarDef {
       dateDef: { month: 7, date: 16 },
     },
 
+    // src (holy day of obligation):
+    // - https://www.archisevilla.org/fiestas-de-precepto-y-movibles-en-2025/
+    // - https://diocesismalaga.es/conferencia-episcopal-espanola/2013062704/fiestas-de-precepto/
     james_apostle: {
       customLocaleId: 'james_apostle_patron_of_spain',
       precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
       titles: { append: [PatronTitle.PatronOfSpain] },
+      isHolyDayOfObligation: true,
     },
 
     ezequiel_moreno_bishop: {

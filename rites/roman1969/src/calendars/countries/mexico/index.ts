@@ -1,11 +1,31 @@
-import { ProperCycles, Precedences, Inputs } from '@internal/generator';
+import { ProperCycles, Precedences, Inputs, ParticularConfig } from '@internal/generator';
 import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 import { Americas } from '@internal/rite-roman1969/calendars/regions/americas';
 
 export class Mexico extends CalendarDef {
   ParentCalendars = [Americas];
 
+  // The complementary norm of the Mexican Episcopal Conference to canon 1246 § 2 (promulgated in
+  // 1994) transfers Epiphany to the Sunday between 2 and 8 January and the Ascension to the
+  // following Sunday, and keeps Corpus Christi on the Thursday after Trinity Sunday as a holy day
+  // of obligation.
+  particularConfig: ParticularConfig = {
+    epiphanyOnSunday: true, // src: https://cem.org.mx/wp-content/uploads/2022/04/Normas-CEM-a-luz-del-Nuevo-CDC-2.docx.pdf#page=17
+    ascensionOnSunday: true, // src: https://cem.org.mx/wp-content/uploads/2022/04/Normas-CEM-a-luz-del-Nuevo-CDC-2.docx.pdf#page=17
+    corpusChristiOnSunday: false, // src: https://cem.org.mx/wp-content/uploads/2022/04/Normas-CEM-a-luz-del-Nuevo-CDC-2.docx.pdf#page=17
+  };
+
   inputs: Inputs = {
+    // Besides Sundays, the holy days of obligation in Mexico are 1 January, 12 December (Our Lady
+    // of Guadalupe), 25 December and Corpus Christi. The norm states that the Immaculate
+    // Conception, St Joseph, Sts Peter and Paul, the Assumption and All Saints are not.
+    // src: https://cem.org.mx/wp-content/uploads/2022/04/Normas-CEM-a-luz-del-Nuevo-CDC-2.docx.pdf#page=17
+    joseph_spouse_of_mary: { isHolyDayOfObligation: false },
+    peter_and_paul_apostles: { isHolyDayOfObligation: false },
+    assumption_of_the_blessed_virgin_mary: { isHolyDayOfObligation: false },
+    all_saints: { isHolyDayOfObligation: false },
+    immaculate_conception_of_the_blessed_virgin_mary: { isHolyDayOfObligation: false },
+
     philip_of_jesus_de_las_casas_martyr: {
       precedence: Precedences.ProperFeast_8f,
       dateDef: { month: 2, date: 5 },
@@ -106,8 +126,10 @@ export class Mexico extends CalendarDef {
       dateDef: { month: 12, date: 9 },
     },
 
+    // src (holy day of obligation): https://cem.org.mx/wp-content/uploads/2022/04/Normas-CEM-a-luz-del-Nuevo-CDC-2.docx.pdf#page=17
     our_lady_of_guadalupe: {
       precedence: Precedences.ProperSolemnity_PrincipalPatron_4a,
+      isHolyDayOfObligation: true,
     },
 
     our_lord_jesus_christ_the_eternal_high_priest: {

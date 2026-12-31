@@ -1,11 +1,29 @@
-import { ProperCycles, PatronTitle, Precedences, Inputs } from '@internal/generator';
+import { ProperCycles, PatronTitle, Precedences, Inputs, ParticularConfig } from '@internal/generator';
 import { CalendarDef } from '@internal/rite-roman1969/calendar-def';
 import { Americas } from '@internal/rite-roman1969/calendars/regions/americas';
 
 export class Argentina extends CalendarDef {
   ParentCalendars = [Americas];
 
+  // In 2026 the diocesan calendar of Quilmes, which follows the national calendar, keeps Epiphany
+  // on Tuesday 6 January and celebrates the Ascension on Sunday 17 May and Corpus Christi on
+  // Sunday 7 June.
+  particularConfig: ParticularConfig = {
+    epiphanyOnSunday: false, // src: https://obisquil.org.ar/wp-content/uploads/2026/01/Calendario_2026.pdf#page=2
+    ascensionOnSunday: true, // src: https://obisquil.org.ar/wp-content/uploads/2026/01/Calendario_2026.pdf#page=6
+    corpusChristiOnSunday: true, // src: https://obisquil.org.ar/wp-content/uploads/2026/01/Calendario_2026.pdf#page=7
+  };
+
   inputs: Inputs = {
+    // Argentina has four holy days of obligation besides Sundays: 1 January, 15 August, 8 December
+    // and 25 December (AICA, the news agency of the Argentine Episcopal Conference, 7 December 2018).
+    // Epiphany stays on 6 January without the obligation.
+    // src: https://aica.org/noticia-fiestas-en-la-argentina-por-inmaculada-concepcin-de-virgen-mara
+    epiphany_of_the_lord: { isHolyDayOfObligation: false },
+    joseph_spouse_of_mary: { isHolyDayOfObligation: false },
+    peter_and_paul_apostles: { isHolyDayOfObligation: false },
+    all_saints: { isHolyDayOfObligation: false },
+
     laura_vicuna_virgin: {
       precedence: Precedences.OptionalMemorial_12,
       dateDef: { month: 1, date: 22 },
